@@ -1,0 +1,6 @@
+{
+  "name": "Hoenn Pocket RPG",
+  "description": "A Generation 3 GBA-inspired Pokémon-style HTML5 Canvas RPG featuring starter selection, tile-based overworld exploration, procedural pixel-art sprites, and turn-based battles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
