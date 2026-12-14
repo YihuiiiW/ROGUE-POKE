@@ -180,9 +180,29 @@
     .draft-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .draft-name { font-size: 13px; font-weight: 800; }
     .draft-lv { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
-    .draft-types { display: flex; flex-wrap: wrap; gap: 4px; }
+    .draft-types { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .draft-moves { font-size: 11px; color: var(--text-secondary); line-height: 1.35; }
-    .draft-cta-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
+    .draft-cta-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; flex-wrap: wrap; }
+    .draft-cta-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .draft-rerolls-pill { font-size: 11px; font-weight: 700; color: var(--accent-sky); padding: 4px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .draft-rarity-pill { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; }
+    .rarity-common   { color: #94a3b8; background: rgba(148, 163, 184, 0.12); }
+    .rarity-uncommon { color: #34d399; background: rgba(52, 211, 153, 0.14); }
+    .rarity-rare     { color: #38bdf8; background: rgba(56, 189, 248, 0.15); }
+    .rarity-epic     { color: #c084fc; background: rgba(192, 132, 252, 0.18); }
+    .draft-card.is-facedown { background: linear-gradient(155deg, rgba(18, 26, 42, 0.94), rgba(10, 14, 24, 0.96)); }
+    .draft-card.is-facedown.rarity-border-common   { border-color: rgba(148, 163, 184, 0.35); }
+    .draft-card.is-facedown.rarity-border-uncommon { border-color: rgba(52, 211, 153, 0.42); }
+    .draft-card.is-facedown.rarity-border-rare     { border-color: rgba(56, 189, 248, 0.48); }
+    .draft-card.is-facedown.rarity-border-epic     { border-color: rgba(192, 132, 252, 0.55); box-shadow: 0 0 12px rgba(192, 132, 252, 0.15); }
+    .draft-card.is-facedown.is-selected { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45), 0 0 16px rgba(52, 211, 153, 0.28); }
+    .draft-mystery { font-size: 11px; color: var(--text-muted); font-style: italic; }
+    @keyframes draftRevealFlip {
+      0% { transform: scale(0.92) rotateY(70deg); filter: brightness(1.8); }
+      60% { transform: scale(1.04) rotateY(0deg); filter: brightness(1.25); }
+      100% { transform: scale(1) rotateY(0deg); filter: brightness(1); }
+    }
+    .draft-card.is-revealing { animation: draftRevealFlip 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
     /* Overworld Overlay */
     .ow-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -550,7 +570,11 @@
           <div id="draftCards" class="draft-cards interactive"></div>
           <div class="glass-card draft-cta-bar interactive">
             <span id="draftTagline" style="font-size: 13px; font-weight: 500;"></span>
-            <button type="button" id="draftConfirmBtn" class="primary-cta">Choose Partner</button>
+            <div class="draft-cta-actions">
+              <span id="draftRerollsText" class="draft-rerolls-pill tabular">Rerolls: 2</span>
+              <button type="button" id="draftRerollBtn" class="ui-btn">Reroll (R)</button>
+              <button type="button" id="draftConfirmBtn" class="primary-cta">Choose Partner</button>
+            </div>
           </div>
         </div>
       </div>
@@ -663,7 +687,10 @@
         <div class="modal-card" style="max-width:680px;">
           <div class="modal-head">
             <h3 id="partyModalTitle">Party Management (Lead is #1)</h3>
-            <button type="button" id="partyCloseBtn" class="ui-btn">Close</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" id="partyDeclineBtn" class="ui-btn" style="display:none;border-color:rgba(248,113,113,0.45);color:#fca5a5;">Decline Recruit</button>
+              <button type="button" id="partyCloseBtn" class="ui-btn">Close</button>
+            </div>
           </div>
           <div id="partyMetaBanner" style="display:none;font-size:12px;color:var(--accent-sky);"></div>
           <div id="partyList" class="grid-2"></div>
@@ -683,7 +710,7 @@
         </div>
       </div>
 
-      <!-- Rest Stop / Shop / Aid Intermission Modal -->
+      <!-- Rest Stop / Shop Intermission Modal -->
       <div id="shopModal" class="modal-backdrop hidden">
         <div class="modal-card">
           <div class="modal-head">
@@ -705,16 +732,6 @@
               </div>
             </div>
             <button type="button" id="shopHealBtn" class="primary-cta">Heal (₽80)</button>
-          </div>
-          <div id="shopAidRow" class="list-row" style="display:none;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <img id="shopAidSprite" class="npc-portrait" alt="Aid Ranger" />
-              <div>
-                <div style="font-size:13px;font-weight:700;color:var(--accent-sky);">Aid Ranger Challenge</div>
-                <div style="font-size:11px;color:var(--text-secondary);">Pre-heals party · Duel for +1.0 Lead Level, Player XP &amp; Post-heal!</div>
-              </div>
-            </div>
-            <button type="button" id="shopAidBtn" class="ui-btn">Accept Duel</button>
           </div>
           <div id="shopItemsGrid" class="grid-2"></div>
           <div style="display:flex;justify-content:flex-end;">
@@ -780,7 +797,7 @@
             <span id="hofXpBadge" class="lvl-badge tabular" style="font-size:12px;padding:4px 9px;">+300 Player XP</span>
           </div>
           <div id="hofUnlockBanner" style="display:none;padding:9px 12px;border-radius:10px;background:rgba(244,63,94,0.16);border:1px solid rgba(244,63,94,0.45);font-size:12px;font-weight:700;color:#fecdd3;">
-            Champion Mode (HARD) unlocked! +15% trainer levels, smarter AI, no free Aid heals, and +50% Player XP!
+            Champion Mode (HARD) unlocked! +15% trainer levels, smarter AI, and +50% Player XP!
           </div>
           <div id="hofStatsGrid" class="stat-pill-grid tabular"></div>
           <div id="hofRelicsRow" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
@@ -955,7 +972,7 @@
       <span><kbd>Z</kbd> / <kbd>Enter</kbd> Confirm</span>
       <span><kbd>X</kbd> / <kbd>Esc</kbd> Back</span>
       <span><kbd>P</kbd> Party</span>
-      <span><kbd>R</kbd> Reset Puzzle</span>
+      <span><kbd>R</kbd> Reset / Reroll</span>
       <span><kbd>M</kbd> Sound</span>
     </footer>
   </div>
@@ -986,23 +1003,34 @@
         CHAMPION_STAGE: 29,
         MANDATORY_TRAINERS_PER_STAGE: 3,
         GYM_OPTIONAL_TRAINERS_RANGE: [0, 2],
-        RIVAL_SPAWN_CHANCE: 0.35,
 
         targetLevel(stage) {
           return Math.round(3 + 1.75 * (stage - 1));
         },
         STARTER_LEVEL: 6,
         STARTER_MIN_BST: 185,
+        CARD_REROLLS_BASE: 2,
+        rarityLevelBonus: {
+          common: 0,
+          uncommon: 1,
+          rare: 2,
+          epic: 3
+        },
+        cardOdds: [
+          { maxStage: 4,  weights: { common: 90, uncommon: 10, rare: 0,  epic: 0 } },
+          { maxStage: 10, weights: { common: 60, uncommon: 30, rare: 10, epic: 0 } },
+          { maxStage: 18, weights: { common: 10, uncommon: 35, rare: 40, epic: 15 } },
+          { maxStage: 99, weights: { common: 0,  uncommon: 15, rare: 45, epic: 40 } }
+        ],
         STAGE_1_TRAINER_RANGE: [2, 3],
         STANDARD_TRAINER_OFFSET: [-1, 0],
         RIVAL_LEVEL_OFFSET: 1,
-        GYM_LEVEL_OFFSET: -2,
-        GYM_ACE_EXTRA_LEVEL: 1,
+        GYM_LEVEL_OFFSET: -1,
+        GYM_ACE_EXTRA_LEVEL: 0,
         ELITE_LEVEL_OFFSET: 2,
         ELITE_ACE_EXTRA_LEVEL: 2,
         CHAMPION_LEVEL_OFFSET: 3,
         CHAMPION_ACE_EXTRA_LEVEL: 3,
-        AID_LEVEL_OFFSET: -1,
 
         // Phase 5: Triple Battles — Enemy Team Sizing & Spread Multiplier
         SPREAD_DAMAGE_MULT: 0.75,
@@ -1018,10 +1046,9 @@
           elite: 5,
           champion: 6,
           rivalExtra: 1,
-          rivalMax: 5,
+          rivalMax: 6,
           gymTrainerMax: 3,
-          ambush: 2,
-          aid: 1
+          ambush: 2
         },
         getTrainerPartySize(stage) {
           const rule = this.enemyTeamSize.trainerByStage.find((r) => stage <= r.maxStage);
@@ -1038,24 +1065,20 @@
         KO_GAIN_WITHIN_BAND: 3,
         KO_GAIN_NEAR_TARGET: 0.5,
         KO_GAIN_ABOVE_TARGET: 0.25,
-        BENCH_SHARE_BELOW_TARGET: 0.22,
-        SWAP_SPLIT_BASE: 0.75,
-        AID_VICTORY_LEAD_BONUS: 1.0,
-        RIVAL_VICTORY_ACTIVE_BONUS: 1.0,
         TOTEM_LEVEL_GAIN: 0.5,
 
-        START_CASH: 450,
+        START_CASH: 500,
         START_POTIONS: 6,
         WEALTH_CASH_PER_RANK: 150,
         VITALITY_HP_PER_RANK: 4,
         POWER_STAT_PER_RANK: 2,
         MASTERY_XP_PCT_PER_RANK: 0.15,
         MASTERY_BONUS_PROC_CHANCE: [0, 0, 0.15, 0.22, 0.30],
-        RELAY_SWAP_GAIN: [0.75, 0.80, 0.85, 0.90],
 
         CRIT_CHANCE: 0.10,
         BASE_HP_OFFSET: 20,
-        BERRY_HEAL_PCT: 0.35,
+        BERRY_HEAL_PCT: 0.10,
+        BERRY_USES_PER_STAGE: 3,
         POTION_HEAL: 35,
         SUPER_POTION_HEAL: 65,
         REST_HEAL_MIN_FEE: 30,
@@ -1069,7 +1092,6 @@
         CASH_REWARD_PER_ENEMY_LV: 12,
 
         XP_REWARD_STANDARD: 8,
-        XP_REWARD_AID: 20,
         XP_REWARD_RIVAL: 18,
         XP_REWARD_GYM: 28,
         XP_REWARD_ELITE: 42,
@@ -1099,7 +1121,6 @@
         LAVA_MIN_SURVIVE_HP: 1,
         CAVE_LIGHT_RADIUS_PX: 54,
         GHOST_LIGHT_RADIUS_PX: 76,
-        BERRY_REGROW_STEPS: 16,
         TOWN_HINT_PRICE: 50,
         WANDERING_MERCHANT_DISCOUNT: 0.35,
         SHRINE_HP_COST_PCT: 0.25,
@@ -1416,11 +1437,18 @@
           onDamageCalc(atk, def, mv) { return (mv.type === 'GRASS' && atk.hp <= atk.maxHp / 3) ? TUNING.ABILITY_PINCH_MULT : 1; } },
         swarm:         { id: 'swarm',         name: 'Swarm',         implemented: true,  desc: 'Powers up Bug moves by 50% when HP is 1/3 or less.',
           onDamageCalc(atk, def, mv) { return (mv.type === 'BUG' && atk.hp <= atk.maxHp / 3) ? TUNING.ABILITY_PINCH_MULT : 1; } },
-        intimidate:    { id: 'intimidate',    name: 'Intimidate',    implemented: true,  desc: 'Lowers the foe\'s Attack by 1 stage upon entering battle.',
-          onSwitchIn(mon, opp) {
-            if (!opp || opp.hp <= 0 || opp.atkStage <= -6) return null;
-            opp.atkStage = Math.max(-6, opp.atkStage - 1);
-            return `${mon.name}'s Intimidate cut ${opp.name}'s Attack!`;
+        intimidate:    { id: 'intimidate',    name: 'Intimidate',    implemented: true,  desc: 'Lowers the Attack of all foes on the field by 1 stage upon entering battle.',
+          onSwitchIn(mon, opps) {
+            const list = Array.isArray(opps) ? opps : (opps ? [opps] : []);
+            const hitNames = [];
+            for (const opp of list) {
+              if (!opp || opp.hp <= 0 || opp.atkStage <= -6) continue;
+              opp.atkStage = Math.max(-6, opp.atkStage - 1);
+              hitNames.push(opp.name);
+            }
+            if (hitNames.length === 0) return null;
+            const targetDesc = hitNames.length > 1 ? 'all opposing Pokémon' : hitNames[0];
+            return `${mon.name}'s Intimidate cut ${targetDesc}'s Attack!`;
           } },
         levitate:      { id: 'levitate',      name: 'Levitate',      implemented: true,  desc: 'Grants full immunity to Ground-type attacks.',
           onEffectiveness(def, mv) { return mv.type === 'GROUND' ? 0 : 1; } },
@@ -1544,7 +1572,7 @@
         choice_band:   { id: 'choice_band',   name: 'Choice Band',   price: 300, desc: '+35% Attack power, but locks into the first move used.' },
         shell_bell:    { id: 'shell_bell',    name: 'Shell Bell',    price: 240, desc: 'Restores 12.5% of damage dealt after attacking.' },
         kings_rock:    { id: 'kings_rock',    name: 'King\'s Rock',  price: 220, desc: '12% chance to flinch the target when moving first.' },
-        lucky_egg:     { id: 'lucky_egg',     name: 'Lucky Egg',     price: 260, desc: 'Holder gains +0.5 extra Level Progress on KO.' },
+        lucky_egg:     { id: 'lucky_egg',     name: 'Lucky Egg',     price: 260, desc: 'Holder gains +0.5 extra Level Progress per battle won.' },
         silk_scarf:    { id: 'silk_scarf',    name: 'Silk Scarf',    price: 180, boostType: 'NORMAL',   desc: 'Boosts Normal-type moves by +15%.' },
         charcoal:      { id: 'charcoal',      name: 'Charcoal',      price: 180, boostType: 'FIRE',     desc: 'Boosts Fire-type moves by +15%.' },
         mystic_water:  { id: 'mystic_water',  name: 'Mystic Water',  price: 180, boostType: 'WATER',    desc: 'Boosts Water-type moves by +15%.' },
@@ -1585,7 +1613,7 @@
         evolution_locket: { id: 'evolution_locket', name: 'Evolution Locket', rarity: 'uncommon', icon: '💎', desc: 'Grants an Evolution Stone (or Rare Candy) after every Gym.' },
         vital_orb:        { id: 'vital_orb',        name: 'Vital Orb',        rarity: 'uncommon', icon: '❤️', desc: 'Party restores 15% HP after winning any battle.' },
         arcane_charm:     { id: 'arcane_charm',     name: 'Arcane Charm',     rarity: 'uncommon', icon: '✨', desc: '20% chance moves use 0 PP; restores +2 PP after battle.' },
-        training_band:    { id: 'training_band',    name: 'Training Band',    rarity: 'uncommon', icon: '🎗️', desc: 'Bench allies gain +50% extra Level Progress share on KOs.' },
+        training_band:    { id: 'training_band',    name: 'Training Band',    rarity: 'uncommon', icon: '🎗️', desc: 'Non-active bench allies gain +50% extra Level Progress per battle won.' },
         adrenaline_core:  { id: 'adrenaline_core',  name: 'Adrenaline Core',  rarity: 'uncommon', icon: '🔋', desc: '+15% Damage & Speed while active Pokémon is below 50% HP.' },
         // Rare (6)
         safety_net:       { id: 'safety_net',       name: 'Safety Net',       rarity: 'rare',     icon: '🕸️', desc: 'Once per run, survive a lethal hit with 1 HP.' },
@@ -1961,6 +1989,165 @@
       const BASE_ROSTER_IDS = Object.keys(SPECIES).filter((id) => SPECIES[id].base);
       const DRAFTABLE_IDS = Object.keys(SPECIES).filter((id) => SPECIES[id].draftable !== false);
 
+      // Phase 6B: Editable Draft Rarity Table (Common / Uncommon / Rare / Epic; no Legendary tier)
+      const RARITY_ORDER = ['common', 'uncommon', 'rare', 'epic'];
+      const RARITY_META = {
+        common:   { label: 'Common',   color: '#94a3b8' },
+        uncommon: { label: 'Uncommon', color: '#34d399' },
+        rare:     { label: 'Rare',     color: '#38bdf8' },
+        epic:     { label: 'Epic',     color: '#c084fc' }
+      };
+      const SPECIES_RARITY = {
+        // Common — unevolved basics & low-BST single stages
+        treecko: 'common', torchic: 'common', mudkip: 'common', poochyena: 'common',
+        zigzagoon: 'common', wurmple: 'common', lotad: 'common', seedot: 'common',
+        taillow: 'common', wingull: 'common', ralts: 'common', surskit: 'common',
+        shroomish: 'common', slakoth: 'common', nincada: 'common', whismur: 'common',
+        makuhita: 'common', nosepass: 'common', skitty: 'common', aron: 'common',
+        meditite: 'common', electrike: 'common', roselia: 'common', gulpin: 'common',
+        carvanha: 'common', numel: 'common', spoink: 'common', spinda: 'common',
+        trapinch: 'common', cacnea: 'common', swablu: 'common', barboach: 'common',
+        corphish: 'common', baltoy: 'common', lileep: 'common', feebas: 'common',
+        shuppet: 'common', duskull: 'common', snorunt: 'common', spheal: 'common',
+        clamperl: 'common', luvdisc: 'common',
+
+        // Uncommon — mid evolutions, early bug finals, strong basics & pseudo bases
+        grovyle: 'uncommon', combusken: 'uncommon', marshtomp: 'uncommon',
+        beautifly: 'uncommon', dustox: 'uncommon', lombre: 'uncommon',
+        nuzleaf: 'uncommon', kirlia: 'uncommon', vigoroth: 'uncommon',
+        loudred: 'uncommon', delcatty: 'uncommon', sableye: 'uncommon',
+        mawile: 'uncommon', lairon: 'uncommon', plusle: 'uncommon',
+        minun: 'uncommon', volbeat: 'uncommon', illumise: 'uncommon',
+        wailmer: 'uncommon', vibrava: 'uncommon', anorith: 'uncommon',
+        castform: 'uncommon', kecleon: 'uncommon', sealeo: 'uncommon',
+        bagon: 'uncommon', beldum: 'uncommon',
+
+        // Rare — fully evolved mid-BST & strong single-stage Pokémon
+        mightyena: 'rare', linoone: 'rare', ludicolo: 'rare', shiftry: 'rare',
+        swellow: 'rare', pelipper: 'rare', gardevoir: 'rare', masquerain: 'rare',
+        exploud: 'rare', manectric: 'rare', swalot: 'rare', sharpedo: 'rare',
+        camerupt: 'rare', torkoal: 'rare', grumpig: 'rare', cacturne: 'rare',
+        altaria: 'rare', zangoose: 'rare', seviper: 'rare', lunatone: 'rare',
+        solrock: 'rare', whiscash: 'rare', crawdaunt: 'rare', claydol: 'rare',
+        cradily: 'rare', banette: 'rare', dusclops: 'rare', tropius: 'rare',
+        chimecho: 'rare', glalie: 'rare', huntail: 'rare', gorebyss: 'rare',
+
+        // Epic — pseudo-legendary evolutions & top-BST finals
+        sceptile: 'epic', blaziken: 'epic', swampert: 'epic', breloom: 'epic',
+        ninjask: 'epic', hariyama: 'epic', aggron: 'epic', medicham: 'epic',
+        wailord: 'epic', flygon: 'epic', armaldo: 'epic', milotic: 'epic',
+        absol: 'epic', walrein: 'epic', relicanth: 'epic', shelgon: 'epic',
+        metang: 'epic'
+      };
+
+      function getDraftLevelForRarity(nextStage, rarity = 'common', relayBonus = 0) {
+        const bonus = TUNING.rarityLevelBonus[rarity] || 0;
+        return Math.max(1, TUNING.targetLevel(nextStage) + (relayBonus || 0) + bonus);
+      }
+
+      function rollDraftRarityForStage(clearedStage) {
+        const entry = TUNING.cardOdds.find((o) => clearedStage <= o.maxStage) || TUNING.cardOdds[TUNING.cardOdds.length - 1];
+        const weights = entry.weights;
+        const total = RARITY_ORDER.reduce((sum, r) => sum + (weights[r] || 0), 0);
+        let roll = Math.random() * (total || 1);
+        for (const r of RARITY_ORDER) {
+          const w = weights[r] || 0;
+          if (w <= 0) continue;
+          if (roll < w) return r;
+          roll -= w;
+        }
+        return 'common';
+      }
+
+      function buildDraftCardOptions(clearedStage, isStarter, party, relayBonus = 0) {
+        if (isStarter) {
+          const owned = new Set((party || []).map((m) => m.speciesId));
+          let pool = DRAFTABLE_IDS.filter((id) => {
+            const sp = SPECIES[id];
+            if (!sp.base || (sp.minDraftLv || 1) > 1) return false;
+            const bst = sp.stats.reduce((a, b) => a + b, 0);
+            if (bst < TUNING.STARTER_MIN_BST) return false;
+            return (sp.minDraftLv || 1) <= TUNING.STARTER_LEVEL && !owned.has(id);
+          });
+          if (pool.length < 3) pool = DRAFTABLE_IDS.filter((id) => (SPECIES[id].minDraftLv || 1) <= TUNING.STARTER_LEVEL);
+          if (pool.length < 3) pool = [...BASE_ROSTER_IDS];
+          const picked = [];
+          while (picked.length < 3 && pool.length > 0) {
+            const idx = Math.floor(Math.random() * pool.length);
+            const id = pool.splice(idx, 1)[0];
+            picked.push({ speciesId: id, rarity: SPECIES_RARITY[id] || 'common', level: TUNING.STARTER_LEVEL });
+          }
+          return picked;
+        }
+
+        const nextStage = Math.min(TUNING.TOTAL_STAGES, (clearedStage || 1) + 1);
+        const owned = new Set((party || []).map((m) => m.speciesId));
+        const usedIds = new Set();
+        const picked = [];
+
+        for (let slot = 0; slot < 3; slot++) {
+          const rolled = rollDraftRarityForStage(clearedStage || 1);
+          const rolledIdx = Math.max(0, RARITY_ORDER.indexOf(rolled));
+          const tierTryOrder = [];
+          for (let i = rolledIdx; i >= 0; i--) tierTryOrder.push(RARITY_ORDER[i]);
+          for (let i = rolledIdx + 1; i < RARITY_ORDER.length; i++) tierTryOrder.push(RARITY_ORDER[i]);
+
+          let chosenId = null;
+          let chosenTier = rolled;
+
+          // Pass 1: unowned & minDraftLv <= tierLv, falling back to nearest tier below
+          for (const tier of tierTryOrder) {
+            const lv = getDraftLevelForRarity(nextStage, tier, relayBonus);
+            const pool = DRAFTABLE_IDS.filter((id) => (SPECIES_RARITY[id] || 'common') === tier && !owned.has(id) && !usedIds.has(id) && (SPECIES[id].minDraftLv || 1) <= lv);
+            if (pool.length > 0) {
+              chosenId = pool[Math.floor(Math.random() * pool.length)];
+              chosenTier = tier;
+              break;
+            }
+          }
+
+          // Pass 2: unowned ignoring minDraftLv
+          if (!chosenId) {
+            for (const tier of tierTryOrder) {
+              const pool = DRAFTABLE_IDS.filter((id) => (SPECIES_RARITY[id] || 'common') === tier && !owned.has(id) && !usedIds.has(id));
+              if (pool.length > 0) {
+                chosenId = pool[Math.floor(Math.random() * pool.length)];
+                chosenTier = tier;
+                break;
+              }
+            }
+          }
+
+          // Pass 3: allow owned species (still distinct among the 3 cards)
+          if (!chosenId) {
+            for (const tier of tierTryOrder) {
+              const lv = getDraftLevelForRarity(nextStage, tier, relayBonus);
+              const pool = DRAFTABLE_IDS.filter((id) => (SPECIES_RARITY[id] || 'common') === tier && !usedIds.has(id) && (SPECIES[id].minDraftLv || 1) <= lv);
+              if (pool.length > 0) {
+                chosenId = pool[Math.floor(Math.random() * pool.length)];
+                chosenTier = tier;
+                break;
+              }
+            }
+          }
+
+          if (!chosenId) {
+            const fbPool = BASE_ROSTER_IDS.filter((id) => !usedIds.has(id));
+            chosenId = fbPool.length ? fbPool[Math.floor(Math.random() * fbPool.length)] : DRAFTABLE_IDS[slot % DRAFTABLE_IDS.length];
+            chosenTier = SPECIES_RARITY[chosenId] || 'common';
+          }
+
+          usedIds.add(chosenId);
+          picked.push({
+            speciesId: chosenId,
+            rarity: chosenTier,
+            level: getDraftLevelForRarity(nextStage, chosenTier, relayBonus)
+          });
+        }
+
+        return picked;
+      }
+
       const ITEMS = {
         potion:       { id: 'potion',       name: 'Potion',       price: 60,  desc: 'Restores 30 HP to 1 Pokémon.' },
         super_potion: { id: 'super_potion', name: 'Super Potion', price: 140, desc: 'Restores 65 HP to 1 Pokémon.' },
@@ -2071,9 +2258,9 @@
 
       const RIVALS = [
         { id: 'brendan', name: 'Rival Brendan', title: 'Pokémon Rival', type: 'RIVAL',
-          quote: 'Hey! Let’s heal up and see whose Hoenn squad is stronger!', spriteKey: 'brendan', owSprite: 'npc_rival' },
+          quote: 'Hey! Ready for a rival test? Beat me and I’ll patch up your squad!', spriteKey: 'brendan', owSprite: 'npc_rival' },
         { id: 'may', name: 'Rival May', title: 'Pokémon Rival', type: 'RIVAL',
-          quote: 'Wait up! Before you move on, how about a full-strength Rival duel?', spriteKey: 'may', owSprite: 'npc_rival' }
+          quote: 'Wait up! Before you move on, how about a Rival duel? I’ll heal you after if you win!', spriteKey: 'may', owSprite: 'npc_rival' }
       ];
 
       const TRAINER_ARCHETYPES = [
@@ -2100,11 +2287,12 @@
         { id: 'power',            name: 'Attack Drills',     maxLv: 5, baseCost: 30, desc: '+2 Attack & Speed to drafted Pokémon per rank' },
         { id: 'wealth',           name: 'Sponsor Grant',     maxLv: 4, baseCost: 30, desc: '+₽150 starting cash per rank' },
         { id: 'supplies',         name: 'Field Kit',         maxLv: 3, baseCost: 35, desc: '+1 starting Potion (Rank 3 adds 1 Rare Candy)' },
-        { id: 'mastery',          name: 'Battle Mastery',    maxLv: 4, baseCost: 35, desc: '+15% Player XP/rank; Ranks 2–4 add 15%/22%/30% solo KO +0.5 bonus level' },
-        { id: 'relay',            name: 'Tactical Relay',    maxLv: 3, baseCost: 40, desc: 'Swapped allies gain +0.65/+0.75 level (Rank 3: recruits arrive +1 Lv higher)' },
+        { id: 'mastery',          name: 'Battle Mastery',    maxLv: 4, baseCost: 35, desc: '+15% Player XP/rank; Ranks 2–4 add 15%/22%/30% victory +0.5 bonus level' },
+        { id: 'relay',            name: 'Tactical Relay',    maxLv: 4, baseCost: 40, desc: '+1 recruit starting level per upgrade level.' },
         { id: 'relic_starter',    name: 'Relic Starter',     maxLv: 1, baseCost: 60, desc: 'Start every new run with 1 random Common Relic.' },
         { id: 'ability_training', name: 'Ability Training',  maxLv: 1, baseCost: 50, desc: 'Reroll a Pokémon\'s Ability once per run from the Party screen.' },
-        { id: 'nature_mint',      name: 'Nature Mint',       maxLv: 1, baseCost: 45, desc: 'Reroll a Pokémon\'s Nature once per run from the Party screen.' }
+        { id: 'nature_mint',      name: 'Nature Mint',       maxLv: 1, baseCost: 45, desc: 'Reroll a Pokémon\'s Nature once per run from the Party screen.' },
+        { id: 'card_shuffle',     name: 'Card Shuffle',      maxLv: 6, baseCost: 40, costStep: 40, desc: '+1 reroll per run per rank' }
       ];
 
       const ROUTE_TYPES = {
@@ -2248,7 +2436,7 @@
           runsCleared: 0,
           championUnlocked: false,
           selectedDifficulty: 'normal',
-          upgrades: { vitality: 0, power: 0, wealth: 0, supplies: 0, mastery: 0, relay: 0, relic_starter: 0, ability_training: 0, nature_mint: 0 },
+          upgrades: { vitality: 0, power: 0, wealth: 0, supplies: 0, mastery: 0, relay: 0, relic_starter: 0, ability_training: 0, nature_mint: 0, card_shuffle: 0 },
           settings: { volume: 0.8, textSpeed: 1, battleSpeed: 1, colorBlind: false },
           pokedex: { seen: {}, drafted: {}, milestonesClaimed: [] },
           achievements: {}
@@ -2355,7 +2543,7 @@
         },
         getCost(def) {
           const lv = this.data.upgrades[def.id] || 0;
-          return def.baseCost + lv * 25;
+          return def.baseCost + lv * (def.costStep ?? 25);
         },
         buy(id) {
           const def = META_UPGRADE_DEFS.find((u) => u.id === id);
@@ -2517,6 +2705,51 @@
         }
         const newMoves = getNewlyUnlockedMoves(targetId, 0, mon.level, mon.moves);
         return { msg: `${oldName} evolved into ${mon.name}!`, newMoves };
+      }
+
+      function pickRivalIdentity(firstMon) {
+        const rDef = RIVALS[Math.floor(Math.random() * RIVALS.length)];
+        const starters = ['treecko', 'torchic', 'mudkip'];
+        let starterId = starters[Math.floor(Math.random() * starters.length)];
+        if (firstMon && firstMon.types?.length) {
+          const scored = starters.map((id) => {
+            const stTypes = SPECIES[id].types;
+            const atkMult = Math.max(...stTypes.map((t) => getTypeEffectiveness(t, firstMon.types)));
+            const hitBack = Math.max(0.25, ...firstMon.types.map((t) => getTypeEffectiveness(t, stTypes)));
+            return { id, score: atkMult / hitBack };
+          });
+          const bestScore = Math.max(...scored.map((s) => s.score));
+          if (bestScore > 1) {
+            const top = scored.filter((s) => s.score === bestScore);
+            starterId = top[Math.floor(Math.random() * top.length)].id;
+          }
+        }
+        return { id: rDef.id, starterId, team: [] };
+      }
+
+      function syncScaledNpcMon(mon, lv, preferSharpMoves = true) {
+        mon.level = Math.max(mon.level || 1, lv);
+        while (SPECIES[mon.speciesId]?.evo && !SPECIES[mon.speciesId].evo.stone && mon.level >= SPECIES[mon.speciesId].evo.lv) {
+          evolvePokemon(mon, SPECIES[mon.speciesId].evo.to);
+        }
+        const cur = mon.speciesId;
+        mon.moves = getMovesAtLevel(cur, mon.level);
+        if (preferSharpMoves) {
+          const sp = SPECIES[cur];
+          const bonusPool = sp.learnset.filter((e) => e.lv <= mon.level + 5 && MOVES[e.move]?.power >= 60);
+          if (bonusPool.length > 0) {
+            const upgrade = MOVES[bonusPool[bonusPool.length - 1].move];
+            if (upgrade && !mon.moves.some((m) => m.id === upgrade.id)) {
+              mon.moves[0] = { ...upgrade, currentPp: upgrade.pp, maxPp: upgrade.pp };
+            }
+          }
+        }
+        recalcPokemonStats(mon);
+        mon.hp = mon.maxHp;
+        mon.status = null;
+        mon.atkStage = 0; mon.defStage = 0; mon.spdStage = 0;
+        mon._berryUsed = false; mon._choiceMoveId = null; mon._flinched = false; mon._faintHandled = false;
+        return mon;
       }
 
       function getTypeEffectiveness(moveType, defenderTypes) {
@@ -2745,16 +2978,6 @@
             '...KHSSSSSSHK...','...KHSKSSKSHK...','....KSSSSSSK....','...KRRRRRRRRK...',
             '..KSRWGWWGWRKS..','..KSRRRRRRRRSK..','...KRRRRRRRRK...','....KDDDDDDK....',
             '....KDD..DDK....','....KDD..DDK....','....KRR..RRK....','....KKK..KKK....'
-          ]
-        },
-        npc_aid: {
-          url: null, width: 16, height: 16,
-          palette: { K: '#181C24', G: '#16A34A', L: '#14532D', Y: '#FACC15', W: '#FFFFFF', S: '#F8C898', B: '#1E293B' },
-          matrix: [
-            '.....KKKKKK.....','....KGGGGGGK....','...KGGYYYYGGK...','...KLLLLLLLLK...',
-            '...KLSSSSSSLK...','...KLSKSSKSLK...','....KSSSSSSK....','...KGGGGGGGGK...',
-            '..KGSGGYYGGSGK..','..KGSGWWWWGSGK..','...KGGGGGGGGK...','....KLLLLLLK....',
-            '....KBB..BBK....','....KBB..BBK....','....KYY..YYK....','....KKK..KKK....'
           ]
         },
         npc_gym: {
@@ -3816,7 +4039,6 @@
           this.isBossStage = false;
           this.keys = 0;
           this.escortingChild = false;
-          this.stepsSinceBerry = 0;
           this.hasPuzzle = false;
           this.initialPuzzleSnapshot = null;
           this.justWarped = false;
@@ -3875,7 +4097,6 @@
           this.switchBridges = [];
           this.keys = 0;
           this.escortingChild = false;
-          this.stepsSinceBerry = 0;
           this.justWarped = false;
           this.autoPath = [];
           this.dialogue = null;
@@ -4330,7 +4551,7 @@
             }
           }
 
-          // Place Boss / Gym / Trainers / Rival / Aid / Town Hub NPCs
+          // Place Boss / Gym / Trainers / Rival / Town Hub NPCs
           if (this.isBossStage) {
             const boss = meta.champ || meta.elite || meta.gym;
             const kind = meta.champ ? 'champion' : (meta.elite ? 'elite' : 'gym');
@@ -4423,8 +4644,9 @@
               }
             }
 
-            if (Math.random() < TUNING.RIVAL_SPAWN_CHANCE) {
-              const rival = RIVALS[Math.floor(Math.random() * RIVALS.length)];
+            const spawnRival = typeof game !== 'undefined' && game.willRivalSpawnOn(stageNum, game.stagesSinceBoss);
+            if (spawnRival) {
+              const rival = (game.rival && RIVALS.find((r) => r.id === game.rival.id)) || RIVALS[Math.floor(Math.random() * RIVALS.length)];
               const rPos = findFreeSpot(5, 12);
               this.npcs.push({
                 id: `rival_${rival.id}`,
@@ -4441,24 +4663,6 @@
                 quote: rival.quote
               });
             }
-
-            const aidPos = findFreeSpot(3, 9);
-            this.npcs.push({
-              id: 'aid_ranger',
-              x: aidPos.x,
-              y: aidPos.y,
-              sprite: 'npc_aid',
-              spriteKey: 'aromalady',
-              kind: 'aid',
-              optional: true,
-              facing: facingToward(aidPos.x, aidPos.y, this.spawn.x, this.spawn.y),
-              defeated: false,
-              name: 'Aid Ranger Kira',
-              title: 'Hoenn Field Ranger',
-              quote: (typeof game !== 'undefined' && game.isChampionMode())
-                ? 'Champion Mode rules—no free heals! Still up for a +1.0 Lead Level duel?'
-                : 'I can heal your party before & after a friendly duel for +1.0 Lead Level!'
-            });
           }
 
           // Signpost near spawn
@@ -4480,7 +4684,7 @@
             }
           }
 
-          // Stage Pickups (Loot, Regrowing Berry, Totem)
+          // Stage Pickups (Loot, Totem)
           if (!this.isChampionStage) {
             const lootCount = this.isEliteStage ? 0 : (this.isGymStage ? 1 : (this.routeType === 'challenge' || this.routeType === 'event' ? 2 : 1));
             const preferredLoot = [...secretSpots, ...alcoveEnds];
@@ -4492,13 +4696,70 @@
               this.pickups.push({ id: `loot_${l}`, x: lp.x, y: lp.y, kind: 'loot', collected: false });
             }
 
-            const berryPos = findFreeSpot(3, 12, false);
-            this.pickups.push({ id: 'berry_0', x: berryPos.x, y: berryPos.y, kind: 'berry', collected: false });
-
             if (!this.isBossStage) {
               const totemPos = findFreeSpot(5, 13, false);
               this.pickups.push({ id: 'totem_0', x: totemPos.x, y: totemPos.y, kind: 'totem', collected: false });
             }
+          }
+
+          // One ghosted Berry Bush per stage, placed on or beside the spawn-to-exit route
+          {
+            const q = [[this.spawn.x, this.spawn.y]];
+            const parent = new Map([[`${this.spawn.x},${this.spawn.y}`, null]]);
+            let foundExit = false;
+            while (q.length > 0) {
+              const [cx, cy] = q.shift();
+              if (cx === this.exitPos.x && cy === this.exitPos.y) { foundExit = true; break; }
+              for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+                const nx = cx + dx, ny = cy + dy, nk = `${nx},${ny}`;
+                if (nx < 0 || ny < 0 || nx >= this.cols || ny >= this.rows || parent.has(nk)) continue;
+                const ch = this.map[ny]?.[nx];
+                if (TILE_LEGEND[ch]?.solid || this.npcs.some((n) => n.x === nx && n.y === ny)) continue;
+                parent.set(nk, `${cx},${cy}`);
+                q.push([nx, ny]);
+              }
+            }
+            const routePath = [];
+            if (foundExit) {
+              let cur = `${this.exitPos.x},${this.exitPos.y}`;
+              while (cur) {
+                const [rx, ry] = cur.split(',').map(Number);
+                routePath.unshift({ x: rx, y: ry });
+                cur = parent.get(cur);
+              }
+            }
+            const midStart = Math.min(routePath.length - 1, Math.max(1, Math.floor(routePath.length * 0.25)));
+            const orderedRoute = [
+              ...routePath.slice(midStart, Math.max(midStart, routePath.length - 1)),
+              ...routePath.slice(1, midStart)
+            ];
+            const canPlaceBush = (x, y) => {
+              if (x <= 0 || y <= 0 || x >= this.cols - 1 || y >= this.rows - 1) return false;
+              if ((x === this.spawn.x && y === this.spawn.y) || (x === this.exitPos.x && y === this.exitPos.y)) return false;
+              const ch = this.map[y]?.[x];
+              return (isSafeFloor(ch) || ch === '=') && ch !== 'E' && !isOccupied(x, y);
+            };
+            let berryPos = null;
+            for (const pt of orderedRoute) {
+              for (const [dx, dy] of [[0,-1],[0,1],[-1,0],[1,0]]) {
+                if (canPlaceBush(pt.x + dx, pt.y + dy)) { berryPos = { x: pt.x + dx, y: pt.y + dy }; break; }
+              }
+              if (berryPos) break;
+            }
+            if (!berryPos) {
+              for (const pt of orderedRoute) {
+                if (canPlaceBush(pt.x, pt.y)) { berryPos = { x: pt.x, y: pt.y }; break; }
+              }
+            }
+            if (!berryPos) berryPos = findFreeSpot(3, 12, false);
+            this.pickups.push({
+              id: 'berry_0',
+              x: berryPos.x,
+              y: berryPos.y,
+              kind: 'berry',
+              uses: TUNING.BERRY_USES_PER_STAGE,
+              collected: false
+            });
           }
 
           // Extra Overworld Interactions (1-3 total on non-boss stages) + 1 random Mini-Event (2 on Event route)
@@ -4743,8 +5004,12 @@
           return this.npcs.find((n) => n.x === x && n.y === y && (includeDefeated || !n.defeated)) || null;
         }
 
-        getPickupAt(x, y, includeCollected = false) {
-          return this.pickups.find((p) => p.x === x && p.y === y && (includeCollected || !p.collected)) || null;
+        getPickupAt(x, y, includeCollected = false, includeGhosted = false) {
+          return this.pickups.find((p) => p.x === x && p.y === y && (includeGhosted || p.kind !== 'berry') && (includeCollected || !p.collected)) || null;
+        }
+
+        getBerryAt(x, y) {
+          return this.pickups.find((p) => p.x === x && p.y === y && p.kind === 'berry') || null;
         }
 
         getInteractableAt(x, y, blockingOnly = false) {
@@ -4767,14 +5032,7 @@
           return this.foesDefeated >= this.foesRequired;
         }
 
-        onBattleEnd() {
-          for (const p of this.pickups) {
-            if (p.kind === 'berry' && p.collected && !(p.x === this.player.x && p.y === this.player.y)) {
-              p.collected = false;
-            }
-          }
-          this.stepsSinceBerry = 0;
-        }
+        onBattleEnd() {}
 
         computePathTo(targetX, targetY) {
           if (this.isBlocked(targetX, targetY)) return [];
@@ -4881,26 +5139,37 @@
           }
 
           if (pickup.kind === 'berry') {
-            if (pickup.collected) return;
-            const target = (game.party[0]?.hp > 0 && game.party[0].hp < game.party[0].maxHp)
-              ? game.party[0]
-              : (game.party.find((m) => m.hp > 0 && m.hp < m.maxHp) || game.party[0]);
-            if (!target || target.hp <= 0) {
+            const usesLeft = pickup.uses ?? 0;
+            if (usesLeft <= 0 || pickup.collected) {
+              this.openDialogue([`The berry bush is empty! (0/${TUNING.BERRY_USES_PER_STAGE} uses left this stage)`]);
+              return;
+            }
+            const living = game.party.filter((m) => m.hp > 0);
+            if (living.length === 0) {
               this.openDialogue([`No conscious Pokémon can eat the berries right now.`]);
               return;
             }
-            pickup.collected = true;
-            this.stepsSinceBerry = 0;
+            if (!living.some((m) => m.hp < m.maxHp)) {
+              this.openDialogue([`Every living Pokémon is already at full HP! (${usesLeft}/${TUNING.BERRY_USES_PER_STAGE} uses left)`]);
+              return;
+            }
+            pickup.uses = usesLeft - 1;
+            if (pickup.uses <= 0) pickup.collected = true;
             const basketMult = hasRelic('berry_basket') ? TUNING.BERRY_BASKET_MULT : 1;
-            const healAmt = Math.max(6, Math.round(target.maxHp * TUNING.BERRY_HEAL_PCT * basketMult));
-            const recovered = Math.min(healAmt, target.maxHp - target.hp);
-            target.hp += recovered;
+            let totalRecovered = 0;
+            let healedCount = 0;
+            for (const mon of living) {
+              if (mon.hp >= mon.maxHp) continue;
+              const healAmt = Math.max(1, Math.round(mon.maxHp * TUNING.BERRY_HEAL_PCT * basketMult));
+              const recovered = Math.min(healAmt, mon.maxHp - mon.hp);
+              mon.hp += recovered;
+              if (recovered > 0) { totalRecovered += recovered; healedCount++; }
+            }
             this.healSparkleTimer = 950;
             SoundFX.heal();
+            const pctLabel = Math.round(TUNING.BERRY_HEAL_PCT * basketMult * 100);
             this.openDialogue([
-              recovered > 0
-                ? `${target.name} ate a fresh Sitrus Berry and recovered ${recovered} HP!`
-                : `${target.name} sampled a fresh Sitrus Berry! (Already at full HP)`
+              `Shared Sitrus Berries! ${healedCount} living Pokémon recovered ${pctLabel}% Max HP (+${totalRecovered} total). (${pickup.uses}/${TUNING.BERRY_USES_PER_STAGE} uses left)`
             ]);
             return;
           }
@@ -4993,7 +5262,7 @@
             }
             const destTile = this.getTile(bx, by);
             const destNpc = this.getNpcAt(bx, by);
-            const destPickup = this.getPickupAt(bx, by);
+            const destPickup = this.getPickupAt(bx, by, false, true);
             const destInt = this.getInteractableAt(bx, by, true);
             if (destNpc || destPickup || destInt) {
               SoundFX.bump();
@@ -5109,12 +5378,16 @@
           const [dx, dy] = deltas[this.player.dir];
           const underSparkle = this.getInteractableAt(this.player.x, this.player.y, false);
           if (underSparkle && underSparkle.kind === 'sparkle') { this.collectSparkle(underSparkle); return; }
+          const underBerry = this.getBerryAt(this.player.x, this.player.y);
+          if (underBerry) { this.interactPickup(underBerry); return; }
 
           const tx = this.player.x + dx, ty = this.player.y + dy;
           const npc = this.getNpcAt(tx, ty);
           if (npc) { this.interactNpc(npc); return; }
           const pickup = this.getPickupAt(tx, ty);
           if (pickup) { this.interactPickup(pickup); return; }
+          const frontBerry = this.getBerryAt(tx, ty);
+          if (frontBerry) { this.interactPickup(frontBerry); return; }
           const inter = this.getInteractableAt(tx, ty, false);
           if (inter) { this.interactEntity(inter, dx, dy); return; }
           this.interactTile(tx, ty);
@@ -5124,15 +5397,18 @@
           if (this.dialogue) { this.advanceDialogue(); return; }
           const npc = this.getNpcAt(tileX, tileY);
           const pickup = this.getPickupAt(tileX, tileY);
+          const berry = this.getBerryAt(tileX, tileY);
           const inter = this.getInteractableAt(tileX, tileY, false);
           const ch = this.getTile(tileX, tileY);
           const tileInteractive = ch === 'S' || ch === 'D' || ch === 'Z' || ch === '$';
           const dist = Math.abs(tileX - this.player.x) + Math.abs(tileY - this.player.y);
 
+          if (dist === 0 && berry) { this.interactPickup(berry); return; }
           if (dist === 1) {
             const dx = tileX - this.player.x, dy = tileY - this.player.y;
             if (npc) { this.interactNpc(npc); return; }
             if (pickup) { this.interactPickup(pickup); return; }
+            if (berry) { this.interactPickup(berry); return; }
             if (inter) { this.interactEntity(inter, dx, dy); return; }
             if (tileInteractive && this.interactTile(tileX, tileY)) return;
           }
@@ -5311,17 +5587,6 @@
               this.player.moving = false;
               this.player.px = this.player.x * CONFIG.TILE_SIZE;
               this.player.py = this.player.y * CONFIG.TILE_SIZE;
-
-              // Berry regrow counter (never regrow directly beneath player)
-              this.stepsSinceBerry++;
-              if (this.stepsSinceBerry >= TUNING.BERRY_REGROW_STEPS) {
-                this.stepsSinceBerry = 0;
-                for (const p of this.pickups) {
-                  if (p.kind === 'berry' && p.collected && !(p.x === this.player.x && p.y === this.player.y)) {
-                    p.collected = false;
-                  }
-                }
-              }
 
               // Sparkle auto-collect when walking over in desert / anywhere
               const landedSparkle = this.getInteractableAt(this.player.x, this.player.y, false);
@@ -5578,14 +5843,52 @@
 
           const selOpt = draftState.options[draftState.cursor];
           if (selOpt) {
-            const sprite = SpriteGenerator.get(`${selOpt.speciesId}_front`);
-            if (sprite) {
-              c.imageSmoothingEnabled = false;
-              const isEmerald = (sprite.naturalWidth || sprite.width) >= 64;
-              const drawSize = isEmerald ? 64 : 48;
-              const drawX = isEmerald ? 154 : 162;
-              const drawY = Math.round((isEmerald ? 25 : 38) + Math.sin(time * 0.005) * 1.6);
-              c.drawImage(sprite, drawX, drawY, drawSize, drawSize);
+            const showSprite = draftState.isStarter || draftState.revealed;
+            if (!showSprite) {
+              const rColor = RARITY_META[selOpt.rarity]?.color || '#94a3b8';
+              const floatY = Math.round(52 + Math.sin(time * 0.005) * 2);
+              c.save();
+              c.fillStyle = rColor;
+              c.globalAlpha = 0.22 + Math.sin(time * 0.006) * 0.08;
+              c.beginPath(); c.arc(186, floatY, 18, 0, Math.PI * 2); c.fill();
+              c.globalAlpha = 0.9;
+              c.strokeStyle = rColor;
+              c.lineWidth = 2;
+              c.beginPath(); c.arc(186, floatY, 14, 0, Math.PI * 2); c.stroke();
+              c.fillStyle = '#f8fafc';
+              c.font = 'bold 16px monospace';
+              c.textAlign = 'center';
+              c.textBaseline = 'middle';
+              c.fillText('?', 186, floatY + 1);
+              c.restore();
+            } else {
+              const sprite = SpriteGenerator.get(`${selOpt.speciesId}_front`);
+              if (sprite) {
+                c.imageSmoothingEnabled = false;
+                const isEmerald = (sprite.naturalWidth || sprite.width) >= 64;
+                const baseSize = isEmerald ? 64 : 48;
+                let pop = 1;
+                if (!draftState.isStarter && draftState.revealing) {
+                  const elapsed = Math.max(0, 900 - (draftState.revealTimer || 0));
+                  pop = Math.min(1, 0.45 + (elapsed / 240) * 0.55);
+                  if (elapsed < 380) {
+                    const rColor = RARITY_META[selOpt.rarity]?.color || '#34d399';
+                    c.save();
+                    c.strokeStyle = rColor;
+                    c.globalAlpha = Math.max(0, 1 - elapsed / 380);
+                    c.lineWidth = 2;
+                    c.beginPath();
+                    c.arc(186, 56, 10 + (elapsed / 380) * 26, 0, Math.PI * 2);
+                    c.stroke();
+                    c.restore();
+                  }
+                }
+                const drawSize = Math.round(baseSize * pop);
+                const drawX = Math.round(186 - drawSize / 2);
+                const baseTop = isEmerald ? 25 : 38;
+                const drawY = Math.round(baseTop + (baseSize - drawSize) / 2 + Math.sin(time * 0.005) * 1.6);
+                c.drawImage(sprite, drawX, drawY, drawSize, drawSize);
+              }
             }
           }
           c.drawImage(this.vignetteCanvas, 0, 0);
@@ -5797,15 +6100,27 @@
             const px = p.x * CONFIG.TILE_SIZE - camX;
             const py = p.y * CONFIG.TILE_SIZE - camY;
             c.save();
-            if (p.collected) c.globalAlpha = 0.3;
+            const isBerry = p.kind === 'berry';
+            const berryUses = isBerry ? (p.uses ?? 0) : 0;
+            const berryEmpty = isBerry && (berryUses <= 0 || p.collected);
+            if (p.collected && !isBerry) c.globalAlpha = 0.3;
             c.fillStyle = 'rgba(0,0,0,0.28)';
             c.beginPath(); c.ellipse(px + 8, py + 13, 4.5, 1.8, 0, 0, Math.PI * 2); c.fill();
             const key = p.kind === 'loot'
               ? 'obj_loot_ball'
-              : (p.kind === 'berry' ? (p.collected ? 'obj_berry_empty' : 'obj_berry_bush') : (p.collected ? 'obj_totem_spent' : 'obj_totem'));
+              : (isBerry ? (berryEmpty ? 'obj_berry_empty' : 'obj_berry_bush') : (p.collected ? 'obj_totem_spent' : 'obj_totem'));
             const sp = SpriteGenerator.get(key);
             const bob = (!p.collected && p.kind === 'loot') ? Math.round(Math.sin(time * 0.006 + p.x) * 1) : 0;
             if (sp) c.drawImage(sp, px, py + bob);
+            if (isBerry) {
+              c.fillStyle = 'rgba(15, 23, 42, 0.85)';
+              c.fillRect(px + 4, py - 7, 8, 7);
+              c.fillStyle = berryUses > 0 ? '#4ade80' : '#94a3b8';
+              c.font = 'bold 6px monospace';
+              c.textAlign = 'center';
+              c.textBaseline = 'middle';
+              c.fillText(String(berryUses), px + 8, py - 3);
+            }
             if (!p.collected && p.kind === 'totem' && Math.floor(time / 350) % 2 === 0) {
               c.fillStyle = '#7dd3fc';
               c.fillRect(px + 7, py - 3, 2, 2);
@@ -5858,15 +6173,7 @@
               c.fillRect(nx + 7, ny - 6 - jump, 2, 1);
             } else if (!npc.defeated) {
               const eBob = Math.round(Math.sin(time * 0.007 + npc.x) * 1.2);
-              if (npc.kind === 'aid') {
-                c.fillStyle = '#052e16';
-                c.fillRect(nx + 5, ny - 7 + eBob, 6, 6);
-                c.fillStyle = '#22c55e';
-                c.fillRect(nx + 6, ny - 6 + eBob, 4, 4);
-                c.fillStyle = '#ffffff';
-                c.fillRect(nx + 7, ny - 6 + eBob, 2, 4);
-                c.fillRect(nx + 6, ny - 5 + eBob, 4, 2);
-              } else if (npc.kind === 'rival') {
+              if (npc.kind === 'rival') {
                 c.fillStyle = '#0f172a';
                 c.fillRect(nx + 5, ny - 8 + eBob, 6, 6);
                 c.fillStyle = Math.floor(time / 240) % 2 === 0 ? '#38bdf8' : '#7dd3fc';
@@ -6385,7 +6692,6 @@
           this.isElite = !!opts.isElite;
           this.isChampion = !!opts.isChampion;
           this.isRival = !!opts.isRival;
-          this.isAid = !!opts.isAid;
           this.canRun = !!opts.canRun;
           this.npcRef = opts.npcRef || null;
 
@@ -6422,8 +6728,6 @@
           }
 
           this.phoenixUsed = false;
-          this.enemyParticipantsMap = new Map();
-          this.swappedForEnemy = new Set();
           this.playerSwitchesUsed = 0;
           this.enemySwitchesUsed = 0;
 
@@ -6469,7 +6773,6 @@
           this.hitStopTimer = 0;
           this.floatingPopups = [];
 
-          this.recordParticipants();
           const activeFoes = this.getAliveSlots(true);
           const activePlayers = this.getAliveSlots(false);
           activeFoes.forEach((s) => MetaStore.markSeen(s.mon.speciesId));
@@ -6616,18 +6919,6 @@
           return layouts[Math.max(0, Math.min(2, slotIdx || 0))];
         }
 
-        recordParticipants(markSwapForAllFoes = false) {
-          const alivePlayers = this.getAliveSlots(false);
-          const aliveFoes = this.getAliveSlots(true);
-          for (const foeSlot of aliveFoes) {
-            const key = foeSlot.mon.uid;
-            if (!this.enemyParticipantsMap.has(key)) this.enemyParticipantsMap.set(key, new Set());
-            const set = this.enemyParticipantsMap.get(key);
-            for (const pSlot of alivePlayers) set.add(pSlot.mon.uid);
-            if (markSwapForAllFoes) this.swappedForEnemy.add(key);
-          }
-        }
-
         prependSteps(steps) {
           this.stepQueue = [...steps, ...this.stepQueue];
         }
@@ -6651,7 +6942,7 @@
                 type: 'action',
                 fn: () => {
                   for (const os of lowered) {
-                    if (os.mon.hp > 0) {
+                    if (os.mon.hp > 0 && os.mon.atkStage > -6) {
                       os.mon.atkStage = Math.max(-6, os.mon.atkStage - 1);
                       this.spawnPopup(oppIsEnemy, 'ATK -1', '#93c5fd', 0, os.slot);
                     }
@@ -7201,7 +7492,6 @@
           active._choiceMoveId = null; active._flinched = false;
           active._faintHandled = false;
           this.spawnSendOutBurst(false, slot);
-          this.recordParticipants();
           SoundFX.confirm();
 
           this.stepQueue = [
@@ -7309,7 +7599,6 @@
                     nextMon._faintHandled = false;
                     if (isEnemy) MetaStore.markSeen(nextMon.speciesId);
                     this.spawnSendOutBurst(isEnemy, sw.slot);
-                    this.recordParticipants(!isEnemy);
                     SoundFX.confirm();
                   }
                 });
@@ -7373,7 +7662,8 @@
               return;
             }
 
-            const movedFirst = !attacks.some((other) => other !== act && other.done);
+            const movedFirst = !attacks.some((other) => other !== act && other.executed);
+            act.executed = true;
             const steps = [];
             if (act.quickClaw) {
               const prefix = isPlayerActor ? '' : 'Foe ';
@@ -7743,7 +8033,6 @@
                   });
                   faintSteps.push({ type: 'wait', duration: 280, elapsed: 0 });
                   faintSteps.push({ type: 'message', text: `Foe ${foe.name} fainted!` });
-                  faintSteps.push(...this.grantLevelProgressForFoe(foe));
                 }
               }
 
@@ -7804,18 +8093,66 @@
           const lastFoe = this.enemyTeam.find((m) => m.level) || this.enemyTeam[0];
           const maxEnemyLv = Math.max(1, ...this.enemyTeam.map((m) => m.level || 1));
 
-          if (this.isAid && game.party[0]) {
-            this.appendLevelGainSteps(game.party[0], TUNING.AID_VICTORY_LEAD_BONUS, steps, 'Aid Ranger Victory Bonus!');
-          }
+          const activeIndices = new Set(this.playerSlots.filter((idx) => idx !== null && idx !== undefined));
+          const masteryRank = MetaStore.data.upgrades.mastery || 0;
+          const procChance = TUNING.MASTERY_BONUS_PROC_CHANCE[Math.min(4, masteryRank)] || 0;
+          const masteryBonus = (procChance > 0 && Math.random() < procChance) ? 0.5 : 0;
+
           let rivalRewardItem = null;
           if (this.isRival) {
-            const target = (this.getActivePlayer()?.hp > 0 ? this.getActivePlayer() : game.party.find((m) => m.hp > 0)) || game.party[0];
-            if (target) {
-              this.appendLevelGainSteps(target, TUNING.RIVAL_VICTORY_ACTIVE_BONUS, steps, 'Rival Duel Victory Bonus!');
-            }
             const pool = game.stage >= 8 ? ['super_potion', 'revive', 'ether', 'rare_candy'] : ['potion', 'super_potion', 'ether', 'revive'];
             rivalRewardItem = pool[Math.floor(Math.random() * pool.length)];
           }
+
+          const summaryParts = [];
+          const pendingLearnSteps = [];
+          const pendingEvoSteps = [];
+          let anyLeveled = false;
+
+          game.party.forEach((mon, idx) => {
+            const isActive = activeIndices.has(idx);
+            const bandMult = (!isActive && hasRelic('training_band')) ? TUNING.TRAINING_BAND_BENCH_MULT : 1.0;
+            const baseGain = this.getTargetScaledGain(mon, bandMult);
+            const eggBonus = mon.heldItem === 'lucky_egg' ? TUNING.LUCKY_EGG_KO_BONUS : 0;
+            const rivalBonus = this.isRival ? baseGain : 0;
+            const totalDelta = Math.round((baseGain + eggBonus + masteryBonus + rivalBonus) * 100) / 100;
+
+            const res = applyLevelProgressGain(mon, totalDelta);
+            const fmtDelta = Number(totalDelta.toFixed(2));
+            const fmtProg = Number((mon.levelProgress || 0).toFixed(2));
+            if (res.levelEvents.length > 0) {
+              anyLeveled = true;
+              summaryParts.push(`${mon.name} +${fmtDelta}→Lv.${mon.level}!`);
+            } else {
+              summaryParts.push(`${mon.name} +${fmtDelta} (${fmtProg}/1)`);
+            }
+            for (const m of res.pendingMoves) {
+              pendingLearnSteps.push({ type: 'learn_move', mon, move: m });
+            }
+            for (const evoMsg of res.evoEvents) {
+              pendingEvoSteps.push({ type: 'action', fn: () => SoundFX.evolve() });
+              pendingEvoSteps.push({ type: 'message', text: `What? ${evoMsg}` });
+            }
+          });
+
+          if (summaryParts.length > 0) {
+            const headerTags = [];
+            if (masteryBonus > 0) headerTags.push('Battle Mastery +0.5');
+            if (this.isRival) headerTags.push('Rival Bonus EXP');
+            const header = headerTags.length ? `Party EXP (${headerTags.join(' · ')}):` : 'Party EXP:';
+            const line1 = summaryParts.slice(0, 3).join(' · ');
+            const line2 = summaryParts.slice(3).join(' · ');
+            const summaryText = line2 ? `${header}\n${line1}\n${line2}` : `${header}\n${line1}`;
+            steps.push({
+              type: 'action',
+              fn: () => {
+                if (anyLeveled) SoundFX.levelUp();
+                else SoundFX.cursor();
+              }
+            });
+            steps.push({ type: 'message', text: summaryText });
+          }
+          steps.push(...pendingLearnSteps, ...pendingEvoSteps);
 
           const baseCash = this.isChampion
             ? TUNING.CASH_REWARD_CHAMPION_BASE
@@ -7825,7 +8162,7 @@
 
           const baseXp = this.isChampion
             ? TUNING.XP_REWARD_CHAMPION
-            : (this.isElite ? TUNING.XP_REWARD_ELITE : (this.isGym ? TUNING.XP_REWARD_GYM : (this.isRival ? TUNING.XP_REWARD_RIVAL : (this.isAid ? TUNING.XP_REWARD_AID : TUNING.XP_REWARD_STANDARD))));
+            : (this.isElite ? TUNING.XP_REWARD_ELITE : (this.isGym ? TUNING.XP_REWARD_GYM : (this.isRival ? TUNING.XP_REWARD_RIVAL : TUNING.XP_REWARD_STANDARD)));
           const champMult = game.isChampionMode() ? TUNING.CHAMPION_MODE_XP_MULT : 1.0;
           const crownMult = hasRelic('golden_crown') ? TUNING.GOLDEN_CROWN_XP_MULT : 1.0;
           const pxpReward = Math.round(baseXp * (1 + (MetaStore.data.upgrades.mastery || 0) * TUNING.MASTERY_XP_PCT_PER_RANK) * champMult * crownMult);
@@ -7833,7 +8170,6 @@
           steps.push({
             type: 'action',
             fn: () => {
-              this.battleEnded = true;
               game.cash += cashReward;
               game.runPlayerXp += pxpReward;
               game.battlesWon += 1;
@@ -7844,7 +8180,10 @@
           steps.push({
             type: 'message',
             text: `Victory! Earned ₽${cashReward}${itemMsg} and ${pxpReward} Player XP!`,
-            onDone: () => game.endBattle('victory', this)
+            onDone: () => {
+              this.battleEnded = true;
+              game.endBattle('victory', this);
+            }
           });
           return steps;
         }
@@ -7983,7 +8322,6 @@
                 fx.shake = 0; fx.flash = 0; fx.lunge = 0;
                 MetaStore.markSeen(ent.mon.speciesId);
                 this.spawnSendOutBurst(true, ent.slot);
-                this.recordParticipants();
                 SoundFX.confirm();
               }
             });
@@ -8050,108 +8388,12 @@
           this.nextStep();
         }
 
-        appendLevelGainSteps(mon, delta, steps, extraTag = null) {
-          const res = applyLevelProgressGain(mon, delta);
-          const activeSlotObj = this.getAliveSlots(false).find((s) => s.mon === mon);
-          const fmtDelta = Number(delta.toFixed(2));
-          const fmtProg = Number((mon.levelProgress || 0).toFixed(2));
-
-          if (res.levelEvents.length > 0) {
-            steps.push({
-              type: 'action',
-              fn: () => {
-                SoundFX.levelUp();
-                if (activeSlotObj) this.spawnPopup(false, `+${res.levelEvents.length} LVL`, '#38bdf8', 0, activeSlotObj.slot);
-              }
-            });
-            const banked = fmtProg > 0 ? ` (+${fmtProg} banked)` : '';
-            const prefix = extraTag ? `${extraTag}\n` : '';
-            steps.push({
-              type: 'message',
-              text: `${prefix}${mon.name} gained +${fmtDelta} Level & grew to Lv. ${mon.level}!${banked}`
-            });
-          } else {
-            steps.push({
-              type: 'action',
-              fn: () => {
-                SoundFX.cursor();
-                if (activeSlotObj) this.spawnPopup(false, `+${fmtDelta} LVL`, '#7dd3fc', 0, activeSlotObj.slot);
-              }
-            });
-            const prefix = extraTag ? `${extraTag}\n` : '';
-            steps.push({
-              type: 'message',
-              text: `${prefix}${mon.name} gained +${fmtDelta} Level Progress (${fmtProg} / 1.0)!`
-            });
-          }
-
-          for (const m of res.pendingMoves) {
-            steps.push({ type: 'learn_move', mon, move: m });
-          }
-          for (const evoMsg of res.evoEvents) {
-            steps.push({ type: 'action', fn: () => SoundFX.evolve() });
-            steps.push({ type: 'message', text: `What? ${evoMsg}` });
-          }
-        }
-
-        getTargetScaledGain(mon, baseGain) {
+        getTargetScaledGain(mon, baseGain = 1.0) {
           const targetLv = TUNING.targetLevel(game.stage);
           let factor = TUNING.KO_GAIN_ABOVE_TARGET;
           if (mon.level < targetLv) factor = TUNING.KO_GAIN_BELOW_TARGET;
           else if (mon.level <= targetLv + TUNING.KO_GAIN_WITHIN_BAND) factor = TUNING.KO_GAIN_NEAR_TARGET;
           return Math.max(0.1, Math.round(baseGain * factor * 100) / 100);
-        }
-
-        grantLevelProgressForFoe(foe) {
-          const steps = [];
-          const partUids = foe ? this.enemyParticipantsMap.get(foe.uid) : null;
-          let livingParts = partUids
-            ? game.party.filter((m) => m.hp > 0 && partUids.has(m.uid))
-            : this.getAliveSlots(false).map((s) => s.mon);
-          if (livingParts.length === 0) livingParts = this.getAliveSlots(false).map((s) => s.mon);
-          if (livingParts.length === 0) return steps;
-
-          const partSet = new Set(livingParts.map((m) => m.uid));
-          const swapped = (foe && this.swappedForEnemy.has(foe.uid)) || livingParts.length > 1;
-          if (!swapped && livingParts.length === 1) {
-            const finisher = livingParts[0];
-            const masteryRank = MetaStore.data.upgrades.mastery || 0;
-            const procChance = TUNING.MASTERY_BONUS_PROC_CHANCE[Math.min(4, masteryRank)] || 0;
-            const bonusMastery = (procChance > 0 && Math.random() < procChance) ? 0.5 : 0;
-            const eggBonus = finisher.heldItem === 'lucky_egg' ? TUNING.LUCKY_EGG_KO_BONUS : 0;
-            const baseGain = this.getTargetScaledGain(finisher, 1.0);
-            const tags = [];
-            if (bonusMastery > 0) tags.push('Battle Mastery triggered! +0.5 bonus level!');
-            if (eggBonus > 0) tags.push('Lucky Egg boosted KO progress by +0.5!');
-            this.appendLevelGainSteps(finisher, baseGain + bonusMastery + eggBonus, steps, tags.length ? tags.join(' ') : null);
-          } else {
-            const relayRank = MetaStore.data.upgrades.relay || 0;
-            const swapBase = TUNING.RELAY_SWAP_GAIN[Math.min(3, relayRank)] || TUNING.SWAP_SPLIT_BASE;
-            for (const partMon of livingParts) {
-              const eggBonus = partMon.heldItem === 'lucky_egg' ? TUNING.LUCKY_EGG_KO_BONUS : 0;
-              const scaled = this.getTargetScaledGain(partMon, swapBase);
-              this.appendLevelGainSteps(partMon, scaled + eggBonus, steps, eggBonus > 0 ? 'Lucky Egg +0.5 LVL!' : null);
-            }
-          }
-
-          // Squad catchup share for non-participating living bench allies below targetLevel
-          const targetLv = TUNING.targetLevel(game.stage);
-          const benchDelta = TUNING.BENCH_SHARE_BELOW_TARGET * (hasRelic('training_band') ? TUNING.TRAINING_BAND_BENCH_MULT : 1);
-          for (const benchMon of game.party) {
-            if (benchMon.hp > 0 && !partSet.has(benchMon.uid) && benchMon.level < targetLv) {
-              const res = applyLevelProgressGain(benchMon, benchDelta);
-              if (res.levelEvents.length > 0) {
-                steps.push({ type: 'action', fn: () => SoundFX.levelUp() });
-                steps.push({ type: 'message', text: `${benchMon.name} grew to Lv. ${benchMon.level} from squad share!` });
-              }
-              for (const m of res.pendingMoves) steps.push({ type: 'learn_move', mon: benchMon, move: m });
-              for (const evoMsg of res.evoEvents) {
-                steps.push({ type: 'action', fn: () => SoundFX.evolve() });
-                steps.push({ type: 'message', text: `What? ${evoMsg}` });
-              }
-            }
-          }
-          return steps;
         }
 
         handleInput(action) {
@@ -8441,6 +8683,7 @@
 
         bindEvents() {
           this.el('draftConfirmBtn').addEventListener('click', () => game.confirmDraftChoice());
+          this.el('draftRerollBtn').addEventListener('click', () => game.rerollDraft());
           this.el('owDialogueCard').addEventListener('click', () => { if (game.state === STATES.OVERWORLD) game.overworld.advanceDialogue(); });
           this.el('battleDialogueCard').addEventListener('click', () => { if (game.battle?.subState === 'DIALOGUE_WAIT') game.battle.handleInput('Confirm'); });
 
@@ -8475,13 +8718,14 @@
 
           this.el('partyCloseBtn').addEventListener('click', () => {
             if (game.battle?.forcedSwitch) return;
+            if (this.modalMode === 'party_replace' && !this.pendingEventRecruit) { this.declinePartyReplace(); return; }
             this.closeModals();
           });
+          this.el('partyDeclineBtn').addEventListener('click', () => this.declinePartyReplace());
           this.el('bagCloseBtn').addEventListener('click', () => this.closeModals());
           this.el('moveLearnSkipBtn').addEventListener('click', () => this.skipPendingMoveLearn());
 
           this.el('shopHealBtn').addEventListener('click', () => game.buyRestHeal());
-          this.el('shopAidBtn').addEventListener('click', () => game.startIntermissionAidDuel());
           this.el('shopContinueBtn').addEventListener('click', () => game.advanceFromIntermission());
 
           this.el('upgradesBtn').addEventListener('click', () => this.openMetaModal(false));
@@ -9037,10 +9281,7 @@
             badges.push(`<span class="type-tag" style="background:rgba(245,158,11,0.22);color:#fde68a;border:1px solid rgba(245,158,11,0.45);">${npc.badge}</span>`);
           }
           if (npc.kind === 'rival') {
-            badges.push(`<span class="type-tag" style="background:rgba(56,189,248,0.2);color:#bae6fd;">Pre &amp; Post Heal · +1.0 Lv &amp; Item</span>`);
-          } else if (npc.kind === 'aid') {
-            const note = game.isChampionMode() ? 'Champion Mode: No Free Heal · +1.0 Lead Lv' : 'Pre &amp; Post Heal · +1.0 Lead Lv';
-            badges.push(`<span class="type-tag" style="background:rgba(16,185,129,0.2);color:#a7f3d0;">${note}</span>`);
+            badges.push(`<span class="type-tag" style="background:rgba(56,189,248,0.2);color:#bae6fd;">Optional · Post-Win Heal, Party EXP &amp; Item</span>`);
           } else if (npc.optional) {
             badges.push(`<span class="type-tag" style="background:rgba(148,163,184,0.2);color:#e2e8f0;">Optional Battle</span>`);
           } else {
@@ -9366,35 +9607,70 @@
           if (cb) cb(null);
         },
 
-        getRecruitStartLevel() {
+        declinePartyReplace() {
+          if (this.modalMode !== 'party_replace') return;
+          SoundFX.cancel();
+          if (this.pendingEventRecruit) {
+            this.pendingEventRecruit = null;
+            this.closeModals();
+          } else {
+            this.closeModals();
+            game.finishDraftStep();
+          }
+        },
+
+        getRecruitStartLevel(rarity = 'common') {
           const nextStage = Math.min(TUNING.TOTAL_STAGES, game.stage + 1);
-          const relayBonus = (MetaStore.data.upgrades.relay || 0) >= 3 ? 1 : 0;
-          return Math.max(1, TUNING.targetLevel(nextStage) + relayBonus);
+          const relayBonus = MetaStore.data.upgrades.relay || 0;
+          return getDraftLevelForRarity(nextStage, rarity, relayBonus);
         },
 
         renderDraftCards() {
-          const startLv = game.draft.isStarter ? TUNING.STARTER_LEVEL : this.getRecruitStartLevel();
-          const sig = `${startLv}|` + game.draft.options.map((o) => o.speciesId).join('|');
+          const isStarter = !!game.draft.isStarter;
+          const isRevealed = isStarter || !!game.draft.revealed;
+          const cb = !!MetaStore.data.settings?.colorBlind;
+          const sig = `${isStarter ? 1 : 0}|${isRevealed ? 1 : 0}|${game.draft.revealed ? game.draft.cursor : -1}|${cb ? 1 : 0}|` +
+            game.draft.options.map((o) => `${o.speciesId}:${o.rarity}:${o.level}`).join('|');
           const wrap = this.el('draftCards');
           if (this.lastDraftSig !== sig) {
             this.lastDraftSig = sig;
             wrap.innerHTML = '';
             game.draft.options.forEach((opt, idx) => {
               const sp = SPECIES[opt.speciesId];
-              const startMoves = getMovesAtLevel(opt.speciesId, startLv);
+              const rarity = opt.rarity || SPECIES_RARITY[opt.speciesId] || 'common';
+              const rMeta = RARITY_META[rarity] || RARITY_META.common;
+              const optLv = isStarter ? TUNING.STARTER_LEVEL : (opt.level || this.getRecruitStartLevel(rarity));
               const card = document.createElement('button');
               card.type = 'button';
-              card.className = 'draft-card';
-              const abNames = (sp.abilities || []).map((a) => ABILITIES[a]?.name || a).join(' / ');
-              card.innerHTML = `
-                <div class="draft-card-top">
-                  <span class="draft-name">${sp.name}</span>
-                  <span class="draft-lv tabular">Lv. ${startLv}</span>
-                </div>
-                <div class="draft-types">${this.renderTypeBadges(sp.types)}${abNames ? `<span class="meta-tag">${abNames}</span>` : ''}</div>
-                <div class="draft-moves">${startMoves.map((m) => m.name).join(' · ')}</div>
-              `;
+              const showFaceUp = isStarter || (game.draft.revealed && idx === game.draft.cursor);
+              card.className = `draft-card${!showFaceUp ? ` is-facedown rarity-border-${rarity}` : ''}${!isStarter && game.draft.revealed && idx === game.draft.cursor ? ' is-revealing' : ''}`;
+              if (showFaceUp) {
+                const startMoves = getMovesAtLevel(opt.speciesId, optLv);
+                const abNames = (sp.abilities || []).map((a) => ABILITIES[a]?.name || a).join(' / ');
+                const rarityTag = !isStarter ? `<span class="draft-rarity-pill rarity-${rarity}">${rMeta.label}</span>` : '';
+                card.innerHTML = `
+                  <div class="draft-card-top">
+                    <span class="draft-name">${sp.name}</span>
+                    <span class="draft-lv tabular">Lv. ${optLv}</span>
+                  </div>
+                  <div class="draft-types">${rarityTag}${this.renderTypeBadges(sp.types)}${abNames ? `<span class="meta-tag">${abNames}</span>` : ''}</div>
+                  <div class="draft-moves">${startMoves.map((m) => m.name).join(' · ')}</div>
+                `;
+              } else {
+                card.innerHTML = `
+                  <div class="draft-card-top">
+                    <span class="draft-rarity-pill rarity-${rarity}">${rMeta.label}</span>
+                    <span class="draft-lv tabular">Lv. ${optLv}</span>
+                  </div>
+                  <div class="draft-types">${this.renderTypeBadges(sp.types)}</div>
+                  <div class="draft-mystery">??? · Hidden until picked</div>
+                `;
+              }
               card.addEventListener('click', () => {
+                if (!isStarter && game.draft.revealed) {
+                  if (idx === game.draft.cursor) game.confirmDraftChoice();
+                  return;
+                }
                 if (game.draft.cursor === idx) game.confirmDraftChoice();
                 else { game.draft.cursor = idx; SoundFX.cursor(); }
               });
@@ -9416,7 +9692,9 @@
             ? 'Party Full (6/6) — Choose a Pokémon to Replace'
             : (mode === 'battle_switch' ? slotLabel : 'Party, Natures, Abilities & Held Items');
           this.el('partyModalTitle').textContent = title;
-          this.el('partyCloseBtn').style.display = game.battle?.forcedSwitch ? 'none' : 'inline-flex';
+          this.el('partyCloseBtn').style.display = (game.battle?.forcedSwitch || mode === 'replace') ? 'none' : 'inline-flex';
+          const decBtn = this.el('partyDeclineBtn');
+          if (decBtn) decBtn.style.display = mode === 'replace' ? 'inline-flex' : 'none';
           this.renderPartyList(mode);
           this.renderHeldEquipPanel();
           this.el('partyModal').classList.remove('hidden');
@@ -9505,6 +9783,22 @@
                 const actMon = game.battle.getSlotMon(false, actSlot);
                 banner.textContent = `Swapping Slot #${actSlot + 1} (${actMon?.name || 'Active'}) uses its turn and happens before attacks.`;
               }
+            } else if (mode === 'replace') {
+              banner.style.display = 'block';
+              if (this.pendingEventRecruit) {
+                const rec = this.pendingEventRecruit;
+                const sp = SPECIES[rec.speciesId];
+                banner.textContent = `Recruit: ${sp?.name || rec.speciesId} (Lv. ${rec.level} · ${(sp?.types || []).join('/')}). Replace a party member or Decline.`;
+              } else if (game.draft?.options[this.pendingDraftIdx]) {
+                const chosen = game.draft.options[this.pendingDraftIdx];
+                const sp = SPECIES[chosen.speciesId];
+                const rLabel = RARITY_META[chosen.rarity]?.label || 'Common';
+                const startLv = game.draft.isStarter ? TUNING.STARTER_LEVEL : (chosen.level || this.getRecruitStartLevel(chosen.rarity));
+                const abNames = (sp?.abilities || []).map((a) => ABILITIES[a]?.name || a).join(' / ');
+                banner.textContent = `Revealed: ${sp?.name || chosen.speciesId} (${rLabel} · Lv. ${startLv} · ${(sp?.types || []).join('/')}${abNames ? ` · ${abNames}` : ''}). Replace a slot or Decline Recruit.`;
+              } else {
+                banner.style.display = 'none';
+              }
             } else {
               banner.style.display = 'none';
             }
@@ -9565,7 +9859,7 @@
                   game.overworld.openDialogue([`Rescued ${sp.name} (Lv. ${rec.level})! It took spot #${idx + 1} in your party!`]);
                 } else {
                   const chosen = game.draft.options[this.pendingDraftIdx];
-                  const startLv = game.draft.isStarter ? TUNING.STARTER_LEVEL : this.getRecruitStartLevel();
+                  const startLv = game.draft.isStarter ? TUNING.STARTER_LEVEL : (chosen.level || this.getRecruitStartLevel(chosen.rarity));
                   game.party[idx] = createPokemonInstance(chosen.speciesId, startLv, true);
                   MetaStore.markDrafted(chosen.speciesId);
                   SoundFX.confirm();
@@ -9711,19 +10005,17 @@
           }
         },
 
-        openShopModal(hasAidNpc) {
+        openShopModal() {
           this.modalMode = 'shop';
-          this.renderShop(hasAidNpc);
+          this.renderShop();
           this.el('shopModal').classList.remove('hidden');
         },
 
-        renderShop(hasAidNpc) {
+        renderShop() {
           const mSp = SpriteGenerator.get('npc_merchant');
           const nSp = SpriteGenerator.get('npc_nurse');
-          const aSp = SpriteGenerator.get('npc_aid');
           if (mSp?.toDataURL) this.el('shopMerchantSprite').src = mSp.toDataURL();
           if (nSp?.toDataURL) this.el('shopNurseSprite').src = nSp.toDataURL();
-          if (aSp?.toDataURL) this.el('shopAidSprite').src = aSp.toDataURL();
 
           const rawHealFee = Math.max(
             TUNING.REST_HEAL_MIN_FEE,
@@ -9735,15 +10027,6 @@
           healBtn.textContent = `Heal (₽${healFee})`;
           healBtn.disabled = game.cash < healFee;
           healBtn.dataset.fee = String(healFee);
-
-          const aidRow = this.el('shopAidRow');
-          aidRow.style.display = hasAidNpc && !game.intermissionAidDone ? 'flex' : 'none';
-          const aidSub = aidRow.querySelector('div > div > div:last-child');
-          if (aidSub) {
-            aidSub.textContent = game.isChampionMode()
-              ? 'Champion Mode: No free heal! Duel for +1.0 Lead Level & Player XP.'
-              : 'Pre-heals party · Duel for +1.0 Lead Level, Player XP & Post-heal!';
-          }
 
           if (!game.shopHeldOffers || game.shopHeldOffers.length === 0) {
             game.shopHeldOffers = [...HELD_ITEM_IDS].sort(() => Math.random() - 0.5).slice(0, 2);
@@ -9771,7 +10054,7 @@
               game.cash -= price;
               game.bag[item.id] = (game.bag[item.id] || 0) + 1;
               SoundFX.confirm();
-              this.renderShop(hasAidNpc);
+              this.renderShop();
             });
             row.appendChild(buyBtn);
             grid.appendChild(row);
@@ -9799,7 +10082,7 @@
               game.cash -= price;
               game.heldBag[hId] = (game.heldBag[hId] || 0) + 1;
               SoundFX.confirm();
-              this.renderShop(hasAidNpc);
+              this.renderShop();
             });
             row.appendChild(buyBtn);
             grid.appendChild(row);
@@ -9867,17 +10150,39 @@
           this.el('battleOverlay').classList.toggle('hidden', st !== STATES.BATTLE);
 
           if (st === STATES.STARTER_DRAFT) {
-            const recruitLv = this.getRecruitStartLevel();
-            this.el('draftTitle').textContent = game.draft.isStarter ? `Stage 1/${TUNING.TOTAL_STAGES} · Starter Draft` : `Stage ${game.stage}/${TUNING.TOTAL_STAGES} Cleared · Recruit Draft`;
-            this.el('draftSubtitle').textContent = game.draft.isStarter
+            const isStarter = !!game.draft.isStarter;
+            this.el('draftTitle').textContent = isStarter ? `Stage 1/${TUNING.TOTAL_STAGES} · Starter Draft` : `Stage ${game.stage}/${TUNING.TOTAL_STAGES} Cleared · Recruit Draft`;
+            this.el('draftSubtitle').textContent = isStarter
               ? `Choose 1 Lv. ${TUNING.STARTER_LEVEL} Pokémon to start your run`
-              : `Draft 1 new Lv. ${recruitLv} ally into your squad`;
+              : `Pick 1 face-down card (Types & Rarity shown) or Reroll`;
             this.syncDifficultyButtons();
             this.renderDraftCards();
             const sel = game.draft.options[game.draft.cursor];
             const sp = SPECIES[sel.speciesId];
-            this.el('draftTagline').textContent = `${sp.name} (${sp.types.join('/')}) · Party ${game.party.length}/6`;
-            this.el('draftConfirmBtn').textContent = game.party.length >= 6 ? `Draft & Replace (${sp.name})` : `Recruit ${sp.name}`;
+            const rarity = sel.rarity || SPECIES_RARITY[sel.speciesId] || 'common';
+            const rLabel = RARITY_META[rarity]?.label || 'Common';
+            const selLv = isStarter ? TUNING.STARTER_LEVEL : (sel.level || this.getRecruitStartLevel(rarity));
+            if (isStarter) {
+              this.el('draftTagline').textContent = `${sp.name} (${sp.types.join('/')}) · Party ${game.party.length}/6`;
+              this.el('draftConfirmBtn').textContent = game.party.length >= 6 ? `Draft & Replace (${sp.name})` : `Recruit ${sp.name}`;
+            } else if (game.draft.revealed) {
+              this.el('draftTagline').textContent = `Revealed: ${sp.name} (${rLabel} · Lv. ${selLv} · ${sp.types.join('/')})!`;
+              this.el('draftConfirmBtn').textContent = game.party.length >= 6 ? `Replace / Decline (${sp.name})` : `Recruit ${sp.name}`;
+            } else {
+              this.el('draftTagline').textContent = `${rLabel} Mystery (${sp.types.join('/')}) · Lv. ${selLv} · Party ${game.party.length}/6`;
+              this.el('draftConfirmBtn').textContent = 'Reveal & Pick';
+            }
+            const rerollText = this.el('draftRerollsText');
+            const rerollBtn = this.el('draftRerollBtn');
+            if (rerollText) rerollText.textContent = `Rerolls: ${game.cardRerollsLeft}`;
+            if (rerollBtn) {
+              const canReroll = !isStarter && !game.draft.rerolled && !game.draft.revealed && game.cardRerollsLeft > 0;
+              rerollBtn.disabled = !canReroll;
+              rerollBtn.textContent = game.draft.rerolled ? 'Rerolled' : 'Reroll (R)';
+              rerollBtn.title = isStarter
+                ? 'Rerolls apply to post-stage Recruit Drafts'
+                : (game.draft.rerolled ? 'Already rerolled this draft' : 'Reroll all 3 cards (R)');
+            }
             return;
           }
 
@@ -9906,13 +10211,14 @@
             this.el('owBiomeBadge').textContent = `Stage ${game.stage}/${TUNING.TOTAL_STAGES} · ${stagePlaceName}${routeTag}`;
             this.el('owMilestoneBadge').textContent = meta.milestoneText;
             const rem = Math.max(0, ow.foesRequired - ow.foesDefeated);
-            this.el('owObjective').textContent = rem === 0
+            const objMain = rem === 0
               ? 'Exit Portal Unlocked! Step on green portal'
               : (ow.isChampionStage
                 ? 'Defeat Champion Wallace!'
                 : (ow.isEliteStage
                   ? `Defeat ${meta.elite?.name || 'Elite Four'}!`
                   : (ow.isGymStage ? `Defeat ${meta.gym?.name || 'the Gym Leader'}!` : `Defeat ${rem} mandatory foe(s) to unlock Exit`)));
+            this.el('owObjective').textContent = objMain + (game.willRivalSpawnNextStage() ? ' · Rival ahead' : '');
             this.el('owBadges').textContent = `Badges: ${game.badges.length}/8 · Cash: ₽${game.cash}${game.isChampionMode() ? ' · HARD' : ''}`;
 
             const hintParts = [];
@@ -10214,7 +10520,10 @@
           window.addEventListener('keydown', (e) => {
             if (e.code === 'KeyM') { document.getElementById('muteBtn').click(); return; }
             if (e.code === 'KeyP' && game.state === STATES.OVERWORLD && !UI.modalMode) { UI.openPartyModal('ow'); return; }
-            if (e.code === 'KeyR' && game.state === STATES.OVERWORLD && !UI.modalMode) { game.overworld.resetPuzzle(); return; }
+            if (e.code === 'KeyR' && !UI.modalMode) {
+              if (game.state === STATES.OVERWORLD) { game.overworld.resetPuzzle(); return; }
+              if (game.state === STATES.STARTER_DRAFT) { game.rerollDraft(); return; }
+            }
             const action = this.keyToAction[e.code];
             if (!action) return;
             e.preventDefault();
@@ -10262,7 +10571,8 @@
         gymsBeatenLog: [],
         runPlayerXp: 0,
         lastRunAwardXp: 0,
-        intermissionAidDone: false,
+        stagesSinceBoss: 0,
+        rival: null,
         pendingShopAfterDraft: false,
         lastTemplateId: null,
         nextRouteType: 'standard',
@@ -10336,6 +10646,8 @@
           this.nextTemplateId = null;
           this.routeRewardGranted = false;
           this.stage = 1;
+          this.stagesSinceBoss = 0;
+          this.rival = null;
           this.runDifficulty = (MetaStore.data.championUnlocked && MetaStore.data.selectedDifficulty === 'champion') ? 'champion' : 'normal';
           this.runStartMs = Date.now();
           this.cash = TUNING.START_CASH + (MetaStore.data.upgrades.wealth || 0) * TUNING.WEALTH_CASH_PER_RANK;
@@ -10347,6 +10659,7 @@
           this.shopHeldOffers = [];
           this.abilityRerollsLeft = MetaStore.data.upgrades.ability_training || 0;
           this.natureRerollsLeft = MetaStore.data.upgrades.nature_mint || 0;
+          this.cardRerollsLeft = TUNING.CARD_REROLLS_BASE + (MetaStore.data.upgrades.card_shuffle || 0);
           if ((MetaStore.data.upgrades.relic_starter || 0) > 0) {
             const commons = RELIC_IDS.filter((id) => RELICS[id].rarity === 'common');
             if (commons.length > 0) {
@@ -10375,40 +10688,80 @@
         },
 
         openDraft(isStarter) {
-          const owned = new Set(this.party.map((m) => m.speciesId));
-          const draftLv = isStarter ? TUNING.STARTER_LEVEL : UI.getRecruitStartLevel();
-          let pool = DRAFTABLE_IDS.filter((id) => {
-            const sp = SPECIES[id];
-            if (isStarter) {
-              if (!sp.base || (sp.minDraftLv || 1) > 1) return false;
-              const bst = sp.stats.reduce((a, b) => a + b, 0);
-              if (bst < TUNING.STARTER_MIN_BST) return false;
-            }
-            return (sp.minDraftLv || 1) <= draftLv && !owned.has(id);
-          });
-          if (pool.length < 3) {
-            pool = DRAFTABLE_IDS.filter((id) => (SPECIES[id].minDraftLv || 1) <= draftLv);
-          }
-          if (pool.length < 3) pool = [...BASE_ROSTER_IDS];
-
-          const picked = [];
-          while (picked.length < 3 && pool.length > 0) {
-            const idx = Math.floor(Math.random() * pool.length);
-            picked.push({ speciesId: pool.splice(idx, 1)[0] });
-          }
-          this.draft = { isStarter, cursor: 0, options: picked };
+          const relayBonus = MetaStore.data.upgrades.relay || 0;
+          const picked = buildDraftCardOptions(this.stage || 1, isStarter, this.party, relayBonus);
+          this.draft = {
+            isStarter,
+            cursor: 0,
+            options: picked,
+            rerolled: false,
+            revealed: !!isStarter,
+            revealing: false,
+            revealTimer: 0
+          };
           this.state = STATES.STARTER_DRAFT;
         },
 
-        confirmDraftChoice() {
-          if (this.transition.active) return;
+        rerollDraft() {
+          if (this.transition.active || this.state !== STATES.STARTER_DRAFT || UI.modalMode) return;
+          if (!this.draft || this.draft.isStarter || this.draft.rerolled || this.draft.revealed || this.cardRerollsLeft <= 0) return;
+          this.cardRerollsLeft--;
+          const relayBonus = MetaStore.data.upgrades.relay || 0;
+          this.draft.options = buildDraftCardOptions(this.stage || 1, false, this.party, relayBonus);
+          this.draft.cursor = 0;
+          this.draft.rerolled = true;
+          SoundFX.cursor();
+        },
+
+        updateDraft(dt) {
+          if (!this.draft || !this.draft.revealing || UI.modalMode) return;
+          this.draft.revealTimer -= dt;
+          if (this.draft.revealTimer <= 0) this.completeDraftReveal();
+        },
+
+        completeDraftReveal() {
+          if (!this.draft) return;
+          this.draft.revealing = false;
+          this.draft.revealTimer = 0;
           if (this.party.length >= 6) {
             UI.pendingDraftIdx = this.draft.cursor;
             UI.openPartyModal('replace');
             return;
           }
           const chosen = this.draft.options[this.draft.cursor];
-          const startLv = this.draft.isStarter ? TUNING.STARTER_LEVEL : UI.getRecruitStartLevel();
+          const startLv = this.draft.isStarter ? TUNING.STARTER_LEVEL : (chosen.level || UI.getRecruitStartLevel(chosen.rarity));
+          this.party.push(createPokemonInstance(chosen.speciesId, startLv, true));
+          MetaStore.markDrafted(chosen.speciesId);
+          if (this.party.length >= 6) MetaStore.unlockAchievement('full_squad');
+          SoundFX.levelUp();
+          this.finishDraftStep();
+        },
+
+        confirmDraftChoice() {
+          if (this.transition.active || !this.draft) return;
+          if (!this.draft.isStarter) {
+            if (!this.draft.revealed) {
+              const chosen = this.draft.options[this.draft.cursor];
+              this.draft.revealed = true;
+              this.draft.revealing = true;
+              this.draft.revealTimer = 900;
+              if (chosen) MetaStore.markSeen(chosen.speciesId);
+              SoundFX.confirm();
+              return;
+            }
+            if (this.draft.revealing) {
+              this.completeDraftReveal();
+              return;
+            }
+            return;
+          }
+          if (this.party.length >= 6) {
+            UI.pendingDraftIdx = this.draft.cursor;
+            UI.openPartyModal('replace');
+            return;
+          }
+          const chosen = this.draft.options[this.draft.cursor];
+          const startLv = TUNING.STARTER_LEVEL;
           this.party.push(createPokemonInstance(chosen.speciesId, startLv, true));
           MetaStore.markDrafted(chosen.speciesId);
           if (this.party.length >= 6) MetaStore.unlockAchievement('full_squad');
@@ -10418,11 +10771,12 @@
 
         finishDraftStep() {
           if (this.draft.isStarter) {
+            if (!this.rival && this.party[0]) this.rival = pickRivalIdentity(this.party[0]);
             this.enterStage(1);
           } else if (this.pendingShopAfterDraft) {
             this.pendingShopAfterDraft = false;
             this.state = STATES.INTERMISSION;
-            UI.openShopModal(true);
+            UI.openShopModal();
           } else {
             const nextStage = Math.min(TUNING.TOTAL_STAGES, this.stage + 1);
             if (!getStageMeta(nextStage).isBoss) {
@@ -10432,6 +10786,20 @@
               this.enterStage(nextStage);
             }
           }
+        },
+
+        willRivalSpawnOn(stageNum, stagesSinceBoss) {
+          if (stageNum >= 24) return false;
+          const m = getStageMeta(stageNum);
+          return !m.isBoss && stagesSinceBoss === 1;
+        },
+
+        willRivalSpawnNextStage() {
+          const nextStage = this.stage + 1;
+          if (nextStage >= 24) return false;
+          const curMeta = getStageMeta(this.stage);
+          const nextSinceBoss = curMeta.isBoss ? 0 : (this.stagesSinceBoss + 1);
+          return this.willRivalSpawnOn(nextStage, nextSinceBoss);
         },
 
         enterStage(stageNum) {
@@ -10515,7 +10883,6 @@
           if (npc.kind === 'rival') return Math.min(TUNING.enemyTeamSize.rivalMax, TUNING.getTrainerPartySize(this.stage) + TUNING.enemyTeamSize.rivalExtra);
           if (npc.kind === 'gym_trainer') return Math.max(1, Math.min(TUNING.enemyTeamSize.gymTrainerMax, TUNING.getTrainerPartySize(this.stage)));
           if (npc.kind === 'ambush') return TUNING.enemyTeamSize.ambush;
-          if (npc.kind === 'aid') return TUNING.enemyTeamSize.aid;
           return TUNING.getTrainerPartySize(this.stage);
         },
 
@@ -10552,12 +10919,26 @@
           }
 
           if (npc.kind === 'rival') {
+            if (!this.rival) this.rival = pickRivalIdentity(this.party[0]);
+            while (this.rival.team.length < count) {
+              if (this.rival.team.length === 0) {
+                this.rival.team.push(createPokemonInstance(this.rival.starterId, 1, false));
+              } else {
+                const usedIds = new Set(this.rival.team.map((m) => m.speciesId));
+                let cand = null;
+                for (let tries = 0; tries < 6; tries++) {
+                  cand = this.pickScaledEnemySpecies(this.stage, this.scaledEnemyLevel(TUNING.RIVAL_LEVEL_OFFSET), null, true);
+                  if (!usedIds.has(cand.speciesId)) break;
+                }
+                this.rival.team.push(cand);
+              }
+            }
             for (let i = 0; i < count; i++) {
               const isAce = i === count - 1;
               const lv = this.scaledEnemyLevel(TUNING.RIVAL_LEVEL_OFFSET + (isAce ? 1 : 0));
-              team.push(this.pickScaledEnemySpecies(this.stage, lv, null, true));
+              syncScaledNpcMon(this.rival.team[i], lv, true);
             }
-            return team;
+            return this.rival.team.slice(0, count);
           }
 
           if (npc.kind === 'gym_trainer') {
@@ -10574,10 +10955,6 @@
               team.push(this.pickScaledEnemySpecies(this.stage, lv, null, true));
             }
             return team;
-          }
-
-          if (npc.kind === 'aid') {
-            return [this.pickScaledEnemySpecies(this.stage, this.scaledEnemyLevel(TUNING.AID_LEVEL_OFFSET))];
           }
 
           // Standard mandatory trainer (scaled by route type)
@@ -10615,10 +10992,6 @@
 
         acceptNpcBattle(npc) {
           if (this.transition.active) return;
-          if (npc.kind === 'rival' || (npc.kind === 'aid' && !this.isChampionMode())) {
-            this.healFullParty();
-            SoundFX.heal();
-          }
           SoundFX.encounter();
           const enemyTeam = this.buildNpcTeam(npc);
           this.startTransition('encounter', 600, () => {
@@ -10631,26 +11004,9 @@
               isElite: npc.kind === 'elite',
               isChampion: npc.kind === 'champion',
               isRival: npc.kind === 'rival',
-              isAid: npc.kind === 'aid',
               canRun: false,
               npcRef: npc
             });
-          });
-        },
-
-        startIntermissionAidDuel() {
-          UI.closeModals();
-          if (!this.isChampionMode()) this.healFullParty();
-          SoundFX.encounter();
-          const mon = this.pickScaledEnemySpecies(this.stage, this.scaledEnemyLevel(TUNING.AID_LEVEL_OFFSET));
-          this.state = STATES.BATTLE;
-          this.battle = new BattleEngine({
-            enemyTeam: [mon],
-            trainerName: 'Aid Ranger Kira',
-            trainerSpriteKey: 'aromalady',
-            isAid: true,
-            canRun: false,
-            npcRef: { kind: 'intermission_aid' }
           });
         },
 
@@ -10668,7 +11024,7 @@
           this.cash -= fee;
           this.healFullParty();
           SoundFX.heal();
-          UI.renderShop(true);
+          UI.renderShop();
         },
 
         useItem(itemId, monIdx, inBattle) {
@@ -10806,13 +11162,6 @@
               }
             }
 
-            if (kind === 'intermission_aid') {
-              this.intermissionAidDone = true;
-              if (!this.isChampionMode()) { this.healFullParty(); SoundFX.heal(); }
-              this.state = STATES.INTERMISSION;
-              UI.openShopModal(true);
-              return;
-            }
             battleRef.npcRef.defeated = true;
 
             if (kind === 'champion') {
@@ -10837,11 +11186,6 @@
             if (kind === 'rival') {
               this.healFullParty();
               SoundFX.heal();
-            } else if (kind === 'aid') {
-              if (!this.isChampionMode()) {
-                this.healFullParty();
-                SoundFX.heal();
-              }
             } else if (kind === 'ambush') {
               const dropItem = Math.random() < 0.55 ? 'rare_candy' : 'super_potion';
               this.cash += TUNING.RISKY_CHEST_AMBUSH_BONUS_CASH;
@@ -10891,13 +11235,7 @@
               } else if (kind === 'elite') {
                 postLines.push(`${battleRef.npcRef.name} defeated! Step on the Exit Portal to advance!`);
               } else if (kind === 'rival') {
-                postLines.push(`${battleRef.npcRef.name}: That was awesome! I healed your party—go crush the rest of Hoenn!`);
-              } else if (kind === 'aid') {
-                postLines.push(
-                  this.isChampionMode()
-                    ? `Aid Ranger Kira: Strong battle! Keep pushing through Champion Mode!`
-                    : `Aid Ranger Kira: Great duel! I healed your entire party!`
-                );
+                postLines.push(`${battleRef.npcRef.name}: Awesome duel! I healed your whole party—keep crushing Hoenn!`);
               } else if (extraVictoryMsg) {
                 postLines.push(extraVictoryMsg);
               }
@@ -10917,9 +11255,10 @@
           if (this.stage >= TUNING.TOTAL_STAGES) return;
           SoundFX.levelUp();
           const cleared = this.stage;
-          const doDraft = cleared <= 24 && (cleared === 1 || cleared % 2 === 0);
+          if (getStageMeta(cleared).isBoss) this.stagesSinceBoss = 0;
+          else this.stagesSinceBoss += 1;
+          const doDraft = cleared >= 1 && cleared < TUNING.TOTAL_STAGES;
           const doShop = true;
-          this.intermissionAidDone = false;
           this.shopHeldOffers = [];
 
           if (doDraft) {
@@ -10927,7 +11266,7 @@
             this.openDraft(false);
           } else if (doShop) {
             this.state = STATES.INTERMISSION;
-            UI.openShopModal(true);
+            UI.openShopModal();
           } else {
             this.advanceFromIntermission();
           }
@@ -10961,11 +11300,16 @@
             if (UI.modalMode === 'victory' || UI.modalMode === 'route' || UI.modalMode === 'relic' || UI.modalMode === 'run_summary') return;
             if (action === 'Cancel' && UI.modalMode && !this.battle?.forcedSwitch && this.state !== STATES.RUN_OVER) {
               if (UI.modalMode === 'move_learn') UI.skipPendingMoveLearn();
+              else if (UI.modalMode === 'party_replace') UI.declinePartyReplace();
               else UI.closeModals();
             }
             return;
           }
           if (this.state === STATES.STARTER_DRAFT) {
+            if (!this.draft.isStarter && this.draft.revealed) {
+              if (action === 'Confirm') this.confirmDraftChoice();
+              return;
+            }
             if (action === 'ArrowLeft') { this.draft.cursor = (this.draft.cursor + 2) % 3; SoundFX.cursor(); }
             else if (action === 'ArrowRight') { this.draft.cursor = (this.draft.cursor + 1) % 3; SoundFX.cursor(); }
             else if (action === 'Confirm') this.confirmDraftChoice();
@@ -10983,6 +11327,10 @@
             const ballXs = [34, 70, 106];
             for (let i = 0; i < ballXs.length; i++) {
               if (gx >= ballXs[i] - 6 && gx <= ballXs[i] + 22 && gy >= 52 && gy <= 96) {
+                if (!this.draft.isStarter && this.draft.revealed) {
+                  if (this.draft.cursor === i) this.confirmDraftChoice();
+                  return;
+                }
                 if (this.draft.cursor === i) this.confirmDraftChoice();
                 else { this.draft.cursor = i; SoundFX.cursor(); }
                 return;
@@ -11051,7 +11399,7 @@
         };
 
         const simLearnMoves = (mon, res, isPlayer, relics) => {
-          if (res.leveledUp || res.evolved) simApplyMonStats(mon, isPlayer, relics);
+          if (res.levelEvents.length > 0 || res.evoEvents.length > 0) simApplyMonStats(mon, isPlayer, relics);
           for (const nm of res.pendingMoves) {
             if (mon.moves.length < 4) mon.moves.push({ ...nm, currentPp: nm.pp, maxPp: nm.pp });
             else {
@@ -11250,24 +11598,37 @@
           return makeSimMon(cur, lv, false, null);
         };
 
-        const simPickDraft = (lv, isStarter, party, relics) => {
-          const owned = new Set(party.map((m) => m.speciesId));
-          let pool = DRAFTABLE_IDS.filter((id) => {
-            const sp = SPECIES[id];
-            if (isStarter && (!sp.base || (sp.minDraftLv || 1) > 1 || sp.stats.reduce((a, b) => a + b, 0) < TUNING.STARTER_MIN_BST)) return false;
-            return (sp.minDraftLv || 1) <= lv && !owned.has(id);
-          });
-          if (pool.length < 3) pool = DRAFTABLE_IDS.filter((id) => (SPECIES[id].minDraftLv || 1) <= lv);
-          const opts = [];
-          for (let i = 0; i < 3 && pool.length > 0; i++) {
-            opts.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+        const simPickDraft = (clearedStage, isStarter, party, relics, simState = null) => {
+          const scoreFaceDownCard = (opt) => {
+            const sp = SPECIES[opt.speciesId];
+            const rarityRank = RARITY_ORDER.indexOf(opt.rarity || 'common');
+            const partyTypes = new Set();
+            party.forEach((m) => (m.types || []).forEach((t) => partyTypes.add(t)));
+            const newTypes = (sp?.types || []).filter((t) => !partyTypes.has(t)).length;
+            return rarityRank * 100 + newTypes * 20 + (opt.level || 1);
+          };
+
+          let opts = buildDraftCardOptions(clearedStage, isStarter, party, 0);
+          if (isStarter) {
+            opts.sort((a, b) => {
+              const sa = SPECIES[a.speciesId].stats.reduce((x, y) => x + y, 0) + (SPECIES[a.speciesId].evo ? 60 : 0);
+              const sb = SPECIES[b.speciesId].stats.reduce((x, y) => x + y, 0) + (SPECIES[b.speciesId].evo ? 60 : 0);
+              return sb - sa;
+            });
+            return makeSimMon(opts[0].speciesId, TUNING.STARTER_LEVEL, true, relics);
           }
-          opts.sort((a, b) => {
-            const sa = SPECIES[a].stats.reduce((x, y) => x + y, 0) + (SPECIES[a].evo ? 60 : 0);
-            const sb = SPECIES[b].stats.reduce((x, y) => x + y, 0) + (SPECIES[b].evo ? 60 : 0);
-            return sb - sa;
-          });
-          return makeSimMon(opts[0], lv, true, relics);
+
+          if (simState && simState.rerollsLeft > 0) {
+            const bestRank = Math.max(...opts.map((o) => RARITY_ORDER.indexOf(o.rarity || 'common')));
+            const wantRank = clearedStage >= 19 ? 3 : (clearedStage >= 8 ? 2 : 1);
+            if (bestRank < wantRank) {
+              simState.rerollsLeft--;
+              opts = buildDraftCardOptions(clearedStage, false, party, 0);
+            }
+          }
+          opts.sort((a, b) => scoreFaceDownCard(b) - scoreFaceDownCard(a));
+          const chosen = opts[0];
+          return makeSimMon(chosen.speciesId, chosen.level, true, relics);
         };
 
         const simGrantRelicChoice = (party, relics) => {
@@ -11331,8 +11692,10 @@
 
         for (let r = 0; r < n; r++) {
           const relics = new Set();
-          const stateFlags = { safetyNetUsed: false };
-          const party = [simPickDraft(TUNING.STARTER_LEVEL, true, [], relics)];
+          const stateFlags = { safetyNetUsed: false, rerollsLeft: TUNING.CARD_REROLLS_BASE };
+          const party = [simPickDraft(1, true, [], relics, stateFlags)];
+          const rivalState = pickRivalIdentity(party[0]);
+          let stagesSinceBoss = 0;
           let cash = TUNING.START_CASH;
           let potions = TUNING.START_POTIONS;
           let superPotions = 0;
@@ -11343,6 +11706,7 @@
             stageEntries[stage]++;
             const meta = getStageMeta(stage);
             const encounters = [];
+            let berryUses = TUNING.BERRY_USES_PER_STAGE;
             const chooseChallenge = !meta.isBoss && stage >= 4 && Math.random() < 0.25;
             const routeOff = chooseChallenge ? TUNING.ROUTE_CHALLENGE_LV_OFFSET : 0;
 
@@ -11374,32 +11738,50 @@
                 }
                 encounters.push({ kind: 'trainer', team });
               }
-              if (Math.random() < TUNING.RIVAL_SPAWN_CHANCE && party.filter((m) => m.hp > 0).length >= 2) {
+              if (stage < 24 && !meta.isBoss && stagesSinceBoss === 1) {
                 const rSize = Math.min(TUNING.enemyTeamSize.rivalMax, tSize + TUNING.enemyTeamSize.rivalExtra);
-                const team = [];
-                for (let m = 0; m < rSize; m++) {
-                  team.push(simEnemyMon(simEnemyLv(stage, TUNING.RIVAL_LEVEL_OFFSET + (m === rSize - 1 ? 1 : 0))));
+                while (rivalState.team.length < rSize) {
+                  if (rivalState.team.length === 0) {
+                    rivalState.team.push(makeSimMon(rivalState.starterId, 1, false, null));
+                  } else {
+                    const usedIds = new Set(rivalState.team.map((m) => m.speciesId));
+                    let cand = null;
+                    for (let tries = 0; tries < 6; tries++) {
+                      cand = simEnemyMon(simEnemyLv(stage, TUNING.RIVAL_LEVEL_OFFSET));
+                      if (!usedIds.has(cand.speciesId)) break;
+                    }
+                    rivalState.team.push(cand);
+                  }
                 }
-                encounters.push({ kind: 'rival', team });
-              }
-              if (stage >= 1) {
-                encounters.splice(2, 0, { kind: 'aid', team: [simEnemyMon(simEnemyLv(stage, TUNING.AID_LEVEL_OFFSET))] });
+                for (let m = 0; m < rSize; m++) {
+                  const rLv = simEnemyLv(stage, TUNING.RIVAL_LEVEL_OFFSET + (m === rSize - 1 ? 1 : 0));
+                  syncScaledNpcMon(rivalState.team[m], rLv, true);
+                }
+                encounters.push({ kind: 'rival', team: rivalState.team.slice(0, rSize) });
               }
             }
 
             let lostStage = false;
             for (let ei = 0; ei < encounters.length; ei++) {
               const enc = encounters[ei];
-              if (enc.kind === 'aid' && stage === 1 && party.every((m) => m.hp >= m.maxHp * 0.98)) continue;
-              if (enc.kind === 'rival' || (enc.kind === 'aid' && !championMode)) {
-                party.forEach((m) => { m.hp = m.maxHp; m.status = null; m.moves.forEach((mv) => { mv.currentPp = mv.maxPp; }); });
-              } else {
+              const bm = relics.has('berry_basket') ? TUNING.BERRY_BASKET_MULT : 1;
+              while (berryUses > 0 && party.some((m) => m.hp > 0 && m.hp < m.maxHp * 0.88)) {
+                berryUses--;
                 for (const m of party) {
-                  if (m.hp <= 0 && revives > 0) { revives--; m.hp = Math.max(1, Math.floor(m.maxHp / 2)); }
-                  while (m.hp > 0 && m.hp < m.maxHp * 0.85 && (superPotions > 0 || potions > 0)) {
-                    if (superPotions > 0) { superPotions--; m.hp = Math.min(m.maxHp, m.hp + TUNING.SUPER_POTION_HEAL); }
-                    else { potions--; m.hp = Math.min(m.maxHp, m.hp + TUNING.POTION_HEAL); }
+                  if (m.hp > 0 && m.hp < m.maxHp) {
+                    m.hp = Math.min(m.maxHp, m.hp + Math.max(1, Math.round(m.maxHp * TUNING.BERRY_HEAL_PCT * bm)));
                   }
+                }
+              }
+              if (enc.kind === 'rival') {
+                const avgHpPct = party.reduce((s, m) => s + (m.hp > 0 ? m.hp / m.maxHp : 0), 0) / Math.max(1, party.length);
+                if (party.filter((m) => m.hp > 0).length < 2 || avgHpPct < 0.5) continue;
+              }
+              for (const m of party) {
+                if (m.hp <= 0 && revives > 0) { revives--; m.hp = Math.max(1, Math.floor(m.maxHp / 2)); }
+                while (m.hp > 0 && m.hp < m.maxHp * 0.85 && (superPotions > 0 || potions > 0)) {
+                  if (superPotions > 0) { superPotions--; m.hp = Math.min(m.maxHp, m.hp + TUNING.SUPER_POTION_HEAL); }
+                  else { potions--; m.hp = Math.min(m.maxHp, m.hp + TUNING.POTION_HEAL); }
                 }
               }
               party.forEach((m) => { m.atkStage = 0; m.defStage = 0; m.spdStage = 0; m._choiceMoveId = null; m._flinched = false; m._berryUsed = false; m._faintHandled = m.hp <= 0; });
@@ -11431,44 +11813,11 @@
                 return res;
               };
 
-              const enemyParticipants = enc.team.map(() => new Set());
-              const recordSimParts = () => {
-                for (const es of getSimAlive(true)) {
-                  for (const ps of getSimAlive(false)) enemyParticipants[es.idx].add(ps.idx);
-                }
-              };
-              recordSimParts();
-
               // Entry switch-in abilities (all enemies, then all players)
               const initP = getSimAlive(false).map((s) => s.mon);
               const initE = getSimAlive(true).map((s) => s.mon);
               for (const em of initE) simSwitchIn(em, initP);
               for (const pm of initP) simSwitchIn(pm, initE);
-
-              const handleEnemyKOs = () => {
-                const targetLv = TUNING.targetLevel(stage);
-                for (let ei2 = 0; ei2 < enc.team.length; ei2++) {
-                  const em = enc.team[ei2];
-                  if (em.hp <= 0 && !em._faintHandled) {
-                    em._faintHandled = true;
-                    const parts = [...enemyParticipants[ei2]].filter((pi) => party[pi]?.hp > 0);
-                    const swapBase = parts.length <= 1 ? 1.0 : TUNING.SWAP_SPLIT_BASE;
-                    for (const pi of parts) {
-                      const pm = party[pi];
-                      const factor = pm.level < targetLv ? TUNING.KO_GAIN_BELOW_TARGET : (pm.level <= targetLv + TUNING.KO_GAIN_WITHIN_BAND ? TUNING.KO_GAIN_NEAR_TARGET : TUNING.KO_GAIN_ABOVE_TARGET);
-                      const scaled = Math.max(0.1, Math.round(swapBase * factor * 100) / 100);
-                      const gain = scaled + (pm.heldItem === 'lucky_egg' ? TUNING.LUCKY_EGG_KO_BONUS : 0);
-                      simLearnMoves(pm, applyLevelProgressGain(pm, gain), true, relics);
-                    }
-                    const benchShare = TUNING.BENCH_SHARE_BELOW_TARGET * (relics.has('training_band') ? TUNING.TRAINING_BAND_BENCH_MULT : 1);
-                    for (let bi = 0; bi < party.length; bi++) {
-                      if (!enemyParticipants[ei2].has(bi) && party[bi].hp > 0 && party[bi].level < targetLv) {
-                        simLearnMoves(party[bi], applyLevelProgressGain(party[bi], benchShare), true, relics);
-                      }
-                    }
-                  }
-                }
-              };
 
               const handlePlayerPhoenix = () => {
                 if (!relics.has('phoenix_feather') || phoenixUsed) return;
@@ -11538,7 +11887,6 @@
                     simHit(act.actor, targ.mon, act.move, !act.isEnemy, isBoss, relics, stateFlags, movedFirst, 1.0);
                   }
                   handlePlayerPhoenix();
-                  handleEnemyKOs();
                   if (!party.some((m) => m.hp > 0) || !enc.team.some((m) => m.hp > 0)) break;
                 }
 
@@ -11548,7 +11896,6 @@
                 for (const ps of getSimAlive(false)) simEndOfTurn(ps.mon);
                 for (const es of getSimAlive(true)) simEndOfTurn(es.mon);
                 handlePlayerPhoenix();
-                handleEnemyKOs();
                 if (!party.some((m) => m.hp > 0) || !enc.team.some((m) => m.hp > 0)) break;
 
                 // End-of-turn slot clearing & replacements
@@ -11585,7 +11932,6 @@
                 fillSide(playerSlots, party, getSimAlive(true), newPlayers);
                 fillSide(enemySlots, enc.team, getSimAlive(false), newEnemies);
                 if (newPlayers.length || newEnemies.length) {
-                  recordSimParts();
                   const curE = getSimAlive(true).map((o) => o.mon);
                   const curP = getSimAlive(false).map((o) => o.mon);
                   for (const np of newPlayers) simSwitchIn(np, curE);
@@ -11600,29 +11946,39 @@
                   if (m.hp > 0 && m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + Math.max(1, Math.round(m.maxHp * TUNING.VITAL_ORB_HEAL_PCT)));
                 });
               }
-              if (enc.kind === 'aid' && party[0]) simLearnMoves(party[0], applyLevelProgressGain(party[0], TUNING.AID_VICTORY_LEAD_BONUS), true, relics);
-              if (enc.kind === 'rival') {
-                const aliveList = getSimAlive(false);
-                const t = aliveList[0]?.mon || party.find((m) => m.hp > 0) || party[0];
-                if (t) simLearnMoves(t, applyLevelProgressGain(t, TUNING.RIVAL_VICTORY_ACTIVE_BONUS), true, relics);
+              const targetLv = TUNING.targetLevel(stage);
+              const activeIndices = new Set(playerSlots.filter((idx) => idx !== null));
+              for (let pi = 0; pi < party.length; pi++) {
+                const pm = party[pi];
+                const isActive = activeIndices.has(pi);
+                const bandMult = (!isActive && relics.has('training_band')) ? TUNING.TRAINING_BAND_BENCH_MULT : 1.0;
+                const factor = pm.level < targetLv ? TUNING.KO_GAIN_BELOW_TARGET : (pm.level <= targetLv + TUNING.KO_GAIN_WITHIN_BAND ? TUNING.KO_GAIN_NEAR_TARGET : TUNING.KO_GAIN_ABOVE_TARGET);
+                const scaled = Math.max(0.1, Math.round(bandMult * factor * 100) / 100);
+                const eggBonus = pm.heldItem === 'lucky_egg' ? TUNING.LUCKY_EGG_KO_BONUS : 0;
+                const rivalBonus = enc.kind === 'rival' ? scaled : 0;
+                const totalDelta = Math.round((scaled + eggBonus + rivalBonus) * 100) / 100;
+                simLearnMoves(pm, applyLevelProgressGain(pm, totalDelta), true, relics);
               }
               const baseCash = enc.kind === 'champion' ? TUNING.CASH_REWARD_CHAMPION_BASE : (enc.kind === 'elite' ? TUNING.CASH_REWARD_ELITE_BASE : (enc.kind === 'gym' ? TUNING.CASH_REWARD_GYM_BASE : (enc.kind === 'rival' ? TUNING.CASH_REWARD_RIVAL_BASE : TUNING.CASH_REWARD_STANDARD_BASE)));
               const rawCash = baseCash + enc.team[enc.team.length - 1].level * TUNING.CASH_REWARD_PER_ENEMY_LV;
               cash += Math.round(rawCash * (relics.has('lucky_coin') ? TUNING.LUCKY_COIN_MULT : 1));
-              if (enc.kind === 'gym' || enc.kind === 'rival' || (enc.kind === 'aid' && !championMode)) {
+              if (enc.kind === 'gym' || enc.kind === 'rival') {
                 party.forEach((m) => { m.hp = m.maxHp; m.status = null; m.moves.forEach((mv) => { mv.currentPp = mv.maxPp; }); });
               }
-              if (ei === 1 && !isBoss) {
-                const hurt = party.find((m) => m.hp > 0 && m.hp < m.maxHp);
-                if (hurt) {
-                  const bm = relics.has('berry_basket') ? TUNING.BERRY_BASKET_MULT : 1;
-                  hurt.hp = Math.min(hurt.maxHp, hurt.hp + Math.round(hurt.maxHp * TUNING.BERRY_HEAL_PCT * bm));
+              if (berryUses > 0 && party.some((m) => m.hp > 0 && m.hp < m.maxHp * 0.85)) {
+                berryUses--;
+                for (const m of party) {
+                  if (m.hp > 0 && m.hp < m.maxHp) {
+                    m.hp = Math.min(m.maxHp, m.hp + Math.max(1, Math.round(m.maxHp * TUNING.BERRY_HEAL_PCT * bm)));
+                  }
                 }
               }
             }
 
             if (lostStage) { deadAt = stage; break; }
             stageWins[stage]++;
+            if (meta.isBoss) stagesSinceBoss = 0;
+            else stagesSinceBoss++;
 
             if (meta.gym || chooseChallenge) {
               simGrantRelicChoice(party, relics);
@@ -11631,9 +11987,23 @@
               const slotMon = party.find((m) => !m.heldItem);
               if (slotMon) slotMon.heldItem = HELD_ITEM_IDS[Math.floor(Math.random() * HELD_ITEM_IDS.length)];
             }
-            if (stage <= 24 && (stage === 1 || stage % 2 === 0) && party.length < 6) {
-              const rLv = Math.max(1, TUNING.targetLevel(Math.min(TUNING.TOTAL_STAGES, stage + 1)));
-              party.push(simPickDraft(rLv, false, party, relics));
+            if (stage >= 1 && stage < TUNING.TOTAL_STAGES) {
+              const cand = simPickDraft(stage, false, party, relics, stateFlags);
+              if (party.length < 6) {
+                party.push(cand);
+              } else {
+                const monScore = (m) => {
+                  const sp = SPECIES[m.speciesId];
+                  return sp.stats.reduce((a, b) => a + b, 0) + (sp.evo ? 40 : 0) + m.level * 4;
+                };
+                let weakIdx = 0;
+                let weakScore = monScore(party[0]);
+                for (let pi = 1; pi < party.length; pi++) {
+                  const sc = monScore(party[pi]);
+                  if (sc < weakScore) { weakScore = sc; weakIdx = pi; }
+                }
+                if (monScore(cand) > weakScore) party[weakIdx] = cand;
+              }
             }
             const bargain = relics.has('bargain_tag') ? (1 - TUNING.BARGAIN_TAG_DISCOUNT) : 1;
             const fee = Math.max(10, Math.round(Math.max(TUNING.REST_HEAL_MIN_FEE, party.reduce((s, m) => s + m.level * TUNING.REST_HEAL_PER_LEVEL_FEE, 0)) * bargain));
@@ -11725,7 +12095,8 @@
             }
           }
         } else {
-          if (game.state === STATES.OVERWORLD && !UI.modalMode) game.overworld.update(dt, input);
+          if (game.state === STATES.STARTER_DRAFT && !UI.modalMode) game.updateDraft(dt);
+          else if (game.state === STATES.OVERWORLD && !UI.modalMode) game.overworld.update(dt, input);
           else if (game.state === STATES.BATTLE && game.battle) game.battle.update(dt);
         }
 
