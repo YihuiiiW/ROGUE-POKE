@@ -330,7 +330,7 @@
       box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.45); transform: translateY(-1px);
     }
 
-    .battle-dock { width: 100%; min-height: 104px; display: flex; align-items: stretch; }
+    .battle-dock { width: 100%; min-height: 112px; display: flex; align-items: stretch; }
     .battle-split { width: 100%; display: grid; grid-template-columns: 1fr 1.28fr; gap: 10px; }
     .battle-prompt-box { padding: 11px 14px; display: flex; flex-direction: column; justify-content: center; gap: 4px; font-size: 13px; font-weight: 600; line-height: 1.35; }
     .action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -358,6 +358,113 @@
     .move-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
     .move-card-name { font-size: 12px; font-weight: 700; }
     .move-card-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-secondary); width: 100%; }
+
+    /* Phase 5b: Move Card Hand Dock */
+    .hand-panel {
+      width: 100%; display: flex; flex-direction: column; gap: 6px;
+      padding: 8px 10px;
+    }
+    .hand-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .hand-status-group {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; flex: 1;
+    }
+    .hand-cycle-badge {
+      padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; letter-spacing: 0.03em;
+      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd;
+      white-space: nowrap;
+    }
+    .hand-prompt {
+      font-size: 11px; font-weight: 700; color: var(--text-primary); white-space: nowrap;
+    }
+    .hand-queue-pills {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0;
+    }
+    .hand-queue-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.42); color: #a7f3d0;
+      max-width: 185px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hand-queue-chip.is-last {
+      background: rgba(245, 158, 11, 0.16); border-color: rgba(251, 191, 36, 0.45); color: #fde68a;
+    }
+    .hand-controls-row {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .hand-main {
+      display: grid; grid-template-columns: 1fr 144px; gap: 8px; align-items: stretch;
+    }
+    .hand-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+    }
+    .hand-card-btn {
+      position: relative; min-height: 52px; padding: 6px 8px; border-radius: 9px;
+      border: 1px solid var(--glass-border); background: rgba(15, 21, 34, 0.92);
+      color: var(--text-primary); font-family: inherit; cursor: pointer; text-align: left;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 3px;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    }
+    .hand-card-btn:hover:not(:disabled), .hand-card-btn.is-focused:not(:disabled) {
+      border-color: rgba(255, 255, 255, 0.52); transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+    .hand-card-btn.is-selected {
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.55), 0 6px 16px rgba(16, 185, 129, 0.2);
+    }
+    .hand-card-btn.is-disabled, .hand-card-btn:disabled {
+      opacity: 0.42; cursor: not-allowed; filter: grayscale(0.35);
+    }
+    .hand-card-head {
+      display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0;
+    }
+    .hand-hotkey {
+      width: 15px; height: 15px; flex-shrink: 0; border-radius: 4px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.2);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 800; color: #e2e8f0;
+    }
+    .hand-mon-icon {
+      width: 20px; height: 20px; flex-shrink: 0; object-fit: contain;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+      background: rgba(15, 23, 42, 0.65); border-radius: 5px;
+    }
+    .hand-move-title {
+      flex: 1; min-width: 0; font-size: 11px; font-weight: 800;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hand-card-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%;
+      font-size: 10px; color: var(--text-secondary);
+    }
+    .hand-order-pill {
+      padding: 1px 5px; border-radius: 4px; font-size: 9px; font-weight: 800;
+      background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.5);
+      white-space: nowrap;
+    }
+    .hand-order-pill.is-last {
+      background: rgba(245, 158, 11, 0.24); color: #fde68a; border-color: rgba(251, 191, 36, 0.5);
+    }
+    .hand-side-col {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px;
+    }
+    .hand-special-btn {
+      padding: 5px 7px; border-radius: 8px;
+      border: 1px solid var(--glass-border); background: rgba(20, 29, 46, 0.9);
+      color: var(--text-primary); font-family: inherit; font-size: 10px; font-weight: 800;
+      cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+      gap: 2px; text-align: left; transition: border-color 0.12s ease, transform 0.12s ease;
+    }
+    .hand-special-btn:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.45); transform: translateY(-1px); }
+    .hand-special-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .hand-special-sub { font-size: 9px; font-weight: 600; color: var(--text-secondary); }
+    .hand-swap-slot-row {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 6px 8px; border-radius: 9px; background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
 
     .back-side-btn {
       min-width: 82px; padding: 8px 12px; border-radius: 10px;
@@ -525,6 +632,9 @@
         .target-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
         .draft-moves { display: none; }
         .battle-split, .grid-2, .grid-3, .hof-grid, .route-grid, .gym-timeline { grid-template-columns: 1fr; }
+        .hand-main { grid-template-columns: 1fr; }
+        .hand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .hand-side-col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .dex-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .stat-pill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .battle-prompt-box { display: none; }
@@ -657,27 +767,40 @@
             <span id="battleDialogueNext" class="dialogue-next">NEXT &#9660;</span>
           </div>
 
-          <div id="battleActionPanel" class="battle-split interactive" style="display:none;">
-            <div id="battlePromptText" class="glass-card battle-prompt-box"></div>
-            <div class="action-grid">
-              <button type="button" class="battle-action-btn" data-action-idx="0"><span>FIGHT</span><span class="action-dot" style="background:#ef4444;"></span></button>
-              <button type="button" class="battle-action-btn" data-action-idx="1"><span>BAG</span><span class="action-dot" style="background:#f59e0b;"></span></button>
-              <button type="button" class="battle-action-btn" data-action-idx="2"><span>POKÉMON</span><span class="action-dot" style="background:#10b981;"></span></button>
-              <button type="button" class="battle-action-btn" data-action-idx="3"><span>RUN</span><span class="action-dot" style="background:#38bdf8;"></span></button>
+          <div id="battleHandPanel" class="glass-card hand-panel interactive" style="display:none;">
+            <div class="hand-topbar">
+              <div class="hand-status-group">
+                <span id="handCycleBadge" class="hand-cycle-badge tabular">DRAW 1</span>
+                <span id="handPromptText" class="hand-prompt">Pick 3 cards (0/3)</span>
+                <div id="handQueuePills" class="hand-queue-pills"></div>
+              </div>
+              <div class="hand-controls-row">
+                <button type="button" id="handTargetBtn" class="mini-btn" title="Cycle Target (Tab)">Target: #1</button>
+                <button type="button" id="handUndoBtn" class="mini-btn" title="Undo Last Pick (X / Esc)">Undo (X)</button>
+                <button type="button" id="handConfirmBtn" class="primary-cta" style="min-height:28px;padding:4px 11px;font-size:11px;">Confirm (Z)</button>
+              </div>
             </div>
-          </div>
-
-          <div id="battleMovePanel" class="move-layout interactive" style="display:none;">
-            <div id="battleMoveGrid" class="move-grid"></div>
-            <button type="button" id="moveBackBtn" class="back-side-btn"><span>BACK</span><span style="font-size:10px;opacity:0.75;">Esc / X</span></button>
-          </div>
-
-          <div id="battleTargetPanel" class="move-layout interactive" style="display:none;">
-            <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
-              <div id="battleTargetHeader" style="font-size:11px;font-weight:700;color:var(--accent-amber);">Choose Target (Arrows/WASD · Z Confirm · X Back)</div>
-              <div id="battleTargetGrid" class="target-grid"></div>
+            <div class="hand-main">
+              <div id="battleHandGrid" class="hand-grid"></div>
+              <div class="hand-side-col">
+                <button type="button" id="handBagBtn" class="hand-special-btn">
+                  <span style="display:flex;align-items:center;justify-content:space-between;width:100%;"><span>BAG</span><span class="action-dot" style="background:#f59e0b;"></span></span>
+                  <span class="hand-special-sub">1 Action</span>
+                </button>
+                <button type="button" id="handSwapBtn" class="hand-special-btn">
+                  <span style="display:flex;align-items:center;justify-content:space-between;width:100%;"><span>SWAP</span><span class="action-dot" style="background:#10b981;"></span></span>
+                  <span class="hand-special-sub">1 Action</span>
+                </button>
+                <button type="button" id="handMulliganBtn" class="hand-special-btn">
+                  <span style="display:flex;align-items:center;justify-content:space-between;width:100%;"><span>MULLIGAN</span><span class="action-dot" style="background:#a855f7;"></span></span>
+                  <span id="handMulliganSub" class="hand-special-sub">1 Free</span>
+                </button>
+                <button type="button" id="handRunBtn" class="hand-special-btn">
+                  <span style="display:flex;align-items:center;justify-content:space-between;width:100%;"><span>RUN</span><span class="action-dot" style="background:#38bdf8;"></span></span>
+                  <span id="handRunSub" class="hand-special-sub">Escape</span>
+                </button>
+              </div>
             </div>
-            <button type="button" id="targetBackBtn" class="back-side-btn"><span>BACK</span><span style="font-size:10px;opacity:0.75;">Esc / X</span></button>
           </div>
         </div>
       </div>
@@ -693,6 +816,7 @@
             </div>
           </div>
           <div id="partyMetaBanner" style="display:none;font-size:12px;color:var(--accent-sky);"></div>
+          <div id="partySwapSlotRow" class="hand-swap-slot-row" style="display:none;"></div>
           <div id="partyList" class="grid-2"></div>
           <div id="heldEquipPanel" style="display:none;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--glass-border);"></div>
         </div>
@@ -728,7 +852,7 @@
               <img id="shopNurseSprite" class="npc-portrait" alt="Field Nurse" />
               <div>
                 <div style="font-size:13px;font-weight:700;">Pokémon Center Full Heal</div>
-                <div style="font-size:11px;color:var(--text-secondary);">Restore full HP, PP &amp; status for entire party</div>
+                <div style="font-size:11px;color:var(--text-secondary);">Restore full HP &amp; status for entire party</div>
               </div>
             </div>
             <button type="button" id="shopHealBtn" class="primary-cta">Heal (₽80)</button>
@@ -968,9 +1092,11 @@
     </main>
 
     <footer class="shortcut-bar">
+      <span><kbd>1–6</kbd> Cards</span>
+      <span><kbd>Tab</kbd> Target</span>
       <span><kbd>Arrows</kbd> / <kbd>WASD</kbd> Move &amp; Navigate</span>
       <span><kbd>Z</kbd> / <kbd>Enter</kbd> Confirm</span>
-      <span><kbd>X</kbd> / <kbd>Esc</kbd> Back</span>
+      <span><kbd>X</kbd> / <kbd>Esc</kbd> Undo / Back</span>
       <span><kbd>P</kbd> Party</span>
       <span><kbd>R</kbd> Reset / Reroll</span>
       <span><kbd>M</kbd> Sound</span>
@@ -1164,7 +1290,7 @@
         ORAN_HEAL_FLAT: 15,
         FOCUS_BAND_CHANCE: 0.15,
         QUICK_CLAW_CHANCE: 0.20,
-        CHOICE_BAND_MULT: 1.35,
+        CHOICE_BAND_MULT: 1.30,
         SHELL_BELL_LEECH_PCT: 0.125,
         KINGS_ROCK_FLINCH_CHANCE: 0.12,
         TYPE_BOOST_ITEM_MULT: 1.15,
@@ -1181,8 +1307,7 @@
         STURDY_BUCKLER_DEF_BONUS: 4,
         GYM_PASS_HP_PENALTY: 0.10,
         VITAL_ORB_HEAL_PCT: 0.15,
-        ARCANE_CHARM_ZERO_PP_CHANCE: 0.20,
-        ARCANE_CHARM_POST_PP: 2,
+        ARCANE_CHARM_FIRST_CARD_MULT: 1.10,
         TRAINING_BAND_BENCH_MULT: 1.50,
         ADRENALINE_CORE_MULT: 1.15,
         GOLDEN_CROWN_XP_MULT: 1.20,
@@ -1222,7 +1347,7 @@
       };
 
       const ITEM_ICONS = {
-        potion: '🧪', super_potion: '💊', revive: '💎', ether: '🔋',
+        potion: '🧪', super_potion: '💊', revive: '💎',
         rare_candy: '🍬', leaf_stone: '🍃', water_stone: '💧', moon_stone: '🌙'
       };
 
@@ -1477,9 +1602,8 @@
             mon.spdStage = Math.min(6, (mon.spdStage || 0) + 1);
             return `${mon.name}'s Speed Boost raised its Speed!`;
           } },
-        pressure:      { id: 'pressure',      name: 'Pressure',      implemented: true,  desc: 'Raises foe\'s PP usage by +1 per move.',
-          onSwitchIn(mon) { return `${mon.name} is exerting its Pressure!`; },
-          extraPpCost: 1 },
+        pressure:      { id: 'pressure',      name: 'Pressure',      implemented: true,  desc: 'Exerts an intimidating aura upon entering battle.',
+          onSwitchIn(mon) { return `${mon.name} is exerting its Pressure!`; } },
         thick_fat:     { id: 'thick_fat',     name: 'Thick Fat',     implemented: true,  desc: 'Halves incoming Fire and Ice-type damage.',
           onIncomingMove(def, atk, mv) { return (mv.type === 'FIRE' || mv.type === 'ICE') ? TUNING.THICK_FAT_MULT : 1; } },
         natural_cure:  { id: 'natural_cure',  name: 'Natural Cure',  implemented: true,  desc: 'Cures status conditions upon switching out or ending battle.',
@@ -1569,7 +1693,7 @@
         lum_berry:     { id: 'lum_berry',     name: 'Lum Berry',     price: 140, desc: 'Once/battle: immediately cures PAR or BRN status.' },
         focus_band:    { id: 'focus_band',    name: 'Focus Band',    price: 220, desc: '15% chance to survive a lethal hit with 1 HP.' },
         quick_claw:    { id: 'quick_claw',    name: 'Quick Claw',    price: 230, desc: '20% chance to strike first within same priority tier.' },
-        choice_band:   { id: 'choice_band',   name: 'Choice Band',   price: 300, desc: '+35% Attack power, but locks into the first move used.' },
+        choice_band:   { id: 'choice_band',   name: 'Choice Band',   price: 300, desc: '+30% Attack power, but holder can only be picked once per turn.' },
         shell_bell:    { id: 'shell_bell',    name: 'Shell Bell',    price: 240, desc: 'Restores 12.5% of damage dealt after attacking.' },
         kings_rock:    { id: 'kings_rock',    name: 'King\'s Rock',  price: 220, desc: '12% chance to flinch the target when moving first.' },
         lucky_egg:     { id: 'lucky_egg',     name: 'Lucky Egg',     price: 260, desc: 'Holder gains +0.5 extra Level Progress per battle won.' },
@@ -1612,7 +1736,7 @@
         gym_pass:         { id: 'gym_pass',         name: 'Gym Pass',         rarity: 'uncommon', icon: '🎫', desc: 'Gym Leaders\' first Pokémon starts at -10% HP.' },
         evolution_locket: { id: 'evolution_locket', name: 'Evolution Locket', rarity: 'uncommon', icon: '💎', desc: 'Grants an Evolution Stone (or Rare Candy) after every Gym.' },
         vital_orb:        { id: 'vital_orb',        name: 'Vital Orb',        rarity: 'uncommon', icon: '❤️', desc: 'Party restores 15% HP after winning any battle.' },
-        arcane_charm:     { id: 'arcane_charm',     name: 'Arcane Charm',     rarity: 'uncommon', icon: '✨', desc: '20% chance moves use 0 PP; restores +2 PP after battle.' },
+        arcane_charm:     { id: 'arcane_charm',     name: 'Arcane Charm',     rarity: 'uncommon', icon: '✨', desc: 'Your first move card played each turn deals +10% damage.' },
         training_band:    { id: 'training_band',    name: 'Training Band',    rarity: 'uncommon', icon: '🎗️', desc: 'Non-active bench allies gain +50% extra Level Progress per battle won.' },
         adrenaline_core:  { id: 'adrenaline_core',  name: 'Adrenaline Core',  rarity: 'uncommon', icon: '🔋', desc: '+15% Damage & Speed while active Pokémon is below 50% HP.' },
         // Rare (6)
@@ -2149,10 +2273,9 @@
       }
 
       const ITEMS = {
-        potion:       { id: 'potion',       name: 'Potion',       price: 60,  desc: 'Restores 30 HP to 1 Pokémon.' },
+        potion:       { id: 'potion',       name: 'Potion',       price: 60,  desc: 'Restores 35 HP to 1 Pokémon.' },
         super_potion: { id: 'super_potion', name: 'Super Potion', price: 140, desc: 'Restores 65 HP to 1 Pokémon.' },
         revive:       { id: 'revive',       name: 'Revive',       price: 180, desc: 'Revives fainted Pokémon with 50% HP.' },
-        ether:        { id: 'ether',        name: 'Max Ether',    price: 110, desc: 'Restores full PP to all moves.' },
         rare_candy:   { id: 'rare_candy',   name: 'Rare Candy',   price: 260, desc: 'Raises level by +1 immediately.' },
         leaf_stone:   { id: 'leaf_stone',   name: 'Leaf Stone',   price: 220, desc: 'Evolves Nuzleaf into Shiftry.' },
         water_stone:  { id: 'water_stone',  name: 'Water Stone',  price: 220, desc: 'Evolves Lombre, Feebas, or Clamperl.' },
@@ -2575,7 +2698,7 @@
         }
         return deduped.slice(-4).map((mId) => {
           const m = MOVES[mId] || MOVES.tackle;
-          return { ...m, currentPp: m.pp, maxPp: m.pp };
+          return { ...m };
         });
       }
 
@@ -2740,7 +2863,7 @@
           if (bonusPool.length > 0) {
             const upgrade = MOVES[bonusPool[bonusPool.length - 1].move];
             if (upgrade && !mon.moves.some((m) => m.id === upgrade.id)) {
-              mon.moves[0] = { ...upgrade, currentPp: upgrade.pp, maxPp: upgrade.pp };
+              mon.moves[0] = { ...upgrade };
             }
           }
         }
@@ -2748,7 +2871,7 @@
         mon.hp = mon.maxHp;
         mon.status = null;
         mon.atkStage = 0; mon.defStage = 0; mon.spdStage = 0;
-        mon._berryUsed = false; mon._choiceMoveId = null; mon._flinched = false; mon._faintHandled = false;
+        mon._berryUsed = false; mon._flinched = false; mon._faintHandled = false;
         return mon;
       }
 
@@ -3706,6 +3829,7 @@
         biomeCache: {},
         trainerCache: {},
         trainerDataUrls: {},
+        iconDataUrls: {},
         init(registry) {
           for (const [key, def] of Object.entries(registry)) {
             if (def.alias) continue;
@@ -3717,7 +3841,10 @@
             if (def.url) {
               const img = new Image();
               img.onload = () => {
-                if (img.naturalWidth > 0) this.cache[key] = img;
+                if (img.naturalWidth > 0) {
+                  this.cache[key] = img;
+                  this.iconDataUrls[key] = img.src;
+                }
               };
               img.onerror = () => {};
               img.src = def.url;
@@ -3925,7 +4052,24 @@
           }
           return this.biomeCache[ck] || this.cache[key] || null;
         },
-        get(key) { return this.cache[key] || null; }
+        get(key) { return this.cache[key] || null; },
+        getIconUrl(key) {
+          if (this.iconDataUrls[key]) return this.iconDataUrls[key];
+          const spr = this.cache[key];
+          if (!spr) return '';
+          if (typeof HTMLImageElement !== 'undefined' && spr instanceof HTMLImageElement) {
+            if (spr.complete && spr.naturalWidth > 0) {
+              this.iconDataUrls[key] = spr.src;
+              return spr.src;
+            }
+            return '';
+          }
+          if (typeof spr.toDataURL === 'function') {
+            this.iconDataUrls[key] = spr.toDataURL();
+            return this.iconDataUrls[key];
+          }
+          return '';
+        }
       };
 
       /* =========================================================================
@@ -5197,7 +5341,7 @@
           it.done = true;
           const roll = Math.random();
           if (roll < 0.28) {
-            const item = Math.random() < 0.45 ? 'rare_candy' : (game.stage >= 6 ? 'super_potion' : 'ether');
+            const item = Math.random() < 0.45 ? 'rare_candy' : (game.stage >= 6 ? 'super_potion' : 'potion');
             game.bag[item] = (game.bag[item] || 0) + 1;
             SoundFX.levelUp();
             this.openDialogue([`Found a hidden ${ITEMS[item].name} shimmering in the ground!`]);
@@ -6539,7 +6683,7 @@
             const sprite = SpriteGenerator.get(mon.frontSprite);
             const pos = this.getBattleSlotPos(true, s);
             const visible = fx.flash <= 0 || Math.floor(fx.flash / 55) % 2 === 0;
-            const isTargeted = battle.subState === 'TARGET_MENU' && battle.targetCursor === s && mon.hp > 0;
+            const isTargeted = battle.subState === 'CARD_MENU' && battle.getTargetPreviewSlot() === s && mon.hp > 0;
 
             if (isTargeted) {
               const pulse = 0.55 + Math.sin(time * 0.012) * 0.35;
@@ -6590,7 +6734,7 @@
             drawPlatform(pos.cx, pos.cy, pos.platW, pos.platH);
           }
 
-          const actingSlot = (battle.subState === 'ACTION_MENU' || battle.subState === 'MOVE_MENU' || battle.subState === 'TARGET_MENU')
+          const actingSlot = battle.subState === 'CARD_MENU'
             ? battle.getCurrentPlanSlot()
             : -1;
 
@@ -6701,12 +6845,12 @@
 
           game.party.forEach((m) => {
             m.atkStage = 0; m.defStage = 0; m.spdStage = 0;
-            m._berryUsed = false; m._choiceMoveId = null; m._flinched = false;
+            m._berryUsed = false; m._flinched = false;
             m._faintHandled = m.hp <= 0;
           });
           this.enemyTeam.forEach((m) => {
             m.atkStage = 0; m.defStage = 0; m.spdStage = 0;
-            m._berryUsed = false; m._choiceMoveId = null; m._flinched = false;
+            m._berryUsed = false; m._flinched = false;
             m._faintHandled = m.hp <= 0;
           });
 
@@ -6732,12 +6876,17 @@
           this.enemySwitchesUsed = 0;
 
           this.subState = 'INTRO';
-          this.actionCursor = 0;
-          this.moveCursor = 0;
+          this.hand = [];
+          this.draw2Pool = [];
+          this.drawPhase = 1;
+          this.deckActiveSig = '';
+          this.deckNeedsReset = true;
+          this.mulliganUsed = false;
+          this.handCursor = 0;
+          this.actionsRequired = 1;
+          this.manualTargetSlot = null;
+          this.swapSourceSlot = 0;
           this.targetCursor = 0;
-          this.pendingMoveIdx = 0;
-          this.planSlots = [];
-          this.turnCursor = 0;
           this.plannedPlayerActions = [];
           this.forcedSwitch = false;
           this.pendingReplacementSlots = [];
@@ -6884,8 +7033,9 @@
         }
 
         getCurrentPlanSlot() {
-          if (this.planSlots && this.planSlots.length > 0 && this.turnCursor < this.planSlots.length) {
-            return this.planSlots[this.turnCursor];
+          if (this.subState === 'CARD_MENU' && this.hand && this.hand.length > 0) {
+            const card = this.hand[Math.min(this.handCursor || 0, this.hand.length - 1)];
+            if (card && this.getSlotMon(false, card.slot)?.hp > 0) return card.slot;
           }
           return this.getAliveSlots(false)[0]?.slot ?? 0;
         }
@@ -6963,7 +7113,6 @@
 
         applySwitchOut(mon) {
           if (!mon) return [];
-          mon._choiceMoveId = null;
           mon._flinched = false;
           const ab = ABILITIES[mon.ability];
           if (ab?.onSwitchOut && ab.onSwitchOut(mon)) {
@@ -7001,7 +7150,7 @@
             if (step.type === 'learn_move') {
               if (step.mon.moves.some((m) => m.id === step.move.id)) continue;
               if (step.mon.moves.length < 4) {
-                step.mon.moves.push({ ...step.move, currentPp: step.move.pp, maxPp: step.move.pp });
+                step.mon.moves.push({ ...step.move });
                 this.prependSteps([
                   { type: 'action', fn: () => SoundFX.confirm() },
                   { type: 'message', text: `${step.mon.name} learned ${step.move.name}!` }
@@ -7120,7 +7269,7 @@
           return spd;
         }
 
-        estimateDamageRange(attacker, defender, move, isPlayerActor = true, spreadMult = 1.0) {
+        estimateDamageRange(attacker, defender, move, isPlayerActor = true, spreadMult = 1.0, arcaneFirst = false) {
           if (!attacker || !defender || !move || !move.power || move.cat === 'atk_down' || move.cat === 'par' || move.cat === 'atk_up' || move.cat === 'def_down') {
             return { min: 0, max: 0, eff: 1, levitated: false, isStatus: true };
           }
@@ -7153,6 +7302,7 @@
             if ((move.type === 'FIGHTING' || move.type === 'ROCK') && hasRelic('iron_knuckle')) extraMult *= TUNING.RELIC_TYPE_BOOST_MULT;
             if (hasRelic('adrenaline_core') && attacker.hp < attacker.maxHp * 0.5) extraMult *= TUNING.ADRENALINE_CORE_MULT;
             if ((this.isGym || this.isElite || this.isChampion) && hasRelic('golden_crown')) extraMult *= TUNING.GOLDEN_CROWN_BOSS_DMG_MULT;
+            if (arcaneFirst && hasRelic('arcane_charm')) extraMult *= TUNING.ARCANE_CHARM_FIRST_CARD_MULT;
           } else if (eff >= 2 && hasRelic('elemental_cloak')) {
             extraMult *= TUNING.ELEMENTAL_CLOAK_SE_MULT;
           }
@@ -7163,7 +7313,7 @@
           return { min, max, eff, levitated, isStatus: false };
         }
 
-        calculateDamage(attacker, defender, move, isPlayerActor = true, spreadMult = 1.0) {
+        calculateDamage(attacker, defender, move, isPlayerActor = true, spreadMult = 1.0, arcaneFirst = false) {
           const critChance = (isPlayerActor && hasRelic('scope_lens')) ? TUNING.SCOPE_LENS_CRIT_CHANCE : TUNING.CRIT_CHANCE;
           const isCrit = Math.random() < critChance;
           const atkS = isCrit && attacker.atkStage < 0 ? 0 : attacker.atkStage;
@@ -7201,6 +7351,7 @@
             if ((move.type === 'FIGHTING' || move.type === 'ROCK') && hasRelic('iron_knuckle')) extraMult *= TUNING.RELIC_TYPE_BOOST_MULT;
             if (hasRelic('adrenaline_core') && attacker.hp < attacker.maxHp * 0.5) extraMult *= TUNING.ADRENALINE_CORE_MULT;
             if ((this.isGym || this.isElite || this.isChampion) && hasRelic('golden_crown')) extraMult *= TUNING.GOLDEN_CROWN_BOSS_DMG_MULT;
+            if (arcaneFirst && hasRelic('arcane_charm')) extraMult *= TUNING.ARCANE_CHARM_FIRST_CARD_MULT;
           } else {
             if (eff >= 2 && hasRelic('elemental_cloak')) extraMult *= TUNING.ELEMENTAL_CLOAK_SE_MULT;
           }
@@ -7223,13 +7374,13 @@
         }
 
         evaluateMatchup(attacker, defender) {
-          const bestOut = Math.max(0, ...attacker.moves.filter((m) => m.power > 0 && m.currentPp > 0)
+          const bestOut = Math.max(0, ...attacker.moves.filter((m) => m.power > 0)
             .map((m) => {
               let e = getTypeEffectiveness(m.type, defender.types);
               if (ABILITIES[defender.ability]?.onEffectiveness) e *= ABILITIES[defender.ability].onEffectiveness(defender, m);
               return e * (attacker.types.includes(m.type) ? 1.3 : 1);
             }));
-          const bestIn = Math.max(0, ...defender.moves.filter((m) => m.power > 0 && m.currentPp > 0)
+          const bestIn = Math.max(0, ...defender.moves.filter((m) => m.power > 0)
             .map((m) => {
               let e = getTypeEffectiveness(m.type, attacker.types);
               if (ABILITIES[attacker.ability]?.onEffectiveness) e *= ABILITIES[attacker.ability].onEffectiveness(attacker, m);
@@ -7264,12 +7415,8 @@
           const foe = foeOverride || this.getActiveEnemy();
           const alivePlayers = this.getAliveSlots(false);
           const fallbackTarget = targetOverride || alivePlayers[0]?.mon || this.getActivePlayer();
-          let usable = foe.moves.filter((m) => m.currentPp > 0);
-          if (foe.heldItem === 'choice_band' && foe._choiceMoveId) {
-            const locked = usable.find((m) => m.id === foe._choiceMoveId);
-            if (locked) usable = [locked];
-          }
-          if (usable.length === 0) return { move: MOVES.struggle, targetSlot: alivePlayers[0]?.slot ?? 0 };
+          const usable = foe.moves;
+          if (!usable || usable.length === 0) return { move: MOVES.tackle, targetSlot: alivePlayers[0]?.slot ?? 0 };
 
           const candidates = [];
           const targets = targetOverride ? [{ slot: 0, mon: targetOverride }] : (alivePlayers.length ? alivePlayers : [{ slot: 0, mon: fallbackTarget }]);
@@ -7358,93 +7505,291 @@
           return bestIdx;
         }
 
+        getMoveEffectLabel(move) {
+          if (!move) return 'Status';
+          if (move.power > 0) return `PWR ${move.power}`;
+          if (move.cat === 'par') return 'Paralyze';
+          if (move.cat === 'brn') return 'Burn';
+          if (move.cat === 'atk_down') return 'Atk -1';
+          if (move.cat === 'def_down') return 'Def -1';
+          if (move.cat === 'atk_up') return 'Atk +1';
+          if (move.cat === 'heal') return 'Heal';
+          return 'Status';
+        }
+
+        shuffleArray(arr) {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return arr;
+        }
+
+        getActiveDeckSig() {
+          return this.getAliveSlots(false)
+            .map((s) => `${s.slot}:${s.mon.uid}:${s.mon.moves.map((m) => m.id).join(',')}`)
+            .join('|');
+        }
+
+        buildDeckFromActives() {
+          const cards = [];
+          for (const s of this.getAliveSlots(false)) {
+            s.mon.moves.forEach((m, mIdx) => {
+              cards.push({
+                cardId: `${s.slot}_${s.mon.uid}_${mIdx}_${m.id}`,
+                slot: s.slot,
+                monUid: s.mon.uid,
+                moveIdx: mIdx,
+                move: m
+              });
+            });
+          }
+          return cards;
+        }
+
+        buildSplitDraw(cards, aliveSlots) {
+          const total = cards.length;
+          if (total <= 6) {
+            return { draw1: this.shuffleArray([...cards]), draw2: [] };
+          }
+          const draw1Size = aliveSlots.length < 3 ? Math.ceil(total / 2) : 6;
+          const bySlot = new Map();
+          for (const s of aliveSlots) bySlot.set(s.slot, []);
+          for (const c of cards) {
+            if (!bySlot.has(c.slot)) bySlot.set(c.slot, []);
+            bySlot.get(c.slot).push(c);
+          }
+          const draw1 = [];
+          const draw2 = [];
+          const rest = [];
+          for (const s of aliveSlots) {
+            const list = this.shuffleArray([...(bySlot.get(s.slot) || [])]);
+            if (list.length > 0) draw1.push(list.shift());
+            if (list.length > 0 && draw2.length < (total - draw1Size)) draw2.push(list.shift());
+            rest.push(...list);
+          }
+          this.shuffleArray(rest);
+          while (draw1.length < draw1Size && rest.length > 0) {
+            draw1.push(rest.shift());
+          }
+          draw2.push(...rest);
+          this.shuffleArray(draw1);
+          this.shuffleArray(draw2);
+          return { draw1, draw2 };
+        }
+
+        dealCycle() {
+          const aliveP = this.getAliveSlots(false);
+          const cards = this.buildDeckFromActives();
+          this.deckActiveSig = this.getActiveDeckSig();
+          this.deckNeedsReset = false;
+          const { draw1, draw2 } = this.buildSplitDraw(cards, aliveP);
+          this.hand = draw1;
+          this.draw2Pool = draw2;
+          this.drawPhase = 1;
+        }
+
+        canUseMulligan() {
+          return !this.mulliganUsed && this.buildDeckFromActives().length > 6;
+        }
+
+        useMulligan() {
+          if (this.mulliganUsed) { SoundFX.bump(); return false; }
+          const cards = this.buildDeckFromActives();
+          if (cards.length <= 6) { SoundFX.bump(); return false; }
+          const aliveP = this.getAliveSlots(false);
+          this.mulliganUsed = true;
+          this.plannedPlayerActions = [];
+          this.manualTargetSlot = null;
+          this.handCursor = 0;
+          if (this.drawPhase === 1) {
+            const { draw1, draw2 } = this.buildSplitDraw(cards, aliveP);
+            this.hand = draw1;
+            this.draw2Pool = draw2;
+            this.drawPhase = 1;
+          } else {
+            const targetLen = Math.max(aliveP.length, Math.min(cards.length, this.hand.length || 6));
+            const bySlot = new Map();
+            for (const s of aliveP) bySlot.set(s.slot, []);
+            for (const c of cards) bySlot.get(c.slot)?.push(c);
+            const fresh = [];
+            const rest = [];
+            for (const s of aliveP) {
+              const list = this.shuffleArray([...(bySlot.get(s.slot) || [])]);
+              if (list.length > 0 && fresh.length < targetLen) fresh.push(list.shift());
+              rest.push(...list);
+            }
+            this.shuffleArray(rest);
+            while (fresh.length < targetLen && rest.length > 0) fresh.push(rest.shift());
+            this.hand = this.shuffleArray(fresh);
+            this.draw2Pool = [];
+            this.drawPhase = 2;
+          }
+          SoundFX.confirm();
+          return true;
+        }
+
+        getSlotMaxPicks(slot) {
+          const mon = this.getSlotMon(false, slot);
+          if (!mon || mon.hp <= 0) return 0;
+          return mon.heldItem === 'choice_band' ? 1 : 2;
+        }
+
+        getSlotQueuedCount(slot) {
+          return this.plannedPlayerActions.filter((a) => (a.kind === 'move' || a.kind === 'swap') && a.slot === slot).length;
+        }
+
+        getSlotMoveCount(slot) {
+          return this.plannedPlayerActions.filter((a) => a.kind === 'move' && a.slot === slot).length;
+        }
+
+        isSlotSwapping(slot) {
+          return this.plannedPlayerActions.some((a) => a.kind === 'swap' && a.slot === slot);
+        }
+
+        getAvailableSwapSlots() {
+          return this.getAliveSlots(false)
+            .filter((s) => this.getSlotQueuedCount(s.slot) === 0)
+            .map((s) => s.slot);
+        }
+
+        getFocusedCard() {
+          if (!this.hand || this.hand.length === 0) return null;
+          return this.hand[Math.max(0, Math.min(this.hand.length - 1, this.handCursor || 0))];
+        }
+
+        getTargetPreviewSlot() {
+          const aliveFoes = this.getAliveSlots(true);
+          if (aliveFoes.length === 0) return 0;
+          if (this.manualTargetSlot !== null && aliveFoes.some((s) => s.slot === this.manualTargetSlot)) {
+            return this.manualTargetSlot;
+          }
+          const card = this.getFocusedCard();
+          if (card) {
+            if (card.move.spread && aliveFoes.length > 1) return -1;
+            const mon = this.getSlotMon(false, card.slot);
+            if (mon && mon.hp > 0) return this.pickBestTargetSlotForPlayer(mon, card.move, aliveFoes);
+          }
+          return aliveFoes[0].slot;
+        }
+
+        setTargetSlot(slot) {
+          const aliveFoes = this.getAliveSlots(true);
+          if (!aliveFoes.some((s) => s.slot === slot)) return;
+          this.manualTargetSlot = slot;
+          this.targetCursor = slot;
+          SoundFX.cursor();
+        }
+
+        cycleFocusedTarget() {
+          const aliveFoes = this.getAliveSlots(true);
+          if (aliveFoes.length <= 1) return;
+          const order = aliveFoes.map((s) => s.slot);
+          const cur = this.getTargetPreviewSlot();
+          let idx = order.indexOf(cur);
+          if (idx < 0) idx = 0;
+          const next = order[(idx + 1) % order.length];
+          this.manualTargetSlot = next;
+          this.targetCursor = next;
+          SoundFX.cursor();
+        }
+
+        isCardPlayable(card) {
+          if (!card) return { ok: false, reason: 'EMPTY' };
+          if (this.plannedPlayerActions.some((a) => a.kind === 'move' && a.cardId === card.cardId)) {
+            return { ok: false, reason: 'QUEUED' };
+          }
+          const mon = this.getSlotMon(false, card.slot);
+          if (!mon || mon.hp <= 0) return { ok: false, reason: 'FAINTED' };
+          if (this.isSlotSwapping(card.slot)) return { ok: false, reason: 'SWAPPING' };
+          const used = this.getSlotMoveCount(card.slot);
+          const maxPicks = this.getSlotMaxPicks(card.slot);
+          if (used >= maxPicks) {
+            return { ok: false, reason: mon.heldItem === 'choice_band' ? 'CHOICE 1/TURN' : 'MAX 2/TURN' };
+          }
+          return { ok: true, isSecondAction: used >= 1 };
+        }
+
         beginTurnPlanning() {
           if (this.battleEnded || game.state !== STATES.BATTLE) return;
           const aliveP = this.getAliveSlots(false);
           const aliveE = this.getAliveSlots(true);
           if (aliveP.length === 0 || aliveE.length === 0) return;
-          this.planSlots = aliveP.map((s) => s.slot);
-          this.turnCursor = 0;
-          this.plannedPlayerActions = [];
-          this.actionCursor = 0;
-          this.moveCursor = 0;
-          this.targetCursor = aliveE[0].slot;
-          this.pendingMoveIdx = 0;
-          this.subState = 'ACTION_MENU';
-        }
-
-        advancePlayerPlan() {
-          this.turnCursor++;
-          if (this.turnCursor < this.planSlots.length) {
-            this.actionCursor = 0;
-            this.moveCursor = 0;
-            const aliveE = this.getAliveSlots(true);
-            this.targetCursor = aliveE[0]?.slot ?? 0;
-            this.subState = 'ACTION_MENU';
+          const sig = this.getActiveDeckSig();
+          if (this.deckNeedsReset || sig !== this.deckActiveSig || !this.hand || this.hand.length === 0) {
+            this.dealCycle();
+          } else if (this.draw2Pool.length > 0 && this.drawPhase === 1) {
+            this.hand = [...this.draw2Pool];
+            this.draw2Pool = [];
+            this.drawPhase = 2;
           } else {
-            this.resolveTurn();
+            this.dealCycle();
           }
+          this.actionsRequired = Math.min(3, aliveP.length);
+          this.plannedPlayerActions = [];
+          this.handCursor = 0;
+          this.manualTargetSlot = null;
+          this.swapSourceSlot = aliveP[0].slot;
+          this.targetCursor = aliveE[0].slot;
+          this.subState = 'CARD_MENU';
         }
 
-        selectPlayerMove(moveIndex) {
-          const curSlot = this.getCurrentPlanSlot();
-          const p = this.getSlotMon(false, curSlot);
-          if (!p || p.hp <= 0) { this.advancePlayerPlan(); return; }
-          const usable = p.moves.filter((m) => m.currentPp > 0);
-          const pMove = usable.length === 0 ? MOVES.struggle : p.moves[moveIndex];
-          if (!pMove) return;
-
-          if (usable.length > 0 && pMove.currentPp <= 0) {
+        pickHandCard(cardIndex) {
+          if (this.subState !== 'CARD_MENU') return;
+          if (!this.hand || cardIndex < 0 || cardIndex >= this.hand.length) return;
+          this.handCursor = cardIndex;
+          const card = this.hand[cardIndex];
+          const existingIdx = this.plannedPlayerActions.findIndex((a) => a.kind === 'move' && a.cardId === card.cardId);
+          if (existingIdx >= 0) {
+            this.plannedPlayerActions.splice(existingIdx, 1);
+            SoundFX.cancel();
+            return;
+          }
+          if (this.plannedPlayerActions.length >= this.actionsRequired) {
             SoundFX.bump();
-            this.stepQueue = [{ type: 'message', text: `No PP left for ${pMove.name}!`, onDone: () => { this.subState = 'MOVE_MENU'; } }];
-            this.nextStep();
             return;
           }
-
-          if (p.heldItem === 'choice_band' && p._choiceMoveId && pMove.id !== p._choiceMoveId) {
-            const locked = p.moves.find((m) => m.id === p._choiceMoveId && m.currentPp > 0);
-            if (locked) {
-              SoundFX.bump();
-              this.stepQueue = [{ type: 'message', text: `Choice Band locks ${p.name} into ${locked.name}!`, onDone: () => { this.subState = 'MOVE_MENU'; } }];
-              this.nextStep();
-              return;
-            }
+          const check = this.isCardPlayable(card);
+          if (!check.ok) {
+            SoundFX.bump();
+            return;
           }
-
           const aliveFoes = this.getAliveSlots(true);
-          if (!pMove.spread && aliveFoes.length > 1) {
-            this.pendingMoveIdx = usable.length === 0 ? -1 : moveIndex;
-            this.targetCursor = this.pickBestTargetSlotForPlayer(p, pMove, aliveFoes);
-            this.subState = 'TARGET_MENU';
-            return;
-          }
-
+          if (aliveFoes.length === 0) return;
+          const p = this.getSlotMon(false, card.slot);
+          const targetSlot = (this.manualTargetSlot !== null && aliveFoes.some((s) => s.slot === this.manualTargetSlot))
+            ? this.manualTargetSlot
+            : this.pickBestTargetSlotForPlayer(p, card.move, aliveFoes);
           this.plannedPlayerActions.push({
             side: 'player',
             kind: 'move',
-            slot: curSlot,
-            moveIdx: usable.length === 0 ? -1 : moveIndex,
-            move: pMove,
-            targetSlot: aliveFoes[0]?.slot ?? 0
+            cardId: card.cardId,
+            slot: card.slot,
+            moveIdx: card.moveIdx,
+            move: card.move,
+            targetSlot,
+            goLast: !!check.isSecondAction
           });
-          this.advancePlayerPlan();
+          this.manualTargetSlot = null;
+          SoundFX.confirm();
         }
 
-        confirmPlayerTarget(targetSlot) {
-          const curSlot = this.getCurrentPlanSlot();
-          const p = this.getSlotMon(false, curSlot);
-          if (!p) return;
-          const pMove = this.pendingMoveIdx < 0 ? MOVES.struggle : p.moves[this.pendingMoveIdx];
-          this.plannedPlayerActions.push({
-            side: 'player',
-            kind: 'move',
-            slot: curSlot,
-            moveIdx: this.pendingMoveIdx,
-            move: pMove,
-            targetSlot
-          });
+        undoLastPlannedAction() {
+          if (this.subState !== 'CARD_MENU') return;
+          if (this.plannedPlayerActions.length > 0) {
+            this.plannedPlayerActions.pop();
+            SoundFX.cancel();
+          }
+        }
+
+        confirmPlannedTurn() {
+          if (this.subState !== 'CARD_MENU') return;
+          if (this.plannedPlayerActions.length < this.actionsRequired) {
+            this.pickHandCard(this.handCursor);
+            return;
+          }
           SoundFX.confirm();
-          this.advancePlayerPlan();
+          this.resolveTurn();
         }
 
         queuePlayerSwap(benchPartyIdx) {
@@ -7452,36 +7797,46 @@
             this.executeForcedReplacement(benchPartyIdx);
             return;
           }
-          const curSlot = this.getCurrentPlanSlot();
+          if (this.plannedPlayerActions.length >= this.actionsRequired) {
+            SoundFX.bump();
+            return;
+          }
+          const availSlots = this.getAvailableSwapSlots();
+          if (availSlots.length === 0) {
+            SoundFX.bump();
+            return;
+          }
+          const srcSlot = availSlots.includes(this.swapSourceSlot) ? this.swapSourceSlot : availSlots[0];
           this.plannedPlayerActions.push({
             side: 'player',
             kind: 'swap',
-            slot: curSlot,
+            slot: srcSlot,
             benchIdx: benchPartyIdx
           });
+          const nextAvail = this.getAvailableSwapSlots();
+          if (nextAvail.length > 0) this.swapSourceSlot = nextAvail[0];
           SoundFX.confirm();
-          this.advancePlayerPlan();
         }
 
-        queuePlayerItemAction(res, itemId, monIdx) {
-          const curSlot = this.getCurrentPlanSlot();
+        queuePlayerBagAction(itemId, monIdx) {
+          if (this.plannedPlayerActions.length >= this.actionsRequired) {
+            SoundFX.bump();
+            return;
+          }
           this.plannedPlayerActions.push({
             side: 'player',
             kind: 'item',
-            slot: curSlot,
             itemId,
-            monIdx,
-            msg: res.msg,
-            extraSteps: res.extraSteps || []
+            monIdx
           });
           SoundFX.confirm();
-          this.advancePlayerPlan();
         }
 
         executeForcedReplacement(newIdx) {
           const targetSlot = this.pendingReplacementSlots.shift();
-          const slot = targetSlot !== undefined ? targetSlot : this.getCurrentPlanSlot();
+          const slot = targetSlot !== undefined ? targetSlot : (this.getAliveSlots(false)[0]?.slot ?? 0);
           this.playerSlots[slot] = newIdx;
+          this.deckNeedsReset = true;
           const fx = this.playerSlotFx[slot];
           fx.faintDrop = 0;
           fx.slideX = -48;
@@ -7489,7 +7844,7 @@
           fx.shake = 0; fx.flash = 0; fx.lunge = 0;
           const active = game.party[newIdx];
           active.atkStage = 0; active.defStage = 0; active.spdStage = 0;
-          active._choiceMoveId = null; active._flinched = false;
+          active._flinched = false;
           active._faintHandled = false;
           this.spawnSendOutBurst(false, slot);
           SoundFX.confirm();
@@ -7575,7 +7930,10 @@
                 const nextMon = team[sw.benchIdx];
                 if (!oldMon || oldMon.hp <= 0 || !nextMon || nextMon.hp <= 0) return;
 
-                if (!isEnemy) this.playerSwitchesUsed++;
+                if (!isEnemy) {
+                  this.playerSwitchesUsed++;
+                  this.deckNeedsReset = true;
+                }
                 const outSteps = this.applySwitchOut(oldMon);
                 const subSteps = [];
                 if (isEnemy) {
@@ -7595,7 +7953,7 @@
                     fx.popScale = 0.15;
                     fx.shake = 0; fx.flash = 0; fx.lunge = 0;
                     nextMon.atkStage = 0; nextMon.defStage = 0; nextMon.spdStage = 0;
-                    nextMon._choiceMoveId = null; nextMon._flinched = false;
+                    nextMon._flinched = false;
                     nextMon._faintHandled = false;
                     if (isEnemy) MetaStore.markSeen(nextMon.speciesId);
                     this.spawnSendOutBurst(isEnemy, sw.slot);
@@ -7612,18 +7970,25 @@
             });
           }
 
-          // 2) Bag items happen before attacks
+          // 2) Bag items happen before attacks (deferred execution so Undo is safe)
           for (const it of items) {
             this.stepQueue.push({
               type: 'action',
               fn: () => {
-                const sub = [{ type: 'message', text: it.msg }, ...(it.extraSteps || [])];
+                const res = game.useItem(it.itemId, it.monIdx, true);
+                if (!res || !res.ok) {
+                  this.prependSteps([{ type: 'message', text: `${ITEMS[it.itemId]?.name || 'Item'} had no effect!` }]);
+                  return;
+                }
+                SoundFX.heal();
+                const sub = [{ type: 'message', text: res.msg }, ...(res.extraSteps || [])];
                 this.prependSteps(sub);
               }
             });
           }
 
-          // 3) Attacks sorted dynamically by move prio -> Quick Claw -> effective Speed -> random tiebreak
+          // 3) Attacks sorted dynamically: non-goLast before goLast -> prio -> Quick Claw -> effective Speed -> tiebreak
+          let playerFirstCardUsed = false;
           const runNextAttack = () => {
             if (this.battleEnded) return;
             if (!this.hasAliveTeam(true) || !this.hasAliveTeam(false)) {
@@ -7636,6 +8001,9 @@
               return;
             }
             remaining.sort((a, b) => {
+              const ga = a.goLast ? 1 : 0;
+              const gb = b.goLast ? 1 : 0;
+              if (ga !== gb) return ga - gb;
               const pa = a.move.prio || 0;
               const pb = b.move.prio || 0;
               if (pa !== pb) return pb - pa;
@@ -7664,12 +8032,17 @@
 
             const movedFirst = !attacks.some((other) => other !== act && other.executed);
             act.executed = true;
+            let arcaneFirst = false;
+            if (isPlayerActor && !playerFirstCardUsed) {
+              playerFirstCardUsed = true;
+              arcaneFirst = hasRelic('arcane_charm');
+            }
             const steps = [];
             if (act.quickClaw) {
               const prefix = isPlayerActor ? '' : 'Foe ';
               steps.push({ type: 'message', text: `${prefix}${actor.name}'s Quick Claw let it move first!` });
             }
-            steps.push(...this.buildAttackActionSteps(actor, act.slot, act.move, isPlayerActor, act.targetSlot, movedFirst));
+            steps.push(...this.buildAttackActionSteps(actor, act.slot, act.move, isPlayerActor, act.targetSlot, movedFirst, arcaneFirst));
             steps.push(...this.buildFaintProcessSteps(actor));
             steps.push({ type: 'action', fn: runNextAttack });
             this.prependSteps(steps);
@@ -7679,7 +8052,7 @@
           this.nextStep();
         }
 
-        buildAttackActionSteps(actor, actorSlot, move, isPlayerActor, requestedTargetSlot, movedFirst = false) {
+        buildAttackActionSteps(actor, actorSlot, move, isPlayerActor, requestedTargetSlot, movedFirst = false, arcaneFirst = false) {
           const steps = [];
           const prefix = isPlayerActor ? '' : 'Foe ';
           const actorFx = (isPlayerActor ? this.playerSlotFx : this.enemySlotFx)[actorSlot];
@@ -7697,10 +8070,6 @@
             return steps;
           }
 
-          if (actor.heldItem === 'choice_band' && !actor._choiceMoveId && move.id !== 'struggle') {
-            actor._choiceMoveId = move.id;
-          }
-
           // Determine targets: spread hits ALL alive enemies (never allies); single-target retargets if KO'd
           let targets;
           if (move.spread) {
@@ -7711,14 +8080,8 @@
             targets = [chosen];
           }
 
-          if (move.currentPp !== undefined && move.currentPp > 0) {
-            const savedByArcane = isPlayerActor && hasRelic('arcane_charm') && Math.random() < TUNING.ARCANE_CHARM_ZERO_PP_CHANCE;
-            if (savedByArcane) {
-              steps.push({ type: 'action', fn: () => this.spawnPopup(!isPlayerActor, 'ARCANE 0PP', '#c084fc', 0, actorSlot) });
-            } else {
-              const hasPressure = targets.some((t) => (ABILITIES[t.mon.ability]?.extraPpCost || 0) > 0);
-              move.currentPp = Math.max(0, move.currentPp - (hasPressure ? 2 : 1));
-            }
+          if (arcaneFirst && move.power > 0) {
+            steps.push({ type: 'action', fn: () => this.spawnPopup(false, 'ARCANE +10%', '#c084fc', -8, actorSlot) });
           }
 
           steps.push({ type: 'message', text: `${prefix}${actor.name} used ${move.name}!` });
@@ -7793,7 +8156,7 @@
             if (Math.random() * 100 > effAcc) {
               hitOutcomes.push({ targetObj: t, missed: true });
             } else {
-              const calc = this.calculateDamage(actor, t.mon, move, isPlayerActor, spreadMult);
+              const calc = this.calculateDamage(actor, t.mon, move, isPlayerActor, spreadMult, arcaneFirst);
               hitOutcomes.push({ targetObj: t, missed: false, calc });
             }
           }
@@ -8059,6 +8422,7 @@
                     faintSteps.push({ type: 'message', text: `Phoenix Feather blazed! ${p.name} revived with ${revHp} HP!` });
                   } else {
                     p._faintHandled = true;
+                    this.deckNeedsReset = true;
                     faintSteps.push({ type: 'action', fn: () => { SoundFX.faint(); this.playerSlotFx[s].faintDrop = 1; } });
                     faintSteps.push({ type: 'wait', duration: 280, elapsed: 0 });
                     faintSteps.push({ type: 'message', text: `${p.name} fainted!` });
@@ -8100,7 +8464,7 @@
 
           let rivalRewardItem = null;
           if (this.isRival) {
-            const pool = game.stage >= 8 ? ['super_potion', 'revive', 'ether', 'rare_candy'] : ['potion', 'super_potion', 'ether', 'revive'];
+            const pool = game.stage >= 8 ? ['super_potion', 'revive', 'rare_candy'] : ['potion', 'super_potion', 'revive'];
             rivalRewardItem = pool[Math.floor(Math.random() * pool.length)];
           }
 
@@ -8306,7 +8670,7 @@
             this.enemySlots[s] = bIdx;
             const nextFoe = this.enemyTeam[bIdx];
             nextFoe.atkStage = 0; nextFoe.defStage = 0; nextFoe.spdStage = 0;
-            nextFoe._choiceMoveId = null; nextFoe._flinched = false;
+            nextFoe._flinched = false;
             nextFoe._faintHandled = false;
             newEnemyEntries.push({ slot: s, mon: nextFoe });
           }
@@ -8371,11 +8735,10 @@
           const hasRunAway = !this.isGym && !this.isElite && !this.isChampion && !!runner;
           if (!this.canRun && !hasRunAway) {
             SoundFX.bump();
-            const savedCursor = this.turnCursor;
             this.stepQueue = [{
               type: 'message',
               text: `No! There's no running from a Trainer battle!`,
-              onDone: () => { this.turnCursor = savedCursor; this.subState = 'ACTION_MENU'; }
+              onDone: () => { this.subState = 'CARD_MENU'; }
             }];
             this.nextStep();
             return;
@@ -8415,69 +8778,43 @@
             }
             return;
           }
-          if (this.subState === 'ACTION_MENU') {
-            if (action === 'ArrowLeft' || action === 'ArrowRight') { this.actionCursor ^= 1; SoundFX.cursor(); }
-            else if (action === 'ArrowUp' || action === 'ArrowDown') { this.actionCursor ^= 2; SoundFX.cursor(); }
-            else if (action === 'Cancel') {
-              if (this.turnCursor > 0 && this.plannedPlayerActions.length > 0) {
-                this.plannedPlayerActions.pop();
-                this.turnCursor--;
-                this.actionCursor = 0;
-                SoundFX.cancel();
-              }
-            } else if (action === 'Confirm') {
-              SoundFX.confirm();
-              if (this.actionCursor === 0) {
-                this.moveCursor = 0;
-                this.subState = 'MOVE_MENU';
-              } else if (this.actionCursor === 1) {
-                UI.openBagModal('battle');
-              } else if (this.actionCursor === 2) {
-                if (this.getAvailableSwapBenchIndices().length === 0) {
-                  SoundFX.bump();
-                  const savedCursor = this.turnCursor;
-                  this.stepQueue = [{
-                    type: 'message',
-                    text: `No benched Pokémon available to swap!`,
-                    onDone: () => { this.turnCursor = savedCursor; this.subState = 'ACTION_MENU'; }
-                  }];
-                  this.nextStep();
-                } else {
-                  this.forcedSwitch = false;
-                  UI.openPartyModal('battle_switch');
-                }
-              } else if (this.actionCursor === 3) {
-                this.attemptRun();
-              }
+          if (this.subState === 'CARD_MENU') {
+            const count = this.hand ? this.hand.length : 0;
+            if (action.startsWith('Card')) {
+              const idx = Number(action.slice(4)) - 1;
+              if (idx >= 0 && idx < count) this.pickHandCard(idx);
+              return;
             }
-            return;
-          }
-          if (this.subState === 'MOVE_MENU') {
-            const p = this.getSlotMon(false, this.getCurrentPlanSlot());
-            const count = p ? p.moves.length : 0;
-            if (action === 'ArrowLeft' || action === 'ArrowRight') { const n = this.moveCursor ^ 1; if (n < count) { this.moveCursor = n; SoundFX.cursor(); } }
-            else if (action === 'ArrowUp' || action === 'ArrowDown') { const n = this.moveCursor ^ 2; if (n < count) { this.moveCursor = n; SoundFX.cursor(); } }
-            else if (action === 'Confirm') this.selectPlayerMove(this.moveCursor);
-            else if (action === 'Cancel') { SoundFX.cancel(); this.subState = 'ACTION_MENU'; }
-            return;
-          }
-          if (this.subState === 'TARGET_MENU') {
-            const aliveFoes = this.getAliveSlots(true);
-            if (aliveFoes.length === 0) { this.subState = 'MOVE_MENU'; return; }
-            const slotOrder = aliveFoes.map((s) => s.slot);
-            let idx = slotOrder.indexOf(this.targetCursor);
-            if (idx < 0) idx = 0;
-            if (action === 'ArrowLeft' || action === 'ArrowUp') {
-              this.targetCursor = slotOrder[(idx - 1 + slotOrder.length) % slotOrder.length];
-              SoundFX.cursor();
-            } else if (action === 'ArrowRight' || action === 'ArrowDown') {
-              this.targetCursor = slotOrder[(idx + 1) % slotOrder.length];
-              SoundFX.cursor();
+            if (action === 'CycleTarget') {
+              this.cycleFocusedTarget();
+              return;
+            }
+            if (action === 'ArrowLeft') {
+              if (count > 0) {
+                this.handCursor = (this.handCursor - 1 + count) % count;
+                this.manualTargetSlot = null;
+                SoundFX.cursor();
+              }
+            } else if (action === 'ArrowRight') {
+              if (count > 0) {
+                this.handCursor = (this.handCursor + 1) % count;
+                this.manualTargetSlot = null;
+                SoundFX.cursor();
+              }
+            } else if (action === 'ArrowUp' || action === 'ArrowDown') {
+              if (count > 3) {
+                const cols = 3;
+                const next = this.handCursor ^ cols;
+                if (next < count) {
+                  this.handCursor = next;
+                  this.manualTargetSlot = null;
+                  SoundFX.cursor();
+                }
+              }
             } else if (action === 'Confirm') {
-              this.confirmPlayerTarget(slotOrder[idx]);
+              this.confirmPlannedTurn();
             } else if (action === 'Cancel') {
-              SoundFX.cancel();
-              this.subState = 'MOVE_MENU';
+              this.undoLastPlannedAction();
             }
           }
         }
@@ -8573,8 +8910,7 @@
         activeDexTab: 'dex',
         selectedDexId: DRAFTABLE_IDS[0],
         toastTimer: null,
-        lastMoveSig: '',
-        lastTargetSig: '',
+        lastHandSig: '',
         lastMiniPartySig: '',
         lastSlotSigs: ['', '', '', '', '', ''],
         lastDraftSig: '',
@@ -8687,26 +9023,55 @@
           this.el('owDialogueCard').addEventListener('click', () => { if (game.state === STATES.OVERWORLD) game.overworld.advanceDialogue(); });
           this.el('battleDialogueCard').addEventListener('click', () => { if (game.battle?.subState === 'DIALOGUE_WAIT') game.battle.handleInput('Confirm'); });
 
-          document.querySelectorAll('[data-action-idx]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              if (!game.battle || game.battle.subState !== 'ACTION_MENU') return;
-              game.battle.actionCursor = Number(btn.dataset.actionIdx);
-              game.battle.handleInput('Confirm');
-            });
+          this.el('handTargetBtn').addEventListener('click', () => {
+            if (game.battle?.subState === 'CARD_MENU') game.battle.cycleFocusedTarget();
+          });
+          this.el('handUndoBtn').addEventListener('click', () => {
+            if (game.battle?.subState === 'CARD_MENU') game.battle.undoLastPlannedAction();
+          });
+          this.el('handConfirmBtn').addEventListener('click', () => {
+            if (game.battle?.subState === 'CARD_MENU') game.battle.confirmPlannedTurn();
+          });
+          this.el('handBagBtn').addEventListener('click', () => {
+            const b = game.battle;
+            if (!b || b.subState !== 'CARD_MENU') return;
+            if (b.plannedPlayerActions.length >= b.actionsRequired) { SoundFX.bump(); return; }
+            this.openBagModal('battle');
+          });
+          this.el('handSwapBtn').addEventListener('click', () => {
+            const b = game.battle;
+            if (!b || b.subState !== 'CARD_MENU') return;
+            if (b.plannedPlayerActions.length >= b.actionsRequired) { SoundFX.bump(); return; }
+            if (b.getAvailableSwapBenchIndices().length === 0 || b.getAvailableSwapSlots().length === 0) {
+              SoundFX.bump();
+              const msg = b.getAvailableSwapBenchIndices().length === 0
+                ? 'No benched Pokémon available to swap!'
+                : 'All active slots already have actions queued!';
+              b.stepQueue = [{ type: 'message', text: msg, onDone: () => { b.subState = 'CARD_MENU'; } }];
+              b.nextStep();
+              return;
+            }
+            b.forcedSwitch = false;
+            const avail = b.getAvailableSwapSlots();
+            if (!avail.includes(b.swapSourceSlot)) b.swapSourceSlot = avail[0];
+            this.openPartyModal('battle_switch');
+          });
+          this.el('handMulliganBtn').addEventListener('click', () => {
+            if (game.battle?.subState === 'CARD_MENU') game.battle.useMulligan();
+          });
+          this.el('handRunBtn').addEventListener('click', () => {
+            if (game.battle?.subState === 'CARD_MENU') game.battle.attemptRun();
           });
 
-          this.el('moveBackBtn').addEventListener('click', () => { if (game.battle?.subState === 'MOVE_MENU') game.battle.handleInput('Cancel'); });
-          this.el('targetBackBtn').addEventListener('click', () => { if (game.battle?.subState === 'TARGET_MENU') game.battle.handleInput('Cancel'); });
           for (let s = 0; s < 3; s++) {
             const card = this.el(`enemySlotCard${s}`);
             if (card) {
               card.addEventListener('click', () => {
                 const b = game.battle;
-                if (!b || b.subState !== 'TARGET_MENU') return;
+                if (!b || b.subState !== 'CARD_MENU') return;
                 const foe = b.getSlotMon(true, s);
                 if (!foe || foe.hp <= 0) return;
-                if (b.targetCursor === s) b.confirmPlayerTarget(s);
-                else { b.targetCursor = s; SoundFX.cursor(); }
+                b.setTargetSlot(s);
               });
             }
           }
@@ -8958,7 +9323,7 @@
             title.textContent = hasRelic('bargain_tag') ? 'Rare Trail Bargains (-35% & Bargain Tag)' : 'Rare Trail Bargains (-35%)';
             desc.textContent = 'A traveling collector offers rare supplies and an unowned Relic before moving on.';
             if (!entityRef._offers) {
-              const pool = ['rare_candy', 'super_potion', 'revive', 'ether', 'water_stone', 'leaf_stone', 'moon_stone'];
+              const pool = ['rare_candy', 'super_potion', 'revive', 'water_stone', 'leaf_stone', 'moon_stone'];
               const picked = pool.sort(() => Math.random() - 0.5).slice(0, 2);
               entityRef._offers = picked.map((id) => ({
                 itemId: id,
@@ -9536,13 +9901,14 @@
           this.el('moveLearnDesc').textContent = `${mon.name} already knows 4 moves. Replace an existing move with ${newMove.name}, or skip learning it.`;
 
           const nCol = TYPE_COLORS[newMove.type] || TYPE_COLORS.NORMAL;
+          const nEff = game.battle?.getMoveEffectLabel(newMove) || (newMove.power > 0 ? `PWR ${newMove.power}` : 'Status');
           this.el('moveLearnNewCard').innerHTML = `
             <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;">
               <div style="display:flex;align-items:center;gap:8px;">
                 <strong style="font-size:13px;">${newMove.name}</strong>
                 <span class="type-tag" style="background:${nCol.bg};color:${nCol.text};">${newMove.type}</span>
               </div>
-              <span class="tabular" style="font-size:11px;color:var(--text-secondary);">${newMove.power > 0 ? `PWR ${newMove.power}` : 'STATUS'} · PP ${newMove.pp}</span>
+              <span class="tabular" style="font-size:11px;color:var(--text-secondary);">${nEff}</span>
             </div>
           `;
 
@@ -9550,6 +9916,7 @@
           slots.innerHTML = '';
           mon.moves.forEach((m, idx) => {
             const tCol = TYPE_COLORS[m.type] || TYPE_COLORS.NORMAL;
+            const mEff = game.battle?.getMoveEffectLabel(m) || (m.power > 0 ? `PWR ${m.power}` : 'Status');
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'move-card-btn';
@@ -9560,13 +9927,16 @@
                 <span class="type-tag" style="background:${tCol.bg};color:${tCol.text};">${m.type}</span>
               </div>
               <div class="move-card-meta tabular">
-                <span>${m.power > 0 ? `PWR ${m.power}` : 'STATUS'} · PP ${m.currentPp}/${m.maxPp}</span>
+                <span>${mEff}</span>
                 <span style="color:var(--accent-amber);font-weight:700;">Replace</span>
               </div>
             `;
             btn.addEventListener('click', () => {
               const oldName = m.name;
-              mon.moves[idx] = { ...newMove, currentPp: newMove.pp, maxPp: newMove.pp };
+              mon.moves[idx] = { ...newMove };
+              if (game.battle && game.battle.playerSlots.some((sIdx) => game.party[sIdx] === mon)) {
+                game.battle.deckNeedsReset = true;
+              }
               SoundFX.confirm();
               const cb = this.pendingMoveLearnCb;
               this.closeModals();
@@ -9589,7 +9959,10 @@
             return;
           }
           if (head.mon.moves.length < 4) {
-            head.mon.moves.push({ ...head.move, currentPp: head.move.pp, maxPp: head.move.pp });
+            head.mon.moves.push({ ...head.move });
+            if (game.battle && game.battle.playerSlots.some((sIdx) => game.party[sIdx] === head.mon)) {
+              game.battle.deckNeedsReset = true;
+            }
             SoundFX.confirm();
             this.openMoveLearnQueue(rest, onAllDone);
             return;
@@ -9685,9 +10058,15 @@
         openPartyModal(mode) {
           this.modalMode = mode === 'ow' ? 'party_ow' : (mode === 'replace' ? 'party_replace' : 'party_battle');
           this.equipTargetIdx = null;
+          if (mode === 'battle_switch' && game.battle && !game.battle.forcedSwitch) {
+            const avail = game.battle.getAvailableSwapSlots();
+            if (avail.length > 0 && !avail.includes(game.battle.swapSourceSlot)) {
+              game.battle.swapSourceSlot = avail[0];
+            }
+          }
           const slotLabel = game.battle?.forcedSwitch
             ? `Replace Fainted Pokémon (Slot #${(game.battle.pendingReplacementSlots[0] ?? 0) + 1})`
-            : `Swap Pokémon (Slot #${(game.battle?.getCurrentPlanSlot() ?? 0) + 1})`;
+            : `Swap Pokémon (Slot #${(game.battle?.swapSourceSlot ?? 0) + 1})`;
           const title = mode === 'replace'
             ? 'Party Full (6/6) — Choose a Pokémon to Replace'
             : (mode === 'battle_switch' ? slotLabel : 'Party, Natures, Abilities & Held Items');
@@ -9770,6 +10149,35 @@
 
         renderPartyList(mode) {
           const banner = this.el('partyMetaBanner');
+          const swapRow = this.el('partySwapSlotRow');
+          if (swapRow) {
+            if (mode === 'battle_switch' && game.battle && !game.battle.forcedSwitch && game.battle.getAliveSlots(false).length > 1) {
+              const availSlots = game.battle.getAvailableSwapSlots();
+              if (availSlots.length > 0 && !availSlots.includes(game.battle.swapSourceSlot)) {
+                game.battle.swapSourceSlot = availSlots[0];
+              }
+              swapRow.style.display = 'flex';
+              swapRow.innerHTML = `<span style="font-size:11px;font-weight:700;color:var(--text-secondary);">Swap out slot:</span>`;
+              for (const s of game.battle.getAliveSlots(false)) {
+                const canSwapSlot = availSlots.includes(s.slot);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `mini-btn${game.battle.swapSourceSlot === s.slot ? ' is-active' : ''}`;
+                btn.disabled = !canSwapSlot;
+                btn.textContent = `#${s.slot + 1} ${s.mon.name}${canSwapSlot ? '' : ' (Busy)'}`;
+                btn.addEventListener('click', () => {
+                  game.battle.swapSourceSlot = s.slot;
+                  this.el('partyModalTitle').textContent = `Swap Pokémon (Slot #${s.slot + 1})`;
+                  SoundFX.cursor();
+                  this.renderPartyList('battle_switch');
+                });
+                swapRow.appendChild(btn);
+              }
+            } else {
+              swapRow.style.display = 'none';
+              swapRow.innerHTML = '';
+            }
+          }
           if (banner) {
             if (mode === 'ow' && (game.natureRerollsLeft > 0 || game.abilityRerollsLeft > 0)) {
               banner.style.display = 'block';
@@ -9779,9 +10187,9 @@
               if (game.battle.forcedSwitch) {
                 banner.textContent = `Choose a benched Pokémon to fill vacant Slot #${(game.battle.pendingReplacementSlots[0] ?? 0) + 1}.`;
               } else {
-                const actSlot = game.battle.getCurrentPlanSlot();
+                const actSlot = game.battle.swapSourceSlot ?? 0;
                 const actMon = game.battle.getSlotMon(false, actSlot);
-                banner.textContent = `Swapping Slot #${actSlot + 1} (${actMon?.name || 'Active'}) uses its turn and happens before attacks.`;
+                banner.textContent = `Swapping Slot #${actSlot + 1} (${actMon?.name || 'Active'}) uses 1 action and happens before attacks.`;
               }
             } else if (mode === 'replace') {
               banner.style.display = 'block';
@@ -9961,34 +10369,47 @@
           const wrap = this.el('bagItemList');
           wrap.innerHTML = '';
           let any = false;
+          const queuedActions = (context === 'battle' && game.battle) ? game.battle.plannedPlayerActions : [];
           for (const [itemId, qty] of Object.entries(game.bag)) {
             if (qty <= 0) continue;
             const def = ITEMS[itemId];
             if (!def) continue;
+            const queuedCount = queuedActions.filter((a) => a.kind === 'item' && a.itemId === itemId).length;
+            const availQty = qty - queuedCount;
             any = true;
             const row = document.createElement('div');
             row.className = 'list-row';
             row.innerHTML = `
               <div>
-                <div style="font-size:13px;font-weight:700;">${ITEM_ICONS[itemId] || ''} ${def.name} <span class="tabular" style="color:var(--accent-amber);">x${qty}</span></div>
+                <div style="font-size:13px;font-weight:700;">${ITEM_ICONS[itemId] || ''} ${def.name} <span class="tabular" style="color:var(--accent-amber);">x${Math.max(0, availQty)}</span>${queuedCount > 0 ? ` <span style="font-size:10px;color:var(--accent-sky);">(${queuedCount} queued)</span>` : ''}</div>
                 <div style="font-size:11px;color:var(--text-secondary);">${def.desc}</div>
               </div>
             `;
             const useBtn = document.createElement('button');
             useBtn.type = 'button';
             useBtn.className = 'mini-btn';
-            useBtn.textContent = 'Use';
+            useBtn.textContent = context === 'battle' ? 'Queue' : 'Use';
+            useBtn.disabled = context === 'battle' && availQty <= 0;
             useBtn.addEventListener('click', () => {
-              const res = game.useItem(itemId, this.selectedBagMonIdx, context === 'battle');
+              if (context === 'battle') {
+                if (availQty <= 0) { SoundFX.bump(); return; }
+                const check = game.canUseItem(itemId, this.selectedBagMonIdx, queuedActions);
+                if (!check.ok) {
+                  SoundFX.bump();
+                  banner.innerHTML = `<span style="color:var(--accent-rose);font-weight:700;">${check.msg}</span>`;
+                  return;
+                }
+                this.closeModals();
+                game.battle.queuePlayerBagAction(itemId, this.selectedBagMonIdx);
+                return;
+              }
+              const res = game.useItem(itemId, this.selectedBagMonIdx, false);
               if (!res.ok) {
                 SoundFX.bump();
                 banner.innerHTML = `<span style="color:var(--accent-rose);font-weight:700;">${res.msg}</span>`;
                 return;
               }
-              if (context === 'battle') {
-                this.closeModals();
-                game.battle.queuePlayerItemAction(res, itemId, this.selectedBagMonIdx);
-              } else if (res.pendingLearn && res.pendingLearn.length > 0) {
+              if (res.pendingLearn && res.pendingLearn.length > 0) {
                 this.openMoveLearnQueue(res.pendingLearn, () => {
                   this.openBagModal('ow');
                 });
@@ -10012,10 +10433,10 @@
         },
 
         renderShop() {
-          const mSp = SpriteGenerator.get('npc_merchant');
-          const nSp = SpriteGenerator.get('npc_nurse');
-          if (mSp?.toDataURL) this.el('shopMerchantSprite').src = mSp.toDataURL();
-          if (nSp?.toDataURL) this.el('shopNurseSprite').src = nSp.toDataURL();
+          const mUrl = SpriteGenerator.getIconUrl('npc_merchant');
+          const nUrl = SpriteGenerator.getIconUrl('npc_nurse');
+          if (mUrl) this.el('shopMerchantSprite').src = mUrl;
+          if (nUrl) this.el('shopNurseSprite').src = nUrl;
 
           const rawHealFee = Math.max(
             TUNING.REST_HEAL_MIN_FEE,
@@ -10245,10 +10666,8 @@
             const b = game.battle;
             const scholar = hasRelic('scholar_lens');
             const cb = !!MetaStore.data.settings.colorBlind;
-            const activePlanSlot = (b.subState === 'ACTION_MENU' || b.subState === 'MOVE_MENU' || b.subState === 'TARGET_MENU')
-              ? b.getCurrentPlanSlot()
-              : -1;
-            const pl = b.getActivePlayer();
+            const activePlanSlot = b.subState === 'CARD_MENU' ? b.getCurrentPlanSlot() : -1;
+            const previewTargetSlot = b.subState === 'CARD_MENU' ? b.getTargetPreviewSlot() : -99;
 
             const tRow = this.el('enemyTrainerRow');
             const tInfo = this.el('enemyTrainerInfo');
@@ -10304,11 +10723,11 @@
                 this.lastSlotSigs[s] = '';
                 continue;
               }
-              const isTargeted = b.subState === 'TARGET_MENU' && b.targetCursor === s && foe.hp > 0;
-              const isClickable = b.subState === 'TARGET_MENU' && foe.hp > 0;
+              const isTargeted = b.subState === 'CARD_MENU' && (previewTargetSlot === s || previewTargetSlot === -1) && foe.hp > 0;
+              const isClickable = b.subState === 'CARD_MENU' && foe.hp > 0;
               card.className = `glass-card slot-card${foe.hp <= 0 ? ' is-fainted' : ''}${isTargeted ? ' is-targeted' : ''}${isClickable ? ' is-clickable' : ''}`;
 
-              const sig = `${foe.uid}:${foe.hp}:${foe.maxHp}:${foe.level}:${foe.status || ''}:${foe.ability}:${foe.heldItem || ''}:${scholar}`;
+              const sig = `${foe.uid}:${foe.hp}:${foe.maxHp}:${foe.level}:${foe.status || ''}:${foe.ability}:${foe.heldItem || ''}:${scholar}:${cb}`;
               if (this.lastSlotSigs[s] !== sig) {
                 this.lastSlotSigs[s] = sig;
                 const eRatio = Math.max(0, Math.min(1, foe.hp / foe.maxHp));
@@ -10352,7 +10771,7 @@
               const isActing = activePlanSlot === s && mon.hp > 0;
               card.className = `glass-card slot-card${mon.hp <= 0 ? ' is-fainted' : ''}${isActing ? ' is-acting' : ''}`;
 
-              const sig = `${mon.uid}:${mon.hp}:${mon.maxHp}:${mon.level}:${mon.levelProgress || 0}:${mon.status || ''}:${mon.nature}:${mon.ability}:${mon.heldItem || ''}`;
+              const sig = `${mon.uid}:${mon.hp}:${mon.maxHp}:${mon.level}:${mon.levelProgress || 0}:${mon.status || ''}:${mon.nature}:${mon.ability}:${mon.heldItem || ''}:${cb}`;
               if (this.lastSlotSigs[3 + s] !== sig) {
                 this.lastSlotSigs[3 + s] = sig;
                 const pRatio = Math.max(0, Math.min(1, mon.hp / mon.maxHp));
@@ -10382,38 +10801,114 @@
 
             const showDialogue = b.subState === 'INTRO' || b.subState === 'EXEC_QUEUE' || b.subState === 'DIALOGUE_WAIT';
             this.el('battleDialogueCard').style.display = showDialogue ? 'flex' : 'none';
-            this.el('battleActionPanel').style.display = b.subState === 'ACTION_MENU' ? 'grid' : 'none';
-            this.el('battleMovePanel').style.display = b.subState === 'MOVE_MENU' ? 'grid' : 'none';
-            this.el('battleTargetPanel').style.display = b.subState === 'TARGET_MENU' ? 'grid' : 'none';
+            this.el('battleHandPanel').style.display = b.subState === 'CARD_MENU' ? 'flex' : 'none';
 
             if (showDialogue) {
               this.el('battleDialogueText').textContent = b.dialogueText.slice(0, Math.floor(b.dialogueShown));
               this.el('battleDialogueNext').style.visibility = (b.subState === 'DIALOGUE_WAIT' && b.dialogueDone) ? 'visible' : 'hidden';
             }
-            if (b.subState === 'ACTION_MENU') {
-              const turnTag = b.planSlots.length > 1 ? `[Slot ${b.turnCursor + 1}/${b.planSlots.length}] ` : '';
-              const undoHint = b.turnCursor > 0 ? ' (Esc/X: Undo)' : '';
-              this.el('battlePromptText').textContent = `${turnTag}What will ${pl.name} do?${undoHint}`;
-              document.querySelectorAll('[data-action-idx]').forEach((btn) => {
-                btn.classList.toggle('is-focused', Number(btn.dataset.actionIdx) === b.actionCursor);
-              });
-            }
-            if (b.subState === 'MOVE_MENU') {
+
+            if (b.subState === 'CARD_MENU') {
               const aliveFoes = b.getAliveSlots(true);
-              const foePreviewSig = aliveFoes.map((s) => `${s.slot}:${s.mon.uid}:${s.mon.defStage || 0}`).join(',');
-              const sig = `${pl.uid}:${pl.atkStage || 0}:${pl.hp < pl.maxHp * 0.5 ? 1 : 0}|${foePreviewSig}|` +
-                pl.moves.map((m) => `${m.id}:${m.currentPp}`).join('|') + `|${b.moveCursor}|${pl._choiceMoveId || ''}|${scholar}|${cb}`;
-              if (this.lastMoveSig !== sig) {
-                this.lastMoveSig = sig;
-                const grid = this.el('battleMoveGrid');
+              const totalDeck = b.buildDeckFromActives().length;
+              const queued = b.plannedPlayerActions;
+              const queuedCount = queued.length;
+              const hasArcane = hasRelic('arcane_charm');
+              const firstQueuedMove = queued.find((a) => a.kind === 'move');
+
+              const handSig = [
+                b.drawPhase,
+                b.mulliganUsed ? 1 : 0,
+                b.handCursor,
+                b.manualTargetSlot === null ? 'auto' : b.manualTargetSlot,
+                b.actionsRequired,
+                totalDeck,
+                scholar ? 1 : 0,
+                cb ? 1 : 0,
+                hasArcane ? 1 : 0,
+                b.hand.map((c) => {
+                  const m = b.getSlotMon(false, c.slot);
+                  return `${c.cardId}:${m?.hp || 0}:${m?.atkStage || 0}:${m?.status || ''}:${SpriteGenerator.getIconUrl(m?.frontSprite || '') ? 1 : 0}`;
+                }).join(','),
+                queued.map((a) => `${a.kind}:${a.cardId || ''}:${a.slot ?? ''}:${a.itemId || ''}:${a.benchIdx ?? ''}:${a.targetSlot ?? ''}:${a.goLast ? 1 : 0}`).join(','),
+                aliveFoes.map((s) => `${s.slot}:${s.mon.uid}:${s.mon.hp}:${s.mon.defStage || 0}:${s.mon.status || ''}`).join(',')
+              ].join('|');
+
+              if (this.lastHandSig !== handSig) {
+                this.lastHandSig = handSig;
+                this.el('handCycleBadge').textContent = totalDeck <= 6 ? 'ALL CARDS' : (b.drawPhase === 2 ? 'DRAW 2/2' : 'DRAW 1/2');
+                const rem = Math.max(0, b.actionsRequired - queuedCount);
+                this.el('handPromptText').textContent = rem > 0
+                  ? `Pick ${rem} action${rem > 1 ? 's' : ''} (${queuedCount}/${b.actionsRequired})`
+                  : `Ready (${queuedCount}/${b.actionsRequired}) · Confirm (Z) or Undo (X)`;
+
+                const pills = this.el('handQueuePills');
+                pills.innerHTML = '';
+                queued.forEach((act, i) => {
+                  const chip = document.createElement('span');
+                  chip.className = `hand-queue-chip${act.goLast ? ' is-last' : ''}`;
+                  if (act.kind === 'move') {
+                    const mon = b.getSlotMon(false, act.slot);
+                    chip.textContent = `${i + 1}. ${mon?.name?.slice(0, 6) || 'MON'} · ${act.move.name}${act.goLast ? ' [LAST]' : ''}`;
+                  } else if (act.kind === 'swap') {
+                    chip.textContent = `${i + 1}. SWAP #${act.slot + 1}→${game.party[act.benchIdx]?.name?.slice(0, 6) || ''}`;
+                  } else {
+                    chip.textContent = `${i + 1}. BAG · ${ITEMS[act.itemId]?.name || act.itemId}`;
+                  }
+                  pills.appendChild(chip);
+                });
+
+                const tBtn = this.el('handTargetBtn');
+                if (aliveFoes.length <= 1) {
+                  const onlyFoe = aliveFoes[0];
+                  tBtn.textContent = `Target: #${(onlyFoe?.slot ?? 0) + 1}`;
+                  tBtn.disabled = true;
+                } else if (previewTargetSlot === -1) {
+                  tBtn.textContent = 'Target: ALL FOES (Tab)';
+                  tBtn.disabled = false;
+                } else {
+                  const tFoe = b.getSlotMon(true, previewTargetSlot);
+                  tBtn.textContent = `Target: #${previewTargetSlot + 1} ${tFoe?.name?.slice(0, 7) || ''} (Tab)`;
+                  tBtn.disabled = false;
+                }
+
+                this.el('handUndoBtn').disabled = queuedCount === 0;
+                const cBtn = this.el('handConfirmBtn');
+                cBtn.textContent = rem === 0 ? 'Execute Turn (Z)' : 'Pick Card (Z)';
+
+                const canSwap = queuedCount < b.actionsRequired && b.getAvailableSwapBenchIndices().length > 0 && b.getAvailableSwapSlots().length > 0;
+                this.el('handBagBtn').disabled = queuedCount >= b.actionsRequired;
+                this.el('handSwapBtn').disabled = !canSwap;
+                this.el('handMulliganBtn').disabled = !b.canUseMulligan();
+                this.el('handMulliganSub').textContent = b.mulliganUsed ? 'Used' : (totalDeck <= 6 ? 'Deck ≤6' : '1 Free');
+
+                const alivePlayers = b.getAliveSlots(false);
+                const hasRunAway = !b.isGym && !b.isElite && !b.isChampion && alivePlayers.some((s) => ABILITIES[s.mon.ability]?.onAllowRun);
+                this.el('handRunSub').textContent = (b.canRun || hasRunAway) ? 'Escape' : 'Trainer';
+
+                const grid = this.el('battleHandGrid');
                 grid.innerHTML = '';
-                pl.moves.forEach((m, idx) => {
+                b.hand.forEach((card, idx) => {
+                  const mon = b.getSlotMon(false, card.slot);
+                  const m = card.move;
                   const tCol = TYPE_COLORS[m.type] || TYPE_COLORS.NORMAL;
-                  const lockedOut = pl.heldItem === 'choice_band' && pl._choiceMoveId && pl._choiceMoveId !== m.id;
-                  const bestSlot = b.pickBestTargetSlotForPlayer(pl, m, aliveFoes);
-                  const previewFoe = b.getSlotMon(true, bestSlot) || b.getActiveEnemy();
+                  const tIcon = TYPE_ICONS[m.type] ? `${TYPE_ICONS[m.type]} ` : '';
+                  const qIdx = queued.findIndex((a) => a.kind === 'move' && a.cardId === card.cardId);
+                  const isQueued = qIdx >= 0;
+                  const qAct = isQueued ? queued[qIdx] : null;
+                  const playCheck = b.isCardPlayable(card);
+                  const isDisabled = !isQueued && (!playCheck.ok || queuedCount >= b.actionsRequired);
+
+                  const chosenTargetSlot = isQueued
+                    ? qAct.targetSlot
+                    : ((b.manualTargetSlot !== null && aliveFoes.some((s) => s.slot === b.manualTargetSlot))
+                        ? b.manualTargetSlot
+                        : b.pickBestTargetSlotForPlayer(mon, m, aliveFoes));
+                  const previewFoe = b.getSlotMon(true, chosenTargetSlot) || b.getActiveEnemy();
                   const spreadMult = (m.spread && aliveFoes.length > 1) ? TUNING.SPREAD_DAMAGE_MULT : 1.0;
-                  const est = b.estimateDamageRange(pl, previewFoe, m, true, spreadMult);
+                  const arcaneFirst = hasArcane && (isQueued ? firstQueuedMove === qAct : !firstQueuedMove);
+                  const est = b.estimateDamageRange(mon, previewFoe, m, true, spreadMult, arcaneFirst);
+
                   let effBadge = '';
                   if (scholar && !est.isStatus) {
                     if (est.eff >= 2) effBadge = `<span class="eff-badge eff-super">${est.eff}x</span>`;
@@ -10426,66 +10921,55 @@
                     else if (est.eff === 0) cbCue = `<span class="cb-cue" style="color:#94a3b8;">✖</span>`;
                     else if (est.eff < 1) cbCue = `<span class="cb-cue" style="color:#fbbf24;">▼</span>`;
                   }
+
                   const spreadTag = m.spread
-                    ? `<span class="eff-badge" style="background:rgba(56,189,248,0.2);color:#bae6fd;border-color:rgba(56,189,248,0.45);">ALL${aliveFoes.length > 1 ? ' · 0.75x' : ''}</span>`
+                    ? `<span class="eff-badge" style="background:rgba(56,189,248,0.2);color:#bae6fd;border-color:rgba(56,189,248,0.45);">ALL</span>`
                     : '';
-                  const previewLabel = lockedOut
-                    ? 'CHOICE LOCK'
-                    : (est.isStatus ? 'STATUS' : (est.eff === 0 ? '0 dmg' : `${est.min}–${est.max}${aliveFoes.length > 1 && !m.spread ? ` vs #${bestSlot + 1}` : ' dmg'}`));
-                  const tIcon = TYPE_ICONS[m.type] ? `${TYPE_ICONS[m.type]} ` : '';
+
+                  const effLabel = b.getMoveEffectLabel(m);
+                  let metaRight = '';
+                  if (isQueued) {
+                    metaRight = `QUEUED #${qIdx + 1}`;
+                  } else if (!playCheck.ok) {
+                    metaRight = playCheck.reason;
+                  } else if (est.isStatus) {
+                    metaRight = 'STATUS';
+                  } else if (est.eff === 0) {
+                    metaRight = '0 dmg';
+                  } else {
+                    metaRight = `${est.min}–${est.max}${aliveFoes.length > 1 && !m.spread ? ` → #${chosenTargetSlot + 1}` : ' dmg'}`;
+                  }
+
+                  let orderPill = '';
+                  if (isQueued && qAct.goLast) orderPill = `<span class="hand-order-pill is-last">LAST</span>`;
+                  else if (isQueued) orderPill = `<span class="hand-order-pill is-picked">#${qIdx + 1}</span>`;
+                  else if (playCheck.ok && playCheck.isSecondAction) orderPill = `<span class="hand-order-pill is-last">2ND·LAST</span>`;
+                  else if (arcaneFirst && m.power > 0) orderPill = `<span class="hand-order-pill" style="background:rgba(192,132,252,0.22);color:#e9d5ff;border:1px solid rgba(192,132,252,0.45);">+10%</span>`;
+
+                  const iconUrl = SpriteGenerator.getIconUrl(mon?.frontSprite || '');
+                  const iconHtml = iconUrl ? `<img class="hand-mon-icon" src="${iconUrl}" alt="${mon?.name || ''}" />` : '';
+
                   const btn = document.createElement('button');
                   btn.type = 'button';
-                  btn.className = `move-card-btn ${b.moveCursor === idx ? 'is-focused' : ''} ${(m.currentPp <= 0 || lockedOut) ? 'is-empty' : ''}`;
+                  btn.className = `hand-card-btn${b.handCursor === idx ? ' is-focused' : ''}${isQueued ? ' is-queued' : ''}${isDisabled ? ' is-disabled' : ''}`;
                   btn.style.borderLeft = `3px solid ${tCol.bg}`;
-                  btn.style.background = `linear-gradient(135deg, ${tCol.bg}26, rgba(15,23,42,0.88))`;
+                  btn.style.background = `linear-gradient(135deg, ${tCol.bg}26, rgba(15,23,42,0.9))`;
                   btn.innerHTML = `
-                    <div class="move-card-top"><span class="move-card-name">${m.name}${spreadTag}${effBadge}${cbCue}</span><span class="type-tag" style="background:${tCol.bg};color:${tCol.text};">${tIcon}${m.type}</span></div>
-                    <div class="move-card-meta tabular"><span>${previewLabel}</span><span>PP ${m.currentPp}/${m.maxPp}</span></div>
+                    <div class="hand-card-head">
+                      <span class="hand-hotkey tabular">${idx + 1}</span>
+                      ${iconHtml}
+                      <span class="hand-move-title">${m.name}${spreadTag}${effBadge}${cbCue}</span>
+                      <span class="type-tag" style="background:${tCol.bg};color:${tCol.text};">${tIcon}${m.type}</span>
+                    </div>
+                    <div class="hand-card-foot tabular">
+                      <span>${effLabel}</span>
+                      <span style="display:inline-flex;align-items:center;gap:4px;">${orderPill}<span>${metaRight}</span></span>
+                    </div>
                   `;
                   btn.addEventListener('click', () => {
-                    if (game.battle?.subState === 'MOVE_MENU') { game.battle.moveCursor = idx; game.battle.selectPlayerMove(idx); }
+                    if (game.battle?.subState === 'CARD_MENU') game.battle.pickHandCard(idx);
                   });
                   grid.appendChild(btn);
-                });
-              }
-            }
-            if (b.subState === 'TARGET_MENU') {
-              const chosenMove = b.pendingMoveIdx < 0 ? MOVES.struggle : (pl.moves[b.pendingMoveIdx] || pl.moves[0]);
-              const aliveFoes = b.getAliveSlots(true);
-              const tSig = `${pl.uid}:${chosenMove?.id || ''}:${b.targetCursor}|` +
-                aliveFoes.map((s) => `${s.slot}:${s.mon.uid}:${s.mon.hp}:${s.mon.defStage || 0}`).join(',') + `|${scholar}|${cb}`;
-              if (this.lastTargetSig !== tSig) {
-                this.lastTargetSig = tSig;
-                this.el('battleTargetHeader').textContent = `Target for ${pl.name}'s ${chosenMove?.name || 'Move'} (Arrows/WASD · Z Confirm · X Back)`;
-                const tGrid = this.el('battleTargetGrid');
-                tGrid.innerHTML = '';
-                aliveFoes.forEach((s) => {
-                  const foe = s.mon;
-                  const fRatio = Math.max(0, Math.min(1, foe.hp / foe.maxHp));
-                  const est = chosenMove ? b.estimateDamageRange(pl, foe, chosenMove, true, 1.0) : { isStatus: true, eff: 1, min: 0, max: 0 };
-                  let effBadge = '';
-                  if (scholar && !est.isStatus) {
-                    if (est.eff >= 2) effBadge = `<span class="eff-badge eff-super">${est.eff}x</span>`;
-                    else if (est.eff === 0) effBadge = `<span class="eff-badge eff-immune">0x</span>`;
-                    else if (est.eff < 1) effBadge = `<span class="eff-badge eff-resist">${est.eff}x</span>`;
-                  }
-                  const dmgText = est.isStatus ? 'STATUS' : (est.eff === 0 ? '0 dmg' : `${est.min}–${est.max} dmg`);
-                  const btn = document.createElement('button');
-                  btn.type = 'button';
-                  btn.className = `target-card-btn ${b.targetCursor === s.slot ? 'is-focused' : ''}`;
-                  btn.innerHTML = `
-                    <div class="move-card-top">
-                      <span class="move-card-name">#${s.slot + 1} ${foe.name}${effBadge}</span>
-                      <span class="status-lv tabular">Lv.${foe.level}</span>
-                    </div>
-                    <div class="slot-types-row">${this.renderTypeBadges(foe.types)}</div>
-                    <div class="hp-row"><div class="hp-track"><div class="hp-fill" style="width:${fRatio * 100}%;background:${this.getHpColor(fRatio)};"></div></div></div>
-                    <div class="move-card-meta tabular"><span>${dmgText}</span><span>${foe.hp}/${foe.maxHp} HP</span></div>
-                  `;
-                  btn.addEventListener('click', () => {
-                    if (game.battle?.subState === 'TARGET_MENU') game.battle.confirmPlayerTarget(s.slot);
-                  });
-                  tGrid.appendChild(btn);
                 });
               }
             }
@@ -10506,7 +10990,13 @@
             ArrowUp: 'ArrowUp', KeyW: 'ArrowUp', ArrowDown: 'ArrowDown', KeyS: 'ArrowDown',
             ArrowLeft: 'ArrowLeft', KeyA: 'ArrowLeft', ArrowRight: 'ArrowRight', KeyD: 'ArrowRight',
             KeyZ: 'Confirm', Enter: 'Confirm', Space: 'Confirm',
-            KeyX: 'Cancel', Escape: 'Cancel', Backspace: 'Cancel'
+            KeyX: 'Cancel', Escape: 'Cancel', Backspace: 'Cancel',
+            Digit1: 'Card1', Numpad1: 'Card1',
+            Digit2: 'Card2', Numpad2: 'Card2',
+            Digit3: 'Card3', Numpad3: 'Card3',
+            Digit4: 'Card4', Numpad4: 'Card4',
+            Digit5: 'Card5', Numpad5: 'Card5',
+            Digit6: 'Card6', Numpad6: 'Card6'
           };
           this.bindEvents();
         }
@@ -10523,6 +11013,11 @@
             if (e.code === 'KeyR' && !UI.modalMode) {
               if (game.state === STATES.OVERWORLD) { game.overworld.resetPuzzle(); return; }
               if (game.state === STATES.STARTER_DRAFT) { game.rerollDraft(); return; }
+            }
+            if (e.code === 'Tab' && game.state === STATES.BATTLE && !UI.modalMode && game.battle?.subState === 'CARD_MENU') {
+              e.preventDefault();
+              if (!e.repeat) this.onAction('CycleTarget');
+              return;
             }
             const action = this.keyToAction[e.code];
             if (!action) return;
@@ -10678,7 +11173,6 @@
             potion: TUNING.START_POTIONS + potBonus,
             super_potion: 0,
             revive: 0,
-            ether: 0,
             rare_candy: potBonus >= 3 ? 1 : 0,
             leaf_stone: 0,
             water_stone: 0,
@@ -10865,7 +11359,7 @@
             if (bonusPool.length > 0) {
               const upgrade = MOVES[bonusPool[bonusPool.length - 1].move];
               if (upgrade && !mon.moves.some((m) => m.id === upgrade.id)) {
-                mon.moves[0] = { ...upgrade, currentPp: upgrade.pp, maxPp: upgrade.pp };
+                mon.moves[0] = { ...upgrade };
               }
             }
           }
@@ -11014,7 +11508,6 @@
           this.party.forEach((m) => {
             m.hp = m.maxHp;
             m.status = null;
-            m.moves.forEach((mv) => { mv.currentPp = mv.maxPp; });
           });
         },
 
@@ -11025,6 +11518,35 @@
           this.healFullParty();
           SoundFX.heal();
           UI.renderShop();
+        },
+
+        canUseItem(itemId, monIdx, queuedActions = []) {
+          const mon = this.party[monIdx];
+          const queuedQty = queuedActions.filter((a) => a.kind === 'item' && a.itemId === itemId).length;
+          if (!mon || (this.bag[itemId] || 0) - queuedQty <= 0) return { ok: false, msg: 'No item available.' };
+
+          if (itemId === 'potion' || itemId === 'super_potion') {
+            if (mon.hp <= 0) return { ok: false, msg: `${mon.name} fainted! Use a Revive.` };
+            if (mon.hp >= mon.maxHp) return { ok: false, msg: `${mon.name}'s HP is already full!` };
+            return { ok: true };
+          }
+          if (itemId === 'revive') {
+            if (mon.hp > 0) return { ok: false, msg: `${mon.name} hasn't fainted!` };
+            if (queuedActions.some((a) => a.kind === 'item' && a.itemId === 'revive' && a.monIdx === monIdx)) {
+              return { ok: false, msg: `Revive already queued for ${mon.name}!` };
+            }
+            return { ok: true };
+          }
+          if (itemId === 'rare_candy') return { ok: true };
+          if (itemId === 'leaf_stone' || itemId === 'water_stone' || itemId === 'moon_stone') {
+            const evo = SPECIES[mon.speciesId].evo;
+            if (!evo || evo.stone !== itemId) return { ok: false, msg: `Not compatible with ${mon.name}!` };
+            if (queuedActions.some((a) => a.kind === 'item' && a.itemId === itemId && a.monIdx === monIdx)) {
+              return { ok: false, msg: `${ITEMS[itemId].name} already queued for ${mon.name}!` };
+            }
+            return { ok: true };
+          }
+          return { ok: false, msg: 'Cannot use item.' };
         },
 
         useItem(itemId, monIdx, inBattle) {
@@ -11056,17 +11578,11 @@
             if (inBattle) this.runItemsUsed++;
             return { ok: true, msg: `Revived ${mon.name}!` };
           }
-          if (itemId === 'ether') {
-            mon.moves.forEach((m) => { m.currentPp = m.maxPp; });
-            this.bag[itemId]--;
-            SoundFX.heal();
-            if (inBattle) this.runItemsUsed++;
-            return { ok: true, msg: `Restored all PP for ${mon.name}!` };
-          }
           if (itemId === 'rare_candy' || itemId === 'leaf_stone' || itemId === 'water_stone' || itemId === 'moon_stone') {
             let msg = '';
             const candidates = [];
             const seen = new Set(mon.moves.map((m) => m.id));
+            let evolved = false;
 
             if (itemId === 'rare_candy') {
               const oldLv = mon.level;
@@ -11081,6 +11597,7 @@
               const evo = SPECIES[mon.speciesId].evo;
               if (evo && mon.level >= evo.lv) {
                 const evoRes = evolvePokemon(mon, evo.to);
+                evolved = true;
                 SoundFX.evolve();
                 msg += ' ' + evoRes.msg;
                 for (const m of evoRes.newMoves) {
@@ -11093,6 +11610,7 @@
               this.bag[itemId]--;
               SoundFX.evolve();
               const evoRes = evolvePokemon(mon, evo.to);
+              evolved = true;
               msg = evoRes.msg;
               for (const m of evoRes.newMoves) {
                 if (!seen.has(m.id)) { seen.add(m.id); candidates.push(m); }
@@ -11102,11 +11620,14 @@
             const pending = [];
             for (const m of candidates) {
               if (mon.moves.length < 4) {
-                mon.moves.push({ ...m, currentPp: m.pp, maxPp: m.pp });
+                mon.moves.push({ ...m });
                 msg += ` ${mon.name} learned ${m.name}!`;
               } else {
                 pending.push(m);
               }
+            }
+            if (inBattle && this.battle && (evolved || candidates.length > 0)) {
+              this.battle.deckNeedsReset = true;
             }
             if (inBattle) this.runItemsUsed++;
             return {
@@ -11134,7 +11655,6 @@
 
           this.party.forEach((m) => {
             if (m.hp > 0 && ABILITIES[m.ability]?.onSwitchOut) ABILITIES[m.ability].onSwitchOut(m);
-            m._choiceMoveId = null;
             m._flinched = false;
             m._berryUsed = false;
           });
@@ -11150,13 +11670,6 @@
                 this.party.forEach((m) => {
                   if (m.hp > 0 && m.hp < m.maxHp) {
                     m.hp = Math.min(m.maxHp, m.hp + Math.max(1, Math.round(m.maxHp * TUNING.VITAL_ORB_HEAL_PCT)));
-                  }
-                });
-              }
-              if (hasRelic('arcane_charm')) {
-                this.party.forEach((m) => {
-                  if (m.hp > 0) {
-                    m.moves.forEach((mv) => { mv.currentPp = Math.min(mv.maxPp, mv.currentPp + TUNING.ARCANE_CHARM_POST_PP); });
                   }
                 });
               }
@@ -11339,13 +11852,12 @@
           } else if (this.state === STATES.OVERWORLD) {
             const { camX, camY } = this.overworld.getCameraOffset();
             this.overworld.handleTileClick(Math.floor((gx + camX) / CONFIG.TILE_SIZE), Math.floor((gy + camY) / CONFIG.TILE_SIZE));
-          } else if (this.state === STATES.BATTLE && this.battle?.subState === 'TARGET_MENU') {
+          } else if (this.state === STATES.BATTLE && this.battle?.subState === 'CARD_MENU') {
             for (const s of this.battle.getAliveSlots(true)) {
               const pos = this.battle.getSlotCoords(true, s.slot);
               const half = pos.baseSize * 0.55;
               if (gx >= pos.cx - half && gx <= pos.cx + half && gy >= pos.cy - pos.baseSize - 4 && gy <= pos.cy + 4) {
-                if (this.battle.targetCursor === s.slot) this.battle.confirmPlayerTarget(s.slot);
-                else { this.battle.targetCursor = s.slot; SoundFX.cursor(); }
+                this.battle.setTargetSlot(s.slot);
                 return;
               }
             }
@@ -11391,7 +11903,7 @@
             maxHp: 1, hp: 1, atk: 5, def: 5, spd: 5,
             atkStage: 0, defStage: 0, spdStage: 0,
             status: null, levelProgress: 0, moves: getMovesAtLevel(speciesId, level),
-            _berryUsed: false, _choiceMoveId: null, _flinched: false
+            _berryUsed: false, _flinched: false
           };
           simApplyMonStats(mon, isPlayer, relics || new Set());
           mon.hp = mon.maxHp;
@@ -11401,12 +11913,12 @@
         const simLearnMoves = (mon, res, isPlayer, relics) => {
           if (res.levelEvents.length > 0 || res.evoEvents.length > 0) simApplyMonStats(mon, isPlayer, relics);
           for (const nm of res.pendingMoves) {
-            if (mon.moves.length < 4) mon.moves.push({ ...nm, currentPp: nm.pp, maxPp: nm.pp });
+            if (mon.moves.length < 4) mon.moves.push({ ...nm });
             else {
               let weakIdx = -1, weakPow = 999;
               mon.moves.forEach((m, i) => { if ((m.power || 0) < weakPow) { weakPow = m.power || 0; weakIdx = i; } });
               if (weakIdx >= 0 && (nm.power || 0) > weakPow) {
-                mon.moves[weakIdx] = { ...nm, currentPp: nm.pp, maxPp: nm.pp };
+                mon.moves[weakIdx] = { ...nm };
               }
             }
           }
@@ -11427,12 +11939,8 @@
         };
 
         const simPickBestMove = (attacker, defender, smartChance) => {
-          let usable = attacker.moves.filter((m) => m.currentPp > 0);
-          if (attacker.heldItem === 'choice_band' && attacker._choiceMoveId) {
-            const locked = usable.find((m) => m.id === attacker._choiceMoveId);
-            if (locked) usable = [locked];
-          }
-          if (usable.length === 0) return MOVES.tackle;
+          const usable = attacker.moves;
+          if (!usable || usable.length === 0) return MOVES.tackle;
           if (Math.random() > smartChance) return usable[Math.floor(Math.random() * usable.length)];
           let best = usable[0], bestScore = -1e9;
           for (const mv of usable) {
@@ -11473,12 +11981,9 @@
           }
         };
 
-        const simHit = (atkMon, defMon, mv, isPlayerActor, isBoss, relics, stateFlags, movedFirst, spreadMult = 1.0) => {
+        const simHit = (atkMon, defMon, mv, isPlayerActor, isBoss, relics, stateFlags, movedFirst, spreadMult = 1.0, arcaneFirst = false) => {
           if (atkMon._flinched) { atkMon._flinched = false; return; }
           if (atkMon.status === 'PAR' && Math.random() < 0.25) return;
-          if (atkMon.heldItem === 'choice_band' && !atkMon._choiceMoveId && mv.id !== 'struggle') {
-            atkMon._choiceMoveId = mv.id;
-          }
           const accMult = ABILITIES[atkMon.ability]?.accMult || 1;
           if (Math.random() * 100 > (mv.acc || 100) * accMult) return;
 
@@ -11523,6 +12028,7 @@
             if ((mv.type === 'FIGHTING' || mv.type === 'ROCK') && relics.has('iron_knuckle')) extra *= TUNING.RELIC_TYPE_BOOST_MULT;
             if (relics.has('adrenaline_core') && atkMon.hp < atkMon.maxHp * 0.5) extra *= TUNING.ADRENALINE_CORE_MULT;
             if (isBoss && relics.has('golden_crown')) extra *= TUNING.GOLDEN_CROWN_BOSS_DMG_MULT;
+            if (arcaneFirst && relics.has('arcane_charm')) extra *= TUNING.ARCANE_CHARM_FIRST_CARD_MULT;
           } else if (eff >= 2 && relics.has('elemental_cloak')) {
             extra *= TUNING.ELEMENTAL_CLOAK_SE_MULT;
           }
@@ -11665,13 +12171,69 @@
           return 12;
         };
 
-        const simPickBestAction = (attacker, aliveOppSlots, smartChance) => {
-          let usable = attacker.moves.filter((m) => m.currentPp > 0);
-          if (attacker.heldItem === 'choice_band' && attacker._choiceMoveId) {
-            const locked = usable.find((m) => m.id === attacker._choiceMoveId);
-            if (locked) usable = [locked];
+        const simScoreMoveForTargets = (attacker, mv, aliveOppSlots) => {
+          if (mv.spread) {
+            const sMult = aliveOppSlots.length > 1 ? TUNING.SPREAD_DAMAGE_MULT : 1.0;
+            const sum = aliveOppSlots.reduce((acc, o) => acc + Math.max(0, simScoreMoveVsFoe(attacker, o.mon, mv)) * sMult, 0);
+            return { targetSlot: aliveOppSlots[0]?.slot ?? 0, score: sum };
           }
-          if (usable.length === 0) return { move: MOVES.struggle, targetSlot: aliveOppSlots[0]?.slot ?? 0 };
+          let bestSlot = aliveOppSlots[0]?.slot ?? 0;
+          let bestScore = -1e9;
+          for (const o of aliveOppSlots) {
+            const sc = simScoreMoveVsFoe(attacker, o.mon, mv);
+            if (sc > bestScore) { bestScore = sc; bestSlot = o.slot; }
+          }
+          return { targetSlot: bestSlot, score: bestScore };
+        };
+
+        const simShuffle = (arr) => {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return arr;
+        };
+
+        const simBuildDeck = (aliveSlots) => {
+          const cards = [];
+          for (const s of aliveSlots) {
+            s.mon.moves.forEach((mv, mIdx) => {
+              cards.push({ cardId: `${s.slot}_${s.idx}_${mIdx}_${mv.id}`, slot: s.slot, mon: s.mon, move: mv });
+            });
+          }
+          return cards;
+        };
+
+        const simBuildSplitDraw = (cards, aliveSlots) => {
+          const total = cards.length;
+          if (total <= 6) return { draw1: simShuffle([...cards]), draw2: [] };
+          const draw1Size = aliveSlots.length < 3 ? Math.ceil(total / 2) : 6;
+          const bySlot = new Map();
+          for (const s of aliveSlots) bySlot.set(s.slot, []);
+          for (const c of cards) {
+            if (!bySlot.has(c.slot)) bySlot.set(c.slot, []);
+            bySlot.get(c.slot).push(c);
+          }
+          const draw1 = [];
+          const draw2 = [];
+          const rest = [];
+          for (const s of aliveSlots) {
+            const list = simShuffle([...(bySlot.get(s.slot) || [])]);
+            if (list.length > 0) draw1.push(list.shift());
+            if (list.length > 0 && draw2.length < (total - draw1Size)) draw2.push(list.shift());
+            rest.push(...list);
+          }
+          simShuffle(rest);
+          while (draw1.length < draw1Size && rest.length > 0) draw1.push(rest.shift());
+          draw2.push(...rest);
+          simShuffle(draw1);
+          simShuffle(draw2);
+          return { draw1, draw2 };
+        };
+
+        const simPickBestAction = (attacker, aliveOppSlots, smartChance) => {
+          const usable = attacker.moves;
+          if (!usable || usable.length === 0) return { move: MOVES.tackle, targetSlot: aliveOppSlots[0]?.slot ?? 0 };
           const cands = [];
           for (const mv of usable) {
             if (mv.spread) {
@@ -11784,8 +12346,8 @@
                   else { potions--; m.hp = Math.min(m.maxHp, m.hp + TUNING.POTION_HEAL); }
                 }
               }
-              party.forEach((m) => { m.atkStage = 0; m.defStage = 0; m.spdStage = 0; m._choiceMoveId = null; m._flinched = false; m._berryUsed = false; m._faintHandled = m.hp <= 0; });
-              enc.team.forEach((m) => { m.atkStage = 0; m.defStage = 0; m.spdStage = 0; m._choiceMoveId = null; m._flinched = false; m._berryUsed = false; m._faintHandled = m.hp <= 0; });
+              party.forEach((m) => { m.atkStage = 0; m.defStage = 0; m.spdStage = 0; m._flinched = false; m._berryUsed = false; m._faintHandled = m.hp <= 0; });
+              enc.team.forEach((m) => { m.atkStage = 0; m.defStage = 0; m.spdStage = 0; m._flinched = false; m._berryUsed = false; m._faintHandled = m.hp <= 0; });
 
               const playerSlots = [null, null, null];
               let pf = 0;
@@ -11831,6 +12393,12 @@
                 }
               };
 
+              let hand = [];
+              let draw2Pool = [];
+              let drawPhase = 1;
+              let deckNeedsReset = true;
+              let deckActiveSig = '';
+
               let turns = 0;
               while (party.some((m) => m.hp > 0) && enc.team.some((m) => m.hp > 0) && turns < 60) {
                 turns++;
@@ -11841,27 +12409,83 @@
                 for (const ps of aliveP) ps.mon._flinched = false;
                 for (const es of aliveE) es.mon._flinched = false;
 
+                const curSig = aliveP.map((p) => `${p.slot}:${p.idx}:${p.mon.moves.map((m) => m.id).join(',')}`).join('|');
+                if (deckNeedsReset || curSig !== deckActiveSig || hand.length === 0) {
+                  const split = simBuildSplitDraw(simBuildDeck(aliveP), aliveP);
+                  hand = split.draw1;
+                  draw2Pool = split.draw2;
+                  drawPhase = 1;
+                  deckNeedsReset = false;
+                  deckActiveSig = curSig;
+                } else if (draw2Pool.length > 0 && drawPhase === 1) {
+                  hand = [...draw2Pool];
+                  draw2Pool = [];
+                  drawPhase = 2;
+                } else {
+                  const split = simBuildSplitDraw(simBuildDeck(aliveP), aliveP);
+                  hand = split.draw1;
+                  draw2Pool = split.draw2;
+                  drawPhase = 1;
+                  deckNeedsReset = false;
+                  deckActiveSig = curSig;
+                }
+
                 const actions = [];
+                let actionsLeft = Math.min(3, aliveP.length);
+                const slotPickCounts = new Map();
+                const usedCardIds = new Set();
+
                 for (const ps of aliveP) {
+                  if (actionsLeft <= 0) break;
                   if (ps.mon.hp < ps.mon.maxHp * 0.45 && (superPotions > 0 || potions > 0)) {
                     if (superPotions > 0) { superPotions--; ps.mon.hp = Math.min(ps.mon.maxHp, ps.mon.hp + TUNING.SUPER_POTION_HEAL); }
                     else { potions--; ps.mon.hp = Math.min(ps.mon.maxHp, ps.mon.hp + TUNING.POTION_HEAL); }
-                    continue;
+                    actionsLeft--;
                   }
-                  const pick = simPickBestAction(ps.mon, aliveE, 0.92);
-                  const quick = ps.mon.heldItem === 'quick_claw' && Math.random() < TUNING.QUICK_CLAW_CHANCE;
-                  let spd = simScaleStat(ps.mon.spd, ps.mon.spdStage) * (ps.mon.status === 'PAR' ? 0.5 : 1);
-                  if (relics.has('adrenaline_core') && ps.mon.hp < ps.mon.maxHp * 0.5) spd *= TUNING.ADRENALINE_CORE_MULT;
-                  actions.push({ isEnemy: false, actor: ps.mon, move: pick.move, targetSlot: pick.targetSlot, quick, spd, tieRand: Math.random() });
                 }
+
+                while (actionsLeft > 0) {
+                  const cands = [];
+                  for (const card of hand) {
+                    if (usedCardIds.has(card.cardId)) continue;
+                    const maxPicks = card.mon.heldItem === 'choice_band' ? 1 : 2;
+                    const used = slotPickCounts.get(card.slot) || 0;
+                    if (used >= maxPicks) continue;
+                    const scored = simScoreMoveForTargets(card.mon, card.move, aliveE);
+                    cands.push({ card, targetSlot: scored.targetSlot, score: scored.score, isSecond: used >= 1 });
+                  }
+                  if (cands.length === 0) break;
+                  cands.sort((a, b) => (b.score - (b.isSecond ? 12 : 0)) - (a.score - (a.isSecond ? 12 : 0)));
+                  const chosen = Math.random() <= 0.92 ? cands[0] : cands[Math.floor(Math.random() * cands.length)];
+                  usedCardIds.add(chosen.card.cardId);
+                  slotPickCounts.set(chosen.card.slot, (slotPickCounts.get(chosen.card.slot) || 0) + 1);
+                  const quick = chosen.card.mon.heldItem === 'quick_claw' && Math.random() < TUNING.QUICK_CLAW_CHANCE;
+                  let spd = simScaleStat(chosen.card.mon.spd, chosen.card.mon.spdStage) * (chosen.card.mon.status === 'PAR' ? 0.5 : 1);
+                  if (relics.has('adrenaline_core') && chosen.card.mon.hp < chosen.card.mon.maxHp * 0.5) spd *= TUNING.ADRENALINE_CORE_MULT;
+                  actions.push({
+                    isEnemy: false,
+                    actor: chosen.card.mon,
+                    move: chosen.card.move,
+                    targetSlot: chosen.targetSlot,
+                    goLast: chosen.isSecond,
+                    quick,
+                    spd,
+                    tieRand: Math.random()
+                  });
+                  actionsLeft--;
+                }
+
                 for (const es of aliveE) {
                   const pick = simPickBestAction(es.mon, aliveP, aiSmart);
                   const quick = es.mon.heldItem === 'quick_claw' && Math.random() < TUNING.QUICK_CLAW_CHANCE;
                   const spd = simScaleStat(es.mon.spd, es.mon.spdStage) * (es.mon.status === 'PAR' ? 0.5 : 1);
-                  actions.push({ isEnemy: true, actor: es.mon, move: pick.move, targetSlot: pick.targetSlot, quick, spd, tieRand: Math.random() });
+                  actions.push({ isEnemy: true, actor: es.mon, move: pick.move, targetSlot: pick.targetSlot, goLast: false, quick, spd, tieRand: Math.random() });
                 }
 
                 actions.sort((a, b) => {
+                  const ga = a.goLast ? 1 : 0;
+                  const gb = b.goLast ? 1 : 0;
+                  if (ga !== gb) return ga - gb;
                   const pa = a.move.prio || 0, pb = b.move.prio || 0;
                   if (pa !== pb) return pb - pa;
                   if (a.quick !== b.quick) return b.quick ? 1 : -1;
@@ -11870,21 +12494,27 @@
                   return a.tieRand - b.tieRand;
                 });
 
+                let playerFirstCardUsed = false;
                 for (let ai = 0; ai < actions.length; ai++) {
                   const act = actions[ai];
                   if (act.actor.hp <= 0) continue;
                   const oppAlive = getSimAlive(!act.isEnemy);
                   if (oppAlive.length === 0) break;
                   const movedFirst = ai === 0;
+                  let arcaneFirst = false;
+                  if (!act.isEnemy && !playerFirstCardUsed) {
+                    playerFirstCardUsed = true;
+                    arcaneFirst = relics.has('arcane_charm');
+                  }
                   if (act.move.spread) {
                     const sMult = oppAlive.length > 1 ? TUNING.SPREAD_DAMAGE_MULT : 1.0;
                     for (const targ of oppAlive) {
                       if (act.actor.hp <= 0) break;
-                      simHit(act.actor, targ.mon, act.move, !act.isEnemy, isBoss, relics, stateFlags, movedFirst, sMult);
+                      simHit(act.actor, targ.mon, act.move, !act.isEnemy, isBoss, relics, stateFlags, movedFirst, sMult, arcaneFirst);
                     }
                   } else {
-                    let targ = oppAlive.find((o) => o.slot === act.targetSlot) || oppAlive[Math.floor(Math.random() * oppAlive.length)];
-                    simHit(act.actor, targ.mon, act.move, !act.isEnemy, isBoss, relics, stateFlags, movedFirst, 1.0);
+                    const targ = oppAlive.find((o) => o.slot === act.targetSlot) || oppAlive[Math.floor(Math.random() * oppAlive.length)];
+                    simHit(act.actor, targ.mon, act.move, !act.isEnemy, isBoss, relics, stateFlags, movedFirst, 1.0, arcaneFirst);
                   }
                   handlePlayerPhoenix();
                   if (!party.some((m) => m.hp > 0) || !enc.team.some((m) => m.hp > 0)) break;
@@ -11905,6 +12535,7 @@
                   if (playerSlots[s] !== null && party[playerSlots[s]].hp <= 0) {
                     party[playerSlots[s]]._faintHandled = true;
                     playerSlots[s] = null;
+                    deckNeedsReset = true;
                   }
                   if (enemySlots[s] !== null && enc.team[enemySlots[s]].hp <= 0) {
                     enemySlots[s] = null;
@@ -11925,12 +12556,13 @@
                     slots[s] = bestI;
                     activeSet.add(bestI);
                     team[bestI].atkStage = 0; team[bestI].defStage = 0; team[bestI].spdStage = 0;
-                    team[bestI]._choiceMoveId = null; team[bestI]._flinched = false;
+                    team[bestI]._flinched = false;
                     outNew.push(team[bestI]);
                   }
                 };
                 fillSide(playerSlots, party, getSimAlive(true), newPlayers);
                 fillSide(enemySlots, enc.team, getSimAlive(false), newEnemies);
+                if (newPlayers.length) deckNeedsReset = true;
                 if (newPlayers.length || newEnemies.length) {
                   const curE = getSimAlive(true).map((o) => o.mon);
                   const curP = getSimAlive(false).map((o) => o.mon);
@@ -11963,7 +12595,7 @@
               const rawCash = baseCash + enc.team[enc.team.length - 1].level * TUNING.CASH_REWARD_PER_ENEMY_LV;
               cash += Math.round(rawCash * (relics.has('lucky_coin') ? TUNING.LUCKY_COIN_MULT : 1));
               if (enc.kind === 'gym' || enc.kind === 'rival') {
-                party.forEach((m) => { m.hp = m.maxHp; m.status = null; m.moves.forEach((mv) => { mv.currentPp = mv.maxPp; }); });
+                party.forEach((m) => { m.hp = m.maxHp; m.status = null; });
               }
               if (berryUses > 0 && party.some((m) => m.hp > 0 && m.hp < m.maxHp * 0.85)) {
                 berryUses--;
@@ -12009,7 +12641,7 @@
             const fee = Math.max(10, Math.round(Math.max(TUNING.REST_HEAL_MIN_FEE, party.reduce((s, m) => s + m.level * TUNING.REST_HEAL_PER_LEVEL_FEE, 0)) * bargain));
             if (party.some((m) => m.hp < m.maxHp * 0.90 || m.hp <= 0) && cash >= fee) {
               cash -= fee;
-              party.forEach((m) => { m.hp = m.maxHp; m.status = null; m.moves.forEach((mv) => { mv.currentPp = mv.maxPp; }); });
+              party.forEach((m) => { m.hp = m.maxHp; m.status = null; });
             }
             const revPrice = Math.max(10, Math.round(ITEMS.revive.price * bargain));
             const supPrice = Math.max(10, Math.round(ITEMS.super_potion.price * bargain));
