@@ -359,48 +359,70 @@
     .move-card-name { font-size: 12px; font-weight: 700; }
     .move-card-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-secondary); width: 100%; }
 
-    /* Phase 5b + FGO Chains: Command Card Hand Dock */
+    /* Phase 5b + FGO Chains + Fanned Hand: Command Card Hand Dock */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
     .hand-panel {
+      position: relative;
       width: 100%; display: flex; flex-direction: column; gap: 6px;
-      padding: 8px 10px;
+      padding: 8px 11px 7px;
+      background: rgba(10, 15, 25, 0.92);
     }
     .hand-topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
     .hand-status-group {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; flex: 1;
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; flex: 1;
     }
     .hand-cycle-badge {
-      padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; letter-spacing: 0.03em;
-      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd;
+      padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
+      background: rgba(24, 34, 52, 0.95); border: 1px solid rgba(255, 255, 255, 0.2); color: #cbd5e1;
       white-space: nowrap;
     }
     .hand-prompt {
-      font-size: 11px; font-weight: 700; color: var(--text-primary); white-space: nowrap;
+      font-size: 12px; font-weight: 700; color: var(--text-primary); white-space: nowrap;
     }
     .hand-queue-pills {
-      display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0;
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0;
     }
     .hand-queue-chip {
       display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700;
-      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.42); color: #a7f3d0;
+      padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 700;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.44); color: #a7f3d0;
       max-width: 185px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .hand-queue-chip.is-last {
-      background: rgba(245, 158, 11, 0.16); border-color: rgba(251, 191, 36, 0.45); color: #fde68a;
+      background: rgba(245, 158, 11, 0.18); border-color: rgba(251, 191, 36, 0.5); color: #fde68a;
     }
     .hand-controls-row {
       display: flex; align-items: center; gap: 6px; flex-shrink: 0;
     }
+    .hand-ctrl-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      min-height: 29px; padding: 4px 10px; border-radius: 7px;
+      border: 1px solid var(--glass-border); background: rgba(24, 33, 50, 0.9);
+      color: var(--text-primary); font-family: inherit; font-size: 11px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+    }
+    .hand-ctrl-btn:hover:not(:disabled) { border-color: rgba(52, 211, 153, 0.72); background: rgba(33, 46, 70, 0.96); }
+    .hand-ctrl-btn:active:not(:disabled) { transform: translateY(1px); }
+    .hand-ctrl-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .hand-ctrl-ico { width: 13px; height: 13px; flex-shrink: 0; display: inline-block; }
+    .hand-confirm-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      min-height: 29px; padding: 4px 12px; font-size: 11px; border-radius: 7px;
+    }
     .chain-bar {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      min-height: 24px; padding: 4px 8px; border-radius: 8px;
-      background: rgba(11, 18, 32, 0.72); border: 1px solid rgba(255, 255, 255, 0.12);
+      min-height: 22px; padding: 3px 8px; border-radius: 7px;
+      background: rgba(11, 18, 32, 0.76); border: 1px solid rgba(255, 255, 255, 0.12);
     }
     .chain-bar.is-active {
-      border-color: rgba(250, 204, 21, 0.42);
-      background: linear-gradient(90deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.88));
+      border-color: rgba(250, 204, 21, 0.48);
+      background: linear-gradient(90deg, rgba(30, 41, 59, 0.88), rgba(15, 23, 42, 0.9));
       box-shadow: inset 0 0 14px rgba(250, 204, 21, 0.08);
     }
     .chain-bar-label {
@@ -445,108 +467,228 @@
       white-space: nowrap;
     }
     .hand-main {
-      display: grid; grid-template-columns: 1fr 144px; gap: 8px; align-items: stretch;
+      display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0;
     }
-    .hand-grid {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+    .hand-fan-wrap {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .hand-fan {
+      width: 100%;
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 14px 10px 4px;
+      min-height: 132px;
+      position: relative;
+    }
+    .hand-discard-layer {
+      position: absolute; left: 14px; right: 14px; bottom: 26px;
+      display: flex; align-items: flex-end; justify-content: center;
+      pointer-events: none; z-index: 15;
+    }
+    .hand-discard-layer .hand-card-btn {
+      pointer-events: none;
+      animation: handCardDiscard 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+    .hand-discard-layer .hand-card-btn.is-played-exit {
+      animation: handCardPlayedExit 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .hand-card-btn {
-      position: relative; overflow: hidden; min-height: 66px; padding: 6px 8px; border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(13, 19, 32, 0.94);
+      --fan-rot: 0deg;
+      --fan-y: 0px;
+      --fan-z: 10;
+      --deal-delay: 0ms;
+      position: relative; overflow: visible;
+      flex: 0 1 132px; width: 132px; min-width: 90px; min-height: 118px;
+      padding: 7px 8px; border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(13, 19, 32, 0.96);
       color: var(--text-primary); font-family: inherit; cursor: pointer; text-align: left;
       display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
-      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
+      transform: translateY(var(--fan-y)) rotate(var(--fan-rot));
+      transform-origin: 50% 85%;
+      z-index: var(--fan-z);
+      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease, filter 0.14s ease;
+    }
+    .hand-card-btn + .hand-card-btn {
+      margin-left: -10px;
     }
     .hand-card-btn::before {
-      content: ''; position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(125deg, rgba(255, 255, 255, 0.08) 0%, transparent 42%, rgba(255, 255, 255, 0.03) 100%);
+      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, transparent 45%, rgba(0, 0, 0, 0.22) 100%);
     }
-    .hand-card-btn:hover:not(:disabled), .hand-card-btn.is-focused:not(:disabled) {
-      border-color: rgba(255, 255, 255, 0.62); transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+    .hand-card-btn.is-dealing {
+      animation: handCardDraw 0.24s cubic-bezier(0.16, 1, 0.3, 1) var(--deal-delay) backwards;
+    }
+    .hand-card-btn.is-just-queued {
+      animation: handCardPlayPop 0.19s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hand-card-btn:hover:not(:disabled),
+    .hand-card-btn:focus-visible:not(:disabled),
+    .hand-card-btn.is-focused:not(:disabled) {
+      transform: translateY(-13px) rotate(0deg) scale(1.05);
+      z-index: 70;
+      border-color: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.68);
     }
     .hand-card-btn.is-queued {
-      border-color: rgba(250, 204, 21, 0.88);
-      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.55), 0 8px 18px rgba(245, 158, 11, 0.24);
-      transform: translateY(-2px);
+      transform: translateY(calc(var(--fan-y) - 9px)) rotate(var(--fan-rot));
+      box-shadow: 0 0 0 2px var(--accent-emerald), 0 0 0 4px rgba(10, 14, 24, 0.94), 0 12px 24px rgba(16, 185, 129, 0.28);
+    }
+    .hand-card-btn.is-queued:hover:not(:disabled),
+    .hand-card-btn.is-queued:focus-visible:not(:disabled),
+    .hand-card-btn.is-queued.is-focused:not(:disabled) {
+      transform: translateY(-15px) rotate(0deg) scale(1.06);
+      z-index: 75;
+    }
+    .hand-card-btn.is-chain-complete:not(:disabled) {
+      box-shadow: 0 0 0 1.5px #facc15, 0 0 16px rgba(250, 204, 21, 0.34), 0 10px 22px rgba(0, 0, 0, 0.56);
+    }
+    .hand-card-btn.is-chain-link:not(:disabled) {
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.45), 0 10px 20px rgba(0, 0, 0, 0.52);
     }
     .hand-card-btn.is-disabled, .hand-card-btn:disabled {
-      opacity: 0.44; cursor: not-allowed; filter: grayscale(0.42);
+      opacity: 0.44; cursor: not-allowed; filter: grayscale(0.55);
     }
-    .hand-card-head {
+    .hand-card-btn.is-focused:disabled {
+      outline: 2px solid rgba(148, 163, 184, 0.75); outline-offset: 2px; z-index: 65;
+    }
+    @keyframes handCardDraw {
+      0% { opacity: 0; transform: translateY(24px) rotate(calc(var(--fan-rot) * 1.35)) scale(0.86); }
+      100% { opacity: 1; transform: translateY(var(--fan-y)) rotate(var(--fan-rot)) scale(1); }
+    }
+    @keyframes handCardPlayPop {
+      0% { transform: translateY(calc(var(--fan-y) - 2px)) rotate(var(--fan-rot)) scale(0.96); }
+      55% { transform: translateY(calc(var(--fan-y) - 14px)) rotate(var(--fan-rot)) scale(1.05); }
+      100% { transform: translateY(calc(var(--fan-y) - 9px)) rotate(var(--fan-rot)) scale(1); }
+    }
+    @keyframes handCardDiscard {
+      0% { opacity: 0.95; transform: translateY(var(--fan-y)) rotate(var(--fan-rot)) scale(1); }
+      100% { opacity: 0; transform: translateY(24px) rotate(calc(var(--fan-rot) + 6deg)) scale(0.84); }
+    }
+    @keyframes handCardPlayedExit {
+      0% { opacity: 1; transform: translateY(calc(var(--fan-y) - 9px)) rotate(var(--fan-rot)) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) rotate(0deg) scale(1.06); }
+    }
+    .hand-card-top {
       position: relative; z-index: 1;
-      display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; min-width: 0;
     }
     .hand-hotkey {
-      width: 15px; height: 15px; flex-shrink: 0; border-radius: 4px;
-      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.24);
+      width: 17px; height: 17px; flex-shrink: 0; border-radius: 4px;
+      background: rgba(9, 13, 24, 0.92); border: 1px solid rgba(255, 255, 255, 0.24);
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 9px; font-weight: 800; color: #e2e8f0;
+      font-size: 10px; font-weight: 800; color: #f1f5f9;
+    }
+    .hand-card-top-badges {
+      display: inline-flex; align-items: center; gap: 3px; min-width: 0; margin-left: auto;
+    }
+    .hand-queue-badge {
+      padding: 2px 5px; border-radius: 4px; font-size: 8.5px; font-weight: 900; letter-spacing: 0.03em;
+      background: var(--accent-emerald); color: #052e16; white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+    }
+    .hand-lock-badge {
+      padding: 1px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; letter-spacing: 0.02em;
+      background: rgba(244, 63, 94, 0.22); border: 1px solid rgba(251, 113, 133, 0.45); color: #fecdd3;
+      white-space: nowrap; max-width: 78px; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hand-chain-pill {
+      padding: 1px 5px; border-radius: 4px; font-size: 8px; font-weight: 900; letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .hand-chain-pill.is-complete {
+      background: rgba(250, 204, 21, 0.26); border: 1px solid rgba(250, 204, 21, 0.8); color: #fef08a;
+    }
+    .hand-chain-pill.is-link {
+      background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.45); color: #fde68a;
+    }
+    .hand-card-mid {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; gap: 3px; width: 100%; min-width: 0;
+    }
+    .hand-owner-row {
+      display: flex; align-items: center; gap: 4px; min-width: 0;
     }
     .hand-mon-icon {
-      width: 22px; height: 22px; flex-shrink: 0; object-fit: contain;
+      width: 19px; height: 19px; flex-shrink: 0; object-fit: contain;
       image-rendering: pixelated; image-rendering: crisp-edges;
-      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 6px;
+      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 4px;
+    }
+    .hand-mon-fallback {
+      width: 19px; height: 19px; flex-shrink: 0; border-radius: 4px;
+      background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(255, 255, 255, 0.18);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 800; color: #cbd5e1;
     }
     .hand-card-owner {
-      font-size: 9px; font-weight: 700; color: var(--text-secondary);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .hand-card-seals {
-      margin-left: auto; display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
-    }
-    .hand-card-body {
-      position: relative; z-index: 1;
-      display: flex; align-items: center; justify-content: space-between; gap: 5px; width: 100%; min-width: 0;
+      font-size: 9px; font-weight: 700; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.03em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0;
     }
     .hand-move-title {
-      flex: 1; min-width: 0; font-size: 11px; font-weight: 800; letter-spacing: 0.01em;
-      display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      width: 100%; min-width: 0;
     }
     .hand-move-name {
+      font-size: 12px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; color: #f8fafc;
       min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .hand-type-row {
+      display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0;
     }
     .hand-card-foot {
       position: relative; z-index: 1;
-      display: flex; align-items: center; justify-content: space-between; gap: 5px; width: 100%;
-      padding-top: 3px; border-top: 1px solid rgba(255, 255, 255, 0.09);
-      font-size: 10px; color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%;
+      padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 9.5px; color: var(--text-secondary);
     }
-    .hand-power-meta {
-      font-weight: 700; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    .hand-pwr-label {
+      font-weight: 700; color: #cbd5e1; white-space: nowrap;
     }
-    .hand-card-status {
-      font-size: 9px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
+    .hand-dmg-range {
+      font-weight: 800; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hand-dmg-range.is-queued-dmg { color: #34d399; }
+    .hand-order-pill {
+      padding: 1px 4px; border-radius: 4px; font-size: 8px; font-weight: 900;
+      background: rgba(16, 185, 129, 0.26); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.52);
       white-space: nowrap; flex-shrink: 0;
     }
-    .hand-card-status.is-selected { color: #fde68a; }
-    .hand-card-status.is-locked { color: #fda4af; }
-    .hand-card-status.is-ready { color: #94a3b8; }
-    .hand-order-pill {
-      padding: 1px 5px; border-radius: 4px; font-size: 9px; font-weight: 900;
-      background: rgba(16, 185, 129, 0.28); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.55);
-      white-space: nowrap;
-    }
-    .hand-order-pill.is-picked {
-      background: linear-gradient(135deg, rgba(250, 204, 21, 0.32), rgba(245, 158, 11, 0.28));
-      color: #fef08a; border-color: rgba(250, 204, 21, 0.78);
-    }
     .hand-order-pill.is-last {
-      background: rgba(245, 158, 11, 0.24); color: #fde68a; border-color: rgba(251, 191, 36, 0.5);
+      background: #facc15; color: #1c1917; border-color: #fde047;
     }
-    .hand-side-col {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px;
+    .hand-order-pill.is-arcane {
+      background: rgba(192, 132, 252, 0.24); color: #e9d5ff; border-color: rgba(192, 132, 252, 0.5);
+    }
+    .hand-mulligan-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 5px 14px; border-radius: 8px;
+      border: 1px solid var(--glass-border); background: rgba(20, 29, 46, 0.92);
+      color: var(--text-primary); font-family: inherit; font-size: 11px; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+    }
+    .hand-mulligan-btn:hover:not(:disabled) { border-color: var(--accent-emerald); background: rgba(28, 41, 64, 0.98); }
+    .hand-mulligan-btn:active:not(:disabled) { transform: translateY(1px); }
+    .hand-mulligan-btn:disabled { opacity: 0.44; cursor: not-allowed; }
+    .hand-mulligan-sub { font-size: 10px; font-weight: 700; color: var(--accent-emerald); }
+    .hand-mulligan-btn:disabled .hand-mulligan-sub { color: var(--text-secondary); }
+    .hand-utility-rail {
+      width: 106px; flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 6px;
     }
     .hand-special-btn {
-      padding: 5px 7px; border-radius: 8px;
-      border: 1px solid var(--glass-border); background: rgba(20, 29, 46, 0.9);
-      color: var(--text-primary); font-family: inherit; font-size: 10px; font-weight: 800;
+      width: 100%; padding: 6px 9px; border-radius: 8px;
+      border: 1px solid var(--glass-border); background: rgba(20, 29, 46, 0.92);
+      color: var(--text-primary); font-family: inherit; font-size: 11px; font-weight: 800;
       cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
-      gap: 2px; text-align: left; transition: border-color 0.12s ease, transform 0.12s ease;
+      gap: 2px; text-align: left;
+      transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.12s ease;
     }
-    .hand-special-btn:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.45); transform: translateY(-1px); }
-    .hand-special-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .hand-special-sub { font-size: 9px; font-weight: 600; color: var(--text-secondary); }
+    .hand-special-btn:hover:not(:disabled) { border-color: var(--accent-emerald); background: rgba(28, 41, 64, 0.98); transform: translateY(-1px); }
+    .hand-special-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .hand-special-btn.is-compact { padding: 5px 9px; font-size: 10px; }
+    .hand-special-sub { font-size: 9.5px; font-weight: 600; color: var(--text-secondary); }
     .hand-swap-slot-row {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
       padding: 6px 8px; border-radius: 9px; background: rgba(15, 23, 42, 0.72);
@@ -657,8 +799,12 @@
       body.cb-mode .hp-fill {
         background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.22) 4px, rgba(255,255,255,0.22) 8px);
       }
-      body.cb-mode .type-tag, body.cb-mode .eff-badge, body.cb-mode .status-par {
-        border: 1px solid rgba(255, 255, 255, 0.6) !important;
+      body.cb-mode .type-tag, body.cb-mode .eff-badge, body.cb-mode .status-par,
+      body.cb-mode .hand-queue-badge, body.cb-mode .hand-chain-pill, body.cb-mode .hand-order-pill {
+        border: 1px solid rgba(255, 255, 255, 0.72) !important;
+      }
+      body.cb-mode .hand-card-btn.is-queued {
+        border-width: 2.5px !important;
       }
       .cb-cue { display: none; }
       body.cb-mode .cb-cue { display: inline; }
@@ -710,6 +856,11 @@
       }
       .achievement-toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+      @media (max-width: 900px) {
+        .hand-fan { min-height: 118px; padding: 10px 6px 4px; }
+        .hand-card-btn { min-height: 108px; padding: 6px 7px; }
+      }
+
       @media (max-width: 720px) {
         .app-shell { padding: 8px; }
         .hud-overlay { padding: 8px; }
@@ -719,12 +870,55 @@
         .target-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
         .draft-moves { display: none; }
         .battle-split, .grid-2, .grid-3, .hof-grid, .route-grid, .gym-timeline { grid-template-columns: 1fr; }
-        .hand-main { grid-template-columns: 1fr; }
-        .hand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .hand-side-col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .hand-panel { padding: 7px 8px; gap: 5px; }
+        .hand-main { flex-direction: column; align-items: stretch; gap: 6px; }
+        .hand-fan {
+          justify-content: flex-start;
+          overflow-x: auto; overflow-y: visible;
+          scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+          gap: 8px; min-height: 114px; padding: 10px 4px 6px;
+          scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+        }
+        .hand-fan::-webkit-scrollbar { height: 5px; }
+        .hand-fan::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
+        .hand-card-btn {
+          flex: 0 0 134px; width: 134px; min-width: 134px; min-height: 106px;
+          scroll-snap-align: center;
+          transform: none;
+        }
+        .hand-card-btn + .hand-card-btn { margin-left: 0; }
+        .hand-card-btn:hover:not(:disabled),
+        .hand-card-btn:focus-visible:not(:disabled),
+        .hand-card-btn.is-focused:not(:disabled) {
+          transform: translateY(-4px) scale(1.02);
+        }
+        .hand-card-btn.is-queued {
+          transform: translateY(-5px);
+        }
+        .hand-card-btn.is-queued:hover:not(:disabled),
+        .hand-card-btn.is-queued:focus-visible:not(:disabled),
+        .hand-card-btn.is-queued.is-focused:not(:disabled) {
+          transform: translateY(-7px) scale(1.03);
+        }
+        .hand-utility-rail {
+          width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+        }
         .dex-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .stat-pill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .battle-prompt-box { display: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .hand-card-btn,
+        .hand-card-btn.is-dealing,
+        .hand-card-btn.is-just-queued,
+        .hand-discard-layer .hand-card-btn,
+        .hand-special-btn,
+        .hand-mulligan-btn,
+        .hand-ctrl-btn {
+          animation: none !important;
+          transition: none !important;
+        }
       }
     </style>
 </head>
@@ -855,23 +1049,41 @@
             <span id="battleDialogueNext" class="dialogue-next">NEXT &#9660;</span>
           </div>
 
-          <div id="battleHandPanel" class="glass-card hand-panel interactive" style="display:none;">
+          <div id="battleHandDiscardLayer" class="hand-discard-layer" aria-hidden="true"></div>
+
+          <div id="battleHandPanel" class="glass-card hand-panel interactive" style="display:none;" role="region" aria-label="Command Card Hand">
             <div class="hand-topbar">
               <div class="hand-status-group">
                 <span id="handCycleBadge" class="hand-cycle-badge tabular">DRAW 1</span>
-                <span id="handPromptText" class="hand-prompt">Pick 3 cards (0/3)</span>
-                <div id="handQueuePills" class="hand-queue-pills"></div>
+                <span id="handPromptText" class="hand-prompt tabular" aria-live="polite">Pick 3 actions (0/3)</span>
+                <div id="handQueuePills" class="hand-queue-pills" aria-label="Queued Actions"></div>
               </div>
               <div class="hand-controls-row">
-                <button type="button" id="handTargetBtn" class="mini-btn" title="Cycle Target (Tab)">Target: #1</button>
-                <button type="button" id="handUndoBtn" class="mini-btn" title="Undo Last Pick (X / Esc)">Undo (X)</button>
-                <button type="button" id="handConfirmBtn" class="primary-cta" style="min-height:28px;padding:4px 11px;font-size:11px;">Confirm (Z)</button>
+                <button type="button" id="handTargetBtn" class="hand-ctrl-btn" title="Cycle Target (Tab)">
+                  <svg class="hand-ctrl-ico" viewBox="0 0 16 16" fill="none" stroke="#fbbf24" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="1.6" fill="#fbbf24"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>
+                  <span id="handTargetLabel">Target: #1</span>
+                </button>
+                <button type="button" id="handUndoBtn" class="hand-ctrl-btn" title="Undo Last Pick (X / Esc)">
+                  <svg class="hand-ctrl-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4L2 7l3 3"/><path d="M2 7h7a4 4 0 1 1 0 8H7"/></svg>
+                  <span>Undo (X)</span>
+                </button>
+                <button type="button" id="handConfirmBtn" class="primary-cta hand-confirm-btn">
+                  <svg class="hand-ctrl-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3l9 5-9 5V3z"/></svg>
+                  <span id="handConfirmLabel">Pick Card (Z)</span>
+                </button>
               </div>
             </div>
             <div id="battleChainBar" class="chain-bar" style="display:none;"></div>
             <div class="hand-main">
-              <div id="battleHandGrid" class="hand-grid"></div>
-              <div class="hand-side-col">
+              <div class="hand-fan-wrap">
+                <div id="battleHandGrid" class="hand-fan" role="group" aria-label="Selectable Action Cards"></div>
+                <button type="button" id="handMulliganBtn" class="hand-mulligan-btn" aria-label="Mulligan Hand">
+                  <svg class="hand-ctrl-ico" viewBox="0 0 16 16" fill="none" stroke="#34d399" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg>
+                  <span>MULLIGAN</span>
+                  <span id="handMulliganSub" class="hand-mulligan-sub tabular">1 Free</span>
+                </button>
+              </div>
+              <aside class="hand-utility-rail" aria-label="Battle Utilities">
                 <button type="button" id="handBagBtn" class="hand-special-btn">
                   <span style="display:flex;align-items:center;justify-content:space-between;width:100%;"><span>BAG</span><span class="action-dot" style="background:#f59e0b;"></span></span>
                   <span class="hand-special-sub">1 Action</span>
@@ -880,15 +1092,11 @@
                   <span style="display:flex;align-items:center;justify-content:space-between;width:100%;"><span>SWAP</span><span class="action-dot" style="background:#10b981;"></span></span>
                   <span class="hand-special-sub">1 Action</span>
                 </button>
-                <button type="button" id="handMulliganBtn" class="hand-special-btn">
-                  <span style="display:flex;align-items:center;justify-content:space-between;width:100%;"><span>MULLIGAN</span><span class="action-dot" style="background:#a855f7;"></span></span>
-                  <span id="handMulliganSub" class="hand-special-sub">1 Free</span>
-                </button>
-                <button type="button" id="handRunBtn" class="hand-special-btn">
+                <button type="button" id="handRunBtn" class="hand-special-btn is-compact">
                   <span style="display:flex;align-items:center;justify-content:space-between;width:100%;"><span>RUN</span><span class="action-dot" style="background:#38bdf8;"></span></span>
                   <span id="handRunSub" class="hand-special-sub">Escape</span>
                 </button>
-              </div>
+              </aside>
             </div>
           </div>
         </div>
@@ -9212,12 +9420,218 @@
         selectedDexId: DRAFTABLE_IDS[0],
         toastTimer: null,
         lastHandSig: '',
+        lastHandIds: [],
+        lastHandQueuedIds: [],
+        lastBattleSubState: '',
+        lastHandCursor: -1,
+        discardGhostTimer: null,
         lastChainExecSig: '',
         lastMiniPartySig: '',
         lastSlotSigs: ['', '', '', '', '', ''],
         lastDraftSig: '',
         lastEnemyPortraitKey: '',
         lastRelicSig: '',
+
+        getFanCardGeometry(idx, total) {
+          const count = Math.max(1, total || 1);
+          const mid = (count - 1) / 2;
+          const offset = idx - mid;
+          const maxStep = count > 1 ? Math.max(1, mid) : 1;
+          const norm = offset / maxStep; // -1..+1
+          const rot = Number((norm * 6.5).toFixed(2));
+          const y = Number((Math.pow(Math.abs(norm), 1.65) * 10).toFixed(1));
+          const z = 10 + idx;
+          return { rot, y, z };
+        },
+
+        getCardChainCompletionHint(b, card, isQueued, isDisabled, alivePlayersCount) {
+          if (alivePlayersCount < 3 || b.actionsRequired !== 3 || isQueued || isDisabled) return null;
+          const queued = b.plannedPlayerActions || [];
+          if (queued.length === 0 || queued.length >= 3) return null;
+          if (!queued.every((a) => a.kind === 'move')) return null;
+          const candAction = {
+            side: 'player',
+            kind: 'move',
+            cardId: card.cardId,
+            slot: card.slot,
+            moveIdx: card.moveIdx,
+            move: card.move
+          };
+          if (queued.length === 2) {
+            const sim = b.evaluateChains([...queued, candAction]);
+            if (sim.chains.length > 0) {
+              const summary = sim.chains.map((c) => c.name).join(' + ');
+              const desc = sim.chains.map((c) => c.desc).join(' · ');
+              return { type: 'complete', label: 'CHAIN', title: `Completes ${summary} (${desc})` };
+            }
+            return null;
+          }
+          if (queued.length === 1) {
+            const remainingCards = (b.hand || []).filter((other) => {
+              if (other.cardId === card.cardId) return false;
+              if (queued.some((a) => a.cardId === other.cardId)) return false;
+              return b.isCardPlayable(other).ok;
+            });
+            for (const third of remainingCards) {
+              if (third.slot === card.slot && b.getSlotMoveCount(card.slot) + 2 > b.getSlotMaxPicks(card.slot)) continue;
+              const sim = b.evaluateChains([...queued, candAction, {
+                side: 'player',
+                kind: 'move',
+                cardId: third.cardId,
+                slot: third.slot,
+                moveIdx: third.moveIdx,
+                move: third.move
+              }]);
+              if (sim.chains.length > 0) {
+                const summary = sim.chains.map((c) => c.name).join(' + ');
+                return { type: 'link', label: 'LINK', title: `Can build ${summary} with another card in hand` };
+              }
+            }
+          }
+          return null;
+        },
+
+        triggerHandDiscardGhosts(mode = 'discard') {
+          const layer = this.el('battleHandDiscardLayer');
+          const grid = this.el('battleHandGrid');
+          if (!layer || !grid || grid.children.length === 0) return;
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            layer.innerHTML = '';
+            return;
+          }
+          if (this.discardGhostTimer) clearTimeout(this.discardGhostTimer);
+          layer.innerHTML = '';
+          const queuedSet = new Set(this.lastHandQueuedIds || []);
+          Array.from(grid.children).forEach((node) => {
+            const clone = node.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.disabled = true;
+            clone.tabIndex = -1;
+            const cId = clone.dataset?.cardId || '';
+            if (mode === 'confirm' && queuedSet.has(cId)) {
+              clone.classList.add('is-played-exit');
+            }
+            layer.appendChild(clone);
+          });
+          this.discardGhostTimer = setTimeout(() => {
+            layer.innerHTML = '';
+            this.discardGhostTimer = null;
+          }, 240);
+        },
+
+        applyHandCardView(btn, ctx) {
+          const {
+            idx, total, card, mon, m, tCol, tIcon, isQueued, qIdx, qAct, predRank,
+            playCheck, isDisabled, isFocused, est, spreadTag, effLabel, powerMeta,
+            chainHint, arcaneFirst, justQueued, dealing
+          } = ctx;
+          const geom = this.getFanCardGeometry(idx, total);
+          btn.dataset.cardId = card.cardId;
+          btn.disabled = isDisabled;
+          btn.style.setProperty('--fan-rot', `${geom.rot}deg`);
+          btn.style.setProperty('--fan-y', `${geom.y}px`);
+          btn.style.setProperty('--fan-z', String(geom.z));
+          btn.style.setProperty('--deal-delay', `${idx * 40}ms`);
+          btn.style.borderColor = isQueued ? '#34d399' : (chainHint?.type === 'complete' && !isDisabled ? '#facc15' : tCol.bg);
+          btn.style.background = isQueued
+            ? `linear-gradient(160deg, ${tCol.bg}4a, rgba(13, 21, 34, 0.96) 58%, rgba(16, 185, 129, 0.16))`
+            : `linear-gradient(160deg, ${tCol.bg}30, rgba(13, 19, 32, 0.96) 64%, ${tCol.bg}14)`;
+
+          btn.className = [
+            'hand-card-btn',
+            isFocused ? 'is-focused' : '',
+            isQueued ? 'is-queued' : '',
+            isDisabled ? 'is-disabled' : '',
+            chainHint?.type === 'complete' ? 'is-chain-complete' : '',
+            chainHint?.type === 'link' ? 'is-chain-link' : '',
+            dealing ? 'is-dealing' : '',
+            justQueued ? 'is-just-queued' : ''
+          ].filter(Boolean).join(' ');
+
+          let effBadge = '';
+          let effWord = 'Neutral effectiveness';
+          if (!est.isStatus) {
+            if (est.eff >= 2) {
+              effBadge = `<span class="eff-badge eff-super">x${est.eff}<span class="cb-cue"> ▲</span></span>`;
+              effWord = `Super effective x${est.eff}`;
+            } else if (est.eff === 0) {
+              effBadge = `<span class="eff-badge eff-immune">x0<span class="cb-cue"> ✖</span></span>`;
+              effWord = 'No effect x0';
+            } else if (est.eff < 1) {
+              effBadge = `<span class="eff-badge eff-resist">x${est.eff}<span class="cb-cue"> ▼</span></span>`;
+              effWord = `Not very effective x${est.eff}`;
+            }
+          } else {
+            effWord = 'Status move';
+          }
+
+          let topRightHtml = '';
+          if (isQueued) {
+            topRightHtml = `<span class="hand-queue-badge tabular" title="Queued #${qIdx + 1} · Predicted order #${predRank}">QUEUED #${qIdx + 1}</span>`;
+          } else if (!playCheck.ok) {
+            topRightHtml = `<span class="hand-lock-badge">${playCheck.reason}</span>`;
+          } else if (ctx.handFull) {
+            topRightHtml = `<span class="hand-lock-badge">HAND FULL</span>`;
+          } else if (playCheck.isSecondAction) {
+            topRightHtml = `<span class="hand-order-pill is-last" title="2nd/3rd action of this Pokémon goes last">2ND-LAST</span>`;
+          } else if (chainHint) {
+            topRightHtml = `<span class="hand-chain-pill is-${chainHint.type}" title="${chainHint.title}">&#10022; ${chainHint.label}</span>`;
+          }
+
+          const secondaryTags = [];
+          if (isQueued && qAct?.goLast) {
+            secondaryTags.push(`<span class="hand-order-pill is-last" title="2nd/3rd action of this Pokémon goes last">LAST</span>`);
+          }
+          if (arcaneFirst && m.power > 0) {
+            secondaryTags.push(`<span class="hand-order-pill is-arcane" title="Arcane Charm +10% first card">+10%</span>`);
+          }
+          if (isQueued && chainHint) {
+            secondaryTags.push(`<span class="hand-chain-pill is-${chainHint.type}" title="${chainHint.title}">&#10022;</span>`);
+          }
+
+          const iconUrl = SpriteGenerator.getIconUrl(mon?.frontSprite || '');
+          const ownerInitial = (mon?.name || '?').slice(0, 2).toUpperCase();
+          const iconHtml = iconUrl
+            ? `<img class="hand-mon-icon" src="${iconUrl}" alt="" aria-hidden="true" />`
+            : `<span class="hand-mon-fallback" aria-hidden="true">${ownerInitial}</span>`;
+
+          const dmgText = est.isStatus
+            ? 'Status'
+            : (est.eff === 0 ? '0 dmg' : `${est.min}–${est.max} dmg`);
+
+          btn.setAttribute('aria-pressed', isQueued ? 'true' : 'false');
+          btn.setAttribute('aria-disabled', isDisabled ? 'true' : 'false');
+          btn.setAttribute(
+            'aria-label',
+            `Card ${idx + 1}: ${mon?.name || 'Pokémon'} ${m.name}, ${m.type} type, ${effLabel}, ${dmgText}, ${effWord}${isQueued ? `, Queued number ${qIdx + 1}` : ''}${chainHint ? `, ${chainHint.title}` : ''}${isDisabled ? `, Unavailable: ${!playCheck.ok ? playCheck.reason : 'Hand full'}` : ''}`
+          );
+
+          btn.innerHTML = `
+            <div class="hand-card-top">
+              <span class="hand-hotkey tabular">${idx + 1}</span>
+              <span class="hand-card-top-badges">${topRightHtml}</span>
+            </div>
+            <div class="hand-card-mid">
+              <div class="hand-owner-row">
+                ${iconHtml}
+                <span class="hand-card-owner">${mon?.name?.slice(0, 8) || ''}</span>
+                ${secondaryTags.join('')}
+              </div>
+              <div class="hand-move-title">
+                <span class="hand-move-name" title="${m.name}">${m.name}</span>
+                ${effBadge}
+              </div>
+              <div class="hand-type-row">
+                <span class="type-tag" style="background:${tCol.bg};color:${tCol.text};">${tIcon}${m.type}</span>
+                ${spreadTag}
+              </div>
+            </div>
+            <div class="hand-card-foot tabular">
+              <span class="hand-pwr-label">${effLabel}</span>
+              <span class="hand-dmg-range${isQueued ? ' is-queued-dmg' : ''}" title="${powerMeta}">${dmgText}</span>
+            </div>
+          `;
+        },
 
         getHpColor(ratio) { return ratio > 0.5 ? '#22c55e' : (ratio >= 0.2 ? '#eab308' : '#ef4444'); },
 
@@ -10871,6 +11285,14 @@
           this.el('draftOverlay').classList.toggle('hidden', st !== STATES.STARTER_DRAFT);
           this.el('overworldOverlay').classList.toggle('hidden', st !== STATES.OVERWORLD);
           this.el('battleOverlay').classList.toggle('hidden', st !== STATES.BATTLE);
+          if (st !== STATES.BATTLE && this.lastBattleSubState !== '') {
+            this.lastBattleSubState = '';
+            this.lastHandIds = [];
+            this.lastHandQueuedIds = [];
+            this.lastHandCursor = -1;
+            const dLayer = this.el('battleHandDiscardLayer');
+            if (dLayer) dLayer.innerHTML = '';
+          }
 
           if (st === STATES.STARTER_DRAFT) {
             const isStarter = !!game.draft.isStarter;
@@ -11155,6 +11577,13 @@
             this.el('battleDialogueCard').style.display = showDialogue ? 'flex' : 'none';
             this.el('battleHandPanel').style.display = b.subState === 'CARD_MENU' ? 'flex' : 'none';
 
+            if (this.lastBattleSubState === 'CARD_MENU' && b.subState !== 'CARD_MENU') {
+              this.triggerHandDiscardGhosts(b.subState === 'EXEC_QUEUE' ? 'confirm' : 'discard');
+              this.lastHandIds = [];
+              this.lastHandQueuedIds = [];
+            }
+            this.lastBattleSubState = b.subState;
+
             if (showDialogue) {
               this.el('battleDialogueText').textContent = b.dialogueText.slice(0, Math.floor(b.dialogueShown));
               this.el('battleDialogueNext').style.visibility = (b.subState === 'DIALOGUE_WAIT' && b.dialogueDone) ? 'visible' : 'hidden';
@@ -11195,7 +11624,7 @@
                 const rem = Math.max(0, b.actionsRequired - queuedCount);
                 this.el('handPromptText').textContent = rem > 0
                   ? `Pick ${rem} action${rem > 1 ? 's' : ''} (${queuedCount}/${b.actionsRequired})`
-                  : `Ready (${queuedCount}/${b.actionsRequired}) · Confirm (Z) or Undo (X)`;
+                  : `Hand ready (${queuedCount}/${b.actionsRequired}) · Confirm (Z)`;
 
                 // Predicted execution order across selected move cards (matches resolveTurn without random Quick Claw)
                 const predOrderByCardId = new Map();
@@ -11224,15 +11653,14 @@
                 pills.innerHTML = '';
                 queued.forEach((act, i) => {
                   const chip = document.createElement('span');
-                  chip.className = `hand-queue-chip${act.goLast ? ' is-last' : ''}`;
+                  chip.className = `hand-queue-chip tabular${act.goLast ? ' is-last' : ''}`;
                   if (act.kind === 'move') {
                     const mon = b.getSlotMon(false, act.slot);
-                    const predRank = predOrderByCardId.get(act.cardId) || (i + 1);
-                    chip.textContent = `#${predRank} ${mon?.name?.slice(0, 6) || 'MON'} · ${act.move.name}${act.goLast ? ' [LAST]' : ''}`;
+                    chip.textContent = `${i + 1}. ${mon?.name?.slice(0, 7) || 'MON'} · ${act.move.name}${act.goLast ? ' [LAST]' : ''}`;
                   } else if (act.kind === 'swap') {
-                    chip.textContent = `SWAP #${act.slot + 1}→${game.party[act.benchIdx]?.name?.slice(0, 6) || ''}`;
+                    chip.textContent = `${i + 1}. SWAP #${act.slot + 1}→${game.party[act.benchIdx]?.name?.slice(0, 6) || ''}`;
                   } else {
-                    chip.textContent = `BAG · ${ITEMS[act.itemId]?.name || act.itemId}`;
+                    chip.textContent = `${i + 1}. BAG · ${ITEMS[act.itemId]?.name || act.itemId}`;
                   }
                   pills.appendChild(chip);
                 });
@@ -11256,22 +11684,23 @@
                 }
 
                 const tBtn = this.el('handTargetBtn');
+                const tLbl = this.el('handTargetLabel');
                 if (aliveFoes.length <= 1) {
                   const onlyFoe = aliveFoes[0];
-                  tBtn.textContent = `Target: #${(onlyFoe?.slot ?? 0) + 1}`;
+                  if (tLbl) tLbl.textContent = `Target: #${(onlyFoe?.slot ?? 0) + 1}`;
                   tBtn.disabled = true;
                 } else if (previewTargetSlot === -1) {
-                  tBtn.textContent = 'Target: ALL FOES (Tab)';
+                  if (tLbl) tLbl.textContent = 'Target: ALL FOES';
                   tBtn.disabled = false;
                 } else {
                   const tFoe = b.getSlotMon(true, previewTargetSlot);
-                  tBtn.textContent = `Target: #${previewTargetSlot + 1} ${tFoe?.name?.slice(0, 7) || ''} (Tab)`;
+                  if (tLbl) tLbl.textContent = `Target: #${previewTargetSlot + 1} ${tFoe?.name?.slice(0, 7) || ''}`;
                   tBtn.disabled = false;
                 }
 
                 this.el('handUndoBtn').disabled = queuedCount === 0;
-                const cBtn = this.el('handConfirmBtn');
-                cBtn.textContent = rem === 0 ? 'Execute Turn (Z)' : 'Pick Card (Z)';
+                const cLbl = this.el('handConfirmLabel');
+                if (cLbl) cLbl.textContent = rem === 0 ? 'Execute Turn (Z)' : 'Pick Card (Z)';
 
                 const canSwap = queuedCount < b.actionsRequired && b.getAvailableSwapBenchIndices().length > 0 && b.getAvailableSwapSlots().length > 0;
                 this.el('handBagBtn').disabled = queuedCount >= b.actionsRequired;
@@ -11283,7 +11712,18 @@
                 this.el('handRunSub').textContent = (b.canRun || hasRunAway) ? 'Escape' : 'Trainer';
 
                 const grid = this.el('battleHandGrid');
-                grid.innerHTML = '';
+                const curHandIds = b.hand.map((c) => c.cardId);
+                const sameHandOrder =
+                  curHandIds.length === this.lastHandIds.length &&
+                  grid.children.length === curHandIds.length &&
+                  curHandIds.every((id, i) => id === this.lastHandIds[i]);
+
+                if (!sameHandOrder && this.lastHandIds.length > 0 && grid.children.length > 0) {
+                  this.triggerHandDiscardGhosts('discard');
+                }
+                const prevQueuedSet = new Set(this.lastHandQueuedIds || []);
+                if (!sameHandOrder) grid.innerHTML = '';
+
                 b.hand.forEach((card, idx) => {
                   const mon = b.getSlotMon(false, card.slot);
                   const m = card.move;
@@ -11294,26 +11734,14 @@
                   const qAct = isQueued ? queued[qIdx] : null;
                   const predRank = isQueued ? (predOrderByCardId.get(card.cardId) || (qIdx + 1)) : 0;
                   const playCheck = b.isCardPlayable(card);
-                  const isDisabled = !isQueued && (!playCheck.ok || queuedCount >= b.actionsRequired);
+                  const handFull = !isQueued && playCheck.ok && queuedCount >= b.actionsRequired;
+                  const isDisabled = !isQueued && (!playCheck.ok || handFull);
 
                   const chosenTargetSlot = b.getTargetPreviewSlot();
                   const previewFoe = b.getSlotMon(true, chosenTargetSlot) || b.getActiveEnemy();
                   const spreadMult = (m.spread && aliveFoes.length > 1) ? TUNING.SPREAD_DAMAGE_MULT : 1.0;
                   const arcaneFirst = hasArcane && (isQueued ? predRank === 1 : queuedMoves.length === 0);
                   const est = b.estimateDamageRange(mon, previewFoe, m, true, spreadMult, arcaneFirst);
-
-                  let effBadge = '';
-                  if (scholar && !est.isStatus) {
-                    if (est.eff >= 2) effBadge = `<span class="eff-badge eff-super">${est.eff}x</span>`;
-                    else if (est.eff === 0) effBadge = `<span class="eff-badge eff-immune">0x</span>`;
-                    else if (est.eff < 1) effBadge = `<span class="eff-badge eff-resist">${est.eff}x</span>`;
-                  }
-                  let cbCue = '';
-                  if (!est.isStatus) {
-                    if (est.eff >= 2) cbCue = `<span class="cb-cue" style="color:#4ade80;">▲</span>`;
-                    else if (est.eff === 0) cbCue = `<span class="cb-cue" style="color:#94a3b8;">✖</span>`;
-                    else if (est.eff < 1) cbCue = `<span class="cb-cue" style="color:#fbbf24;">▼</span>`;
-                  }
 
                   const spreadTag = m.spread
                     ? `<span class="eff-badge" style="background:rgba(56,189,248,0.2);color:#bae6fd;border-color:rgba(56,189,248,0.45);">ALL</span>`
@@ -11329,61 +11757,58 @@
                     powerMeta = `${effLabel} · ${est.min}–${est.max}${aliveFoes.length > 1 && !m.spread ? ` →#${chosenTargetSlot + 1}` : ''}`;
                   }
 
-                  let statusText = 'READY';
-                  let statusCls = 'is-ready';
-                  if (isQueued) {
-                    statusText = 'SELECTED';
-                    statusCls = 'is-selected';
-                  } else if (!playCheck.ok) {
-                    statusText = playCheck.reason;
-                    statusCls = 'is-locked';
-                  } else if (queuedCount >= b.actionsRequired) {
-                    statusText = 'HAND FULL';
-                    statusCls = 'is-locked';
+                  const chainHint = this.getCardChainCompletionHint(b, card, isQueued, isDisabled, alivePlayers.length);
+
+                  let btn;
+                  if (sameHandOrder) {
+                    btn = grid.children[idx];
+                  } else {
+                    btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.addEventListener('click', () => {
+                      if (game.battle?.subState === 'CARD_MENU') game.battle.pickHandCard(idx);
+                    });
+                    grid.appendChild(btn);
                   }
 
-                  const sealParts = [];
-                  if (isQueued) {
-                    sealParts.push(`<span class="hand-order-pill is-picked" title="Predicted execution order">#${predRank}</span>`);
-                    if (qAct.goLast) sealParts.push(`<span class="hand-order-pill is-last" title="2nd/3rd action of this Pokémon goes last">LAST</span>`);
-                  } else if (playCheck.ok && playCheck.isSecondAction) {
-                    sealParts.push(`<span class="hand-order-pill is-last">LAST</span>`);
-                  }
-                  if (arcaneFirst && m.power > 0) {
-                    sealParts.push(`<span class="hand-order-pill" style="background:rgba(192,132,252,0.22);color:#e9d5ff;border:1px solid rgba(192,132,252,0.45);">+10%</span>`);
-                  }
-
-                  const iconUrl = SpriteGenerator.getIconUrl(mon?.frontSprite || '');
-                  const iconHtml = iconUrl ? `<img class="hand-mon-icon" src="${iconUrl}" alt="${mon?.name || ''}" />` : '';
-
-                  const btn = document.createElement('button');
-                  btn.type = 'button';
-                  btn.className = `hand-card-btn${b.handCursor === idx ? ' is-focused' : ''}${isQueued ? ' is-queued' : ''}${isDisabled ? ' is-disabled' : ''}`;
-                  btn.style.borderTop = `3px solid ${tCol.bg}`;
-                  btn.style.background = isQueued
-                    ? `linear-gradient(155deg, ${tCol.bg}45, rgba(16,24,42,0.95) 60%, rgba(245,158,11,0.16))`
-                    : `linear-gradient(155deg, ${tCol.bg}2e, rgba(13,19,32,0.94) 65%, ${tCol.bg}14)`;
-                  btn.innerHTML = `
-                    <div class="hand-card-head">
-                      <span class="hand-hotkey tabular">${idx + 1}</span>
-                      ${iconHtml}
-                      <span class="type-tag" style="background:${tCol.bg};color:${tCol.text};">${tIcon}${m.type}</span>
-                      <span class="hand-card-seals">${sealParts.join('')}</span>
-                    </div>
-                    <div class="hand-card-body">
-                      <span class="hand-move-title"><span class="hand-move-name">${m.name}</span>${spreadTag}${effBadge}${cbCue}</span>
-                      <span class="hand-card-owner">${mon?.name?.slice(0, 7) || ''}</span>
-                    </div>
-                    <div class="hand-card-foot tabular">
-                      <span class="hand-power-meta">${powerMeta}</span>
-                      <span class="hand-card-status ${statusCls}">${statusText}</span>
-                    </div>
-                  `;
-                  btn.addEventListener('click', () => {
-                    if (game.battle?.subState === 'CARD_MENU') game.battle.pickHandCard(idx);
+                  this.applyHandCardView(btn, {
+                    idx,
+                    total: b.hand.length,
+                    card,
+                    mon,
+                    m,
+                    tCol,
+                    tIcon,
+                    isQueued,
+                    qIdx,
+                    qAct,
+                    predRank,
+                    playCheck,
+                    handFull,
+                    isDisabled,
+                    isFocused: b.handCursor === idx,
+                    est,
+                    spreadTag,
+                    effLabel,
+                    powerMeta,
+                    chainHint,
+                    arcaneFirst,
+                    dealing: !sameHandOrder,
+                    justQueued: sameHandOrder && isQueued && !prevQueuedSet.has(card.cardId)
                   });
-                  grid.appendChild(btn);
                 });
+
+                this.lastHandIds = curHandIds;
+                this.lastHandQueuedIds = queued.filter((a) => a.kind === 'move' && a.cardId).map((a) => a.cardId);
+
+                if (this.lastHandCursor !== b.handCursor) {
+                  this.lastHandCursor = b.handCursor;
+                  const focusedCard = grid.children[b.handCursor];
+                  if (focusedCard && window.innerWidth <= 720 && typeof focusedCard.scrollIntoView === 'function') {
+                    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    focusedCard.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+                  }
+                }
               }
             }
           }
