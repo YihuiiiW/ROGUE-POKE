@@ -359,7 +359,7 @@
     .move-card-name { font-size: 12px; font-weight: 700; }
     .move-card-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-secondary); width: 100%; }
 
-    /* Phase 5b: Move Card Hand Dock */
+    /* Phase 5b + FGO Chains: Command Card Hand Dock */
     .hand-panel {
       width: 100%; display: flex; flex-direction: column; gap: 6px;
       padding: 8px 10px;
@@ -393,6 +393,57 @@
     .hand-controls-row {
       display: flex; align-items: center; gap: 6px; flex-shrink: 0;
     }
+    .chain-bar {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      min-height: 24px; padding: 4px 8px; border-radius: 8px;
+      background: rgba(11, 18, 32, 0.72); border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .chain-bar.is-active {
+      border-color: rgba(250, 204, 21, 0.42);
+      background: linear-gradient(90deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.88));
+      box-shadow: inset 0 0 14px rgba(250, 204, 21, 0.08);
+    }
+    .chain-bar-label {
+      font-size: 9px; font-weight: 900; letter-spacing: 0.07em; text-transform: uppercase;
+      color: #fde68a; white-space: nowrap;
+    }
+    .chain-hint {
+      font-size: 10px; font-weight: 600; color: var(--text-secondary);
+    }
+    .chain-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; letter-spacing: 0.02em;
+      background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.48); color: #fef08a;
+      white-space: nowrap;
+    }
+    .chain-badge.is-rainbow {
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.24), rgba(250, 204, 21, 0.22), rgba(56, 189, 248, 0.24));
+      border-color: rgba(251, 191, 36, 0.65); color: #fef9c3;
+    }
+    .chain-badge.is-same-type {
+      background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.55); color: #e0f2fe;
+    }
+    .chain-badge.is-brave {
+      background: rgba(249, 115, 22, 0.2); border-color: rgba(251, 146, 60, 0.6); color: #ffedd5;
+    }
+    .chain-badge.is-aegis {
+      background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.55); color: #d1fae5;
+    }
+    .chain-badge.is-tactical {
+      background: rgba(168, 85, 247, 0.2); border-color: rgba(192, 132, 252, 0.55); color: #f3e8ff;
+    }
+    .chain-exec-bar {
+      display: flex; align-items: center; justify-content: flex-end; gap: 5px; flex-wrap: wrap;
+      padding: 4px 8px; border-radius: 9px;
+      background: rgba(12, 19, 34, 0.86); border: 1px solid rgba(250, 204, 21, 0.52);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .player-chain-badge {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 1px 4px; border-radius: 4px; font-size: 8px; font-weight: 900;
+      background: rgba(250, 204, 21, 0.22); border: 1px solid rgba(250, 204, 21, 0.58); color: #fef08a;
+      white-space: nowrap;
+    }
     .hand-main {
       display: grid; grid-template-columns: 1fr 144px; gap: 8px; align-items: stretch;
     }
@@ -400,49 +451,85 @@
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
     }
     .hand-card-btn {
-      position: relative; min-height: 52px; padding: 6px 8px; border-radius: 9px;
-      border: 1px solid var(--glass-border); background: rgba(15, 21, 34, 0.92);
+      position: relative; overflow: hidden; min-height: 66px; padding: 6px 8px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(13, 19, 32, 0.94);
       color: var(--text-primary); font-family: inherit; cursor: pointer; text-align: left;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 3px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
       transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
     }
-    .hand-card-btn:hover:not(:disabled), .hand-card-btn.is-focused:not(:disabled) {
-      border-color: rgba(255, 255, 255, 0.52); transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    .hand-card-btn::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.08) 0%, transparent 42%, rgba(255, 255, 255, 0.03) 100%);
     }
-    .hand-card-btn.is-selected {
-      border-color: var(--accent-emerald);
-      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.55), 0 6px 16px rgba(16, 185, 129, 0.2);
+    .hand-card-btn:hover:not(:disabled), .hand-card-btn.is-focused:not(:disabled) {
+      border-color: rgba(255, 255, 255, 0.62); transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+    }
+    .hand-card-btn.is-queued {
+      border-color: rgba(250, 204, 21, 0.88);
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.55), 0 8px 18px rgba(245, 158, 11, 0.24);
+      transform: translateY(-2px);
     }
     .hand-card-btn.is-disabled, .hand-card-btn:disabled {
-      opacity: 0.42; cursor: not-allowed; filter: grayscale(0.35);
+      opacity: 0.44; cursor: not-allowed; filter: grayscale(0.42);
     }
     .hand-card-head {
+      position: relative; z-index: 1;
       display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0;
     }
     .hand-hotkey {
       width: 15px; height: 15px; flex-shrink: 0; border-radius: 4px;
-      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.24);
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 9px; font-weight: 800; color: #e2e8f0;
     }
     .hand-mon-icon {
-      width: 20px; height: 20px; flex-shrink: 0; object-fit: contain;
+      width: 22px; height: 22px; flex-shrink: 0; object-fit: contain;
       image-rendering: pixelated; image-rendering: crisp-edges;
-      background: rgba(15, 23, 42, 0.65); border-radius: 5px;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 6px;
     }
-    .hand-move-title {
-      flex: 1; min-width: 0; font-size: 11px; font-weight: 800;
+    .hand-card-owner {
+      font-size: 9px; font-weight: 700; color: var(--text-secondary);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .hand-card-seals {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
+    }
+    .hand-card-body {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: space-between; gap: 5px; width: 100%; min-width: 0;
+    }
+    .hand-move-title {
+      flex: 1; min-width: 0; font-size: 11px; font-weight: 800; letter-spacing: 0.01em;
+      display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hand-move-name {
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
     .hand-card-foot {
-      display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%;
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: space-between; gap: 5px; width: 100%;
+      padding-top: 3px; border-top: 1px solid rgba(255, 255, 255, 0.09);
       font-size: 10px; color: var(--text-secondary);
     }
+    .hand-power-meta {
+      font-weight: 700; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hand-card-status {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .hand-card-status.is-selected { color: #fde68a; }
+    .hand-card-status.is-locked { color: #fda4af; }
+    .hand-card-status.is-ready { color: #94a3b8; }
     .hand-order-pill {
-      padding: 1px 5px; border-radius: 4px; font-size: 9px; font-weight: 800;
-      background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.5);
+      padding: 1px 5px; border-radius: 4px; font-size: 9px; font-weight: 900;
+      background: rgba(16, 185, 129, 0.28); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.55);
       white-space: nowrap;
+    }
+    .hand-order-pill.is-picked {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.32), rgba(245, 158, 11, 0.28));
+      color: #fef08a; border-color: rgba(250, 204, 21, 0.78);
     }
     .hand-order-pill.is-last {
       background: rgba(245, 158, 11, 0.24); color: #fde68a; border-color: rgba(251, 191, 36, 0.5);
@@ -749,6 +836,7 @@
           </div>
 
           <div class="battle-player-hud">
+            <div id="battleChainExecBar" class="chain-exec-bar" style="display:none;"></div>
             <div class="battle-banner-row" style="padding:3px 8px;">
               <span style="font-size:10px;font-weight:700;color:var(--text-secondary);">SQUAD</span>
               <div id="playerMiniParty" class="mini-party-bar" title="Your Party Status"></div>
@@ -780,6 +868,7 @@
                 <button type="button" id="handConfirmBtn" class="primary-cta" style="min-height:28px;padding:4px 11px;font-size:11px;">Confirm (Z)</button>
               </div>
             </div>
+            <div id="battleChainBar" class="chain-bar" style="display:none;"></div>
             <div class="hand-main">
               <div id="battleHandGrid" class="hand-grid"></div>
               <div class="hand-side-col">
@@ -1308,6 +1397,15 @@
         GYM_PASS_HP_PENALTY: 0.10,
         VITAL_ORB_HEAL_PCT: 0.15,
         ARCANE_CHARM_FIRST_CARD_MULT: 1.10,
+        CHAIN: {
+          distinctTypesDmg: 0.15,
+          sameTypeDmg: 0.10,
+          samePokemonAtk: 0.10,
+          samePokemonSpd: 0.10,
+          samePokemonDef: 0.10,
+          noDamageTeamDef: 0.10,
+          distinctPokemonCrit: 0.10
+        },
         TRAINING_BAND_BENCH_MULT: 1.50,
         ADRENALINE_CORE_MULT: 1.15,
         GOLDEN_CROWN_XP_MULT: 1.20,
@@ -4053,7 +4151,71 @@
           }
           return this.biomeCache[ck] || this.cache[key] || null;
         },
-<<<<<<< Updated upstream
+        groundCache: new WeakMap(),
+        getGrounded(sprite) {
+          if (!sprite) return sprite;
+          if (this.groundCache.has(sprite)) return this.groundCache.get(sprite);
+          let out = sprite;
+          try {
+            const w = sprite.naturalWidth || sprite.width;
+            const h = sprite.naturalHeight || sprite.height;
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const cx = cv.getContext('2d', { willReadFrequently: true });
+            cx.imageSmoothingEnabled = false;
+            cx.drawImage(sprite, 0, 0);
+            const img = cx.getImageData(0, 0, w, h);
+            const d = img.data;
+            const colBottom = new Array(w).fill(-1);
+            let B = -1;
+            for (let x = 0; x < w; x++) {
+              for (let y = h - 1; y >= 0; y--) {
+                if (d[(y * w + x) * 4 + 3] > 40) { colBottom[x] = y; if (y > B) B = y; break; }
+              }
+            }
+            for (let x = 0; x < w; x++) {
+              const yb = colBottom[x];
+              if (yb < 0 || yb < B - 2) continue;
+              for (let k = 0; k < 4; k++) {
+                const y = yb - k;
+                if (y < 0) break;
+                const keep = k === 0 ? false
+                  : (k === 1 ? (x + y) % 4 === 0
+                  : (k === 2 ? (x + y) % 2 === 0
+                  : (x + y) % 4 !== 0));
+                if (!keep) d[(y * w + x) * 4 + 3] = 0;
+              }
+            }
+            cx.putImageData(img, 0, 0);
+            out = cv;
+          } catch (e) { out = sprite; }
+          this.groundCache.set(sprite, out);
+          return out;
+        },
+        footCache: new WeakMap(),
+        getFootRatio(sprite) {
+          if (!sprite) return 1;
+          if (this.footCache.has(sprite)) return this.footCache.get(sprite);
+          let ratio = 1;
+          try {
+            const w = sprite.naturalWidth || sprite.width;
+            const h = sprite.naturalHeight || sprite.height;
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const cx = cv.getContext('2d', { willReadFrequently: true });
+            cx.drawImage(sprite, 0, 0);
+            const d = cx.getImageData(0, 0, w, h).data;
+            let bottom = -1;
+            for (let y = h - 1; y >= 0 && bottom < 0; y--) {
+              for (let x = 0; x < w; x++) {
+                if (d[(y * w + x) * 4 + 3] > 40) { bottom = y; break; }
+              }
+            }
+            if (bottom >= 0) ratio = (bottom + 1) / h;
+          } catch (e) { ratio = 1; }
+          this.footCache.set(sprite, ratio);
+          return ratio;
+        },
         get(key) { return this.cache[key] || null; },
         getIconUrl(key) {
           if (this.iconDataUrls[key]) return this.iconDataUrls[key];
@@ -4072,74 +4234,6 @@
           }
           return '';
         }
-=======
-		groundCache: new WeakMap(),
-		getGrounded(sprite) {
-		  if (!sprite) return sprite;
-		  if (this.groundCache.has(sprite)) return this.groundCache.get(sprite);
-		  let out = sprite;
-		  try {
-			const w = sprite.naturalWidth || sprite.width;
-			const h = sprite.naturalHeight || sprite.height;
-			const cv = document.createElement('canvas');
-			cv.width = w; cv.height = h;
-			const cx = cv.getContext('2d', { willReadFrequently: true });
-			cx.imageSmoothingEnabled = false;
-			cx.drawImage(sprite, 0, 0);
-			const img = cx.getImageData(0, 0, w, h);
-			const d = img.data;
-			const colBottom = new Array(w).fill(-1);
-			let B = -1;
-			for (let x = 0; x < w; x++) {
-			  for (let y = h - 1; y >= 0; y--) {
-				if (d[(y * w + x) * 4 + 3] > 40) { colBottom[x] = y; if (y > B) B = y; break; }
-			  }
-			}
-			for (let x = 0; x < w; x++) {
-			  const yb = colBottom[x];
-			  if (yb < 0 || yb < B - 2) continue;
-			  for (let k = 0; k < 4; k++) {
-				const y = yb - k;
-				if (y < 0) break;
-				const keep = k === 0 ? false
-				  : (k === 1 ? (x + y) % 4 === 0
-				  : (k === 2 ? (x + y) % 2 === 0
-				  : (x + y) % 4 !== 0));
-				if (!keep) d[(y * w + x) * 4 + 3] = 0;
-			  }
-			}
-			cx.putImageData(img, 0, 0);
-			out = cv;
-		  } catch (e) { out = sprite; }
-		  this.groundCache.set(sprite, out);
-		  return out;
-		},
-		footCache: new WeakMap(),
-		getFootRatio(sprite) {
-		  if (!sprite) return 1;
-		  if (this.footCache.has(sprite)) return this.footCache.get(sprite);
-		  let ratio = 1;
-		  try {
-			const w = sprite.naturalWidth || sprite.width;
-			const h = sprite.naturalHeight || sprite.height;
-			const cv = document.createElement('canvas');
-			cv.width = w; cv.height = h;
-			const cx = cv.getContext('2d', { willReadFrequently: true });
-			cx.drawImage(sprite, 0, 0);
-			const d = cx.getImageData(0, 0, w, h).data;
-			let bottom = -1;
-			for (let y = h - 1; y >= 0 && bottom < 0; y--) {
-			  for (let x = 0; x < w; x++) {
-				if (d[(y * w + x) * 4 + 3] > 40) { bottom = y; break; }
-			  }
-			}
-			if (bottom >= 0) ratio = (bottom + 1) / h;
-		  } catch (e) { ratio = 1; }
-		  this.footCache.set(sprite, ratio);
-		  return ratio;
-		},
-        get(key) { return this.cache[key] || null; }
->>>>>>> Stashed changes
       };
 
       /* =========================================================================
@@ -6967,10 +7061,11 @@
           this.mulliganUsed = false;
           this.handCursor = 0;
           this.actionsRequired = 1;
-          this.manualTargetSlot = null;
+          this.roundTargetSlot = null;
           this.swapSourceSlot = 0;
           this.targetCursor = 0;
           this.plannedPlayerActions = [];
+          this.chainBuffs = { chains: [], dmgPct: 0, critPts: 0, perMon: {}, teamDef: 0 };
           this.forcedSwitch = false;
           this.pendingReplacementSlots = [];
           this.battleEnded = false;
@@ -7343,11 +7438,70 @@
           return c >= 0 ? (2 + c) / 2 : 2 / (2 - c);
         }
 
+        evaluateChains(actions) {
+          const empty = { chains: [], dmgPct: 0, critPts: 0, perMon: {}, teamDef: 0 };
+          if (this.actionsRequired !== 3 || this.getAliveSlots(false).length < 3) return empty;
+          if (!Array.isArray(actions) || actions.length !== 3) return empty;
+          if (!actions.every((a) => a && a.kind === 'move' && a.move)) return empty;
+
+          const chains = [];
+          let dmgPct = 0;
+          let critPts = 0;
+          const perMon = {};
+          let teamDef = 0;
+
+          const types = actions.map((a) => a.move.type);
+          const uniqueTypes = new Set(types);
+          const slots = actions.map((a) => a.slot);
+          const uniqueSlots = new Set(slots);
+
+          if (uniqueTypes.size === 3) {
+            dmgPct += TUNING.CHAIN.distinctTypesDmg;
+            chains.push({ id: 'distinct_types', name: 'Trinity Arts', desc: '+15% DMG (3 Types)' });
+          }
+          if (uniqueTypes.size === 1) {
+            dmgPct += TUNING.CHAIN.sameTypeDmg;
+            chains.push({ id: 'same_type', name: 'Mono-Type Chain', desc: '+10% DMG (Same Type)', type: types[0] });
+          }
+          if (uniqueSlots.size === 1) {
+            const slot = slots[0];
+            const mon = this.getSlotMon(false, slot);
+            if (mon && mon.hp > 0 && mon.uid) {
+              if (!perMon[mon.uid]) perMon[mon.uid] = { atk: 0, spd: 0, def: 0 };
+              perMon[mon.uid].atk += TUNING.CHAIN.samePokemonAtk;
+              perMon[mon.uid].spd += TUNING.CHAIN.samePokemonSpd;
+              perMon[mon.uid].def += TUNING.CHAIN.samePokemonDef;
+              chains.push({ id: 'same_pokemon', name: 'Brave Chain', desc: `${mon.name} +10% ATK/SPD/DEF`, slot, monUid: mon.uid });
+            }
+          }
+          if (actions.every((a) => (a.move.power || 0) === 0)) {
+            teamDef += TUNING.CHAIN.noDamageTeamDef;
+            chains.push({ id: 'no_damage', name: 'Aegis Chain', desc: '+10% Team DEF (3 Status)' });
+          }
+          if (uniqueSlots.size === 3) {
+            critPts += TUNING.CHAIN.distinctPokemonCrit;
+            chains.push({ id: 'distinct_pokemon', name: 'Tactical Chain', desc: '+10% Crit (3 Pokémon)' });
+          }
+
+          return { chains, dmgPct, critPts, perMon, teamDef };
+        }
+
+        getChainPreview() {
+          return this.evaluateChains(this.plannedPlayerActions);
+        }
+
         getEffectiveSpeed(mon, isPlayer = false) {
           let spd = mon.spd * this.getStatMultiplier(mon.spdStage || 0);
           if (mon.status === 'PAR') spd *= 0.5;
           if (isPlayer && hasRelic('adrenaline_core') && mon.hp < mon.maxHp * 0.5) {
             spd *= TUNING.ADRENALINE_CORE_MULT;
+          }
+          if (isPlayer) {
+            const buffs = this.subState === 'CARD_MENU' ? this.getChainPreview() : this.chainBuffs;
+            const isActive = !!mon && mon.hp > 0 && this.playerSlots.some((idx) => idx !== null && idx !== undefined && game.party[idx] === mon);
+            if (isActive && buffs?.perMon?.[mon.uid]?.spd) {
+              spd *= (1 + buffs.perMon[mon.uid].spd);
+            }
           }
           return spd;
         }
@@ -7356,6 +7510,9 @@
           if (!attacker || !defender || !move || !move.power || move.cat === 'atk_down' || move.cat === 'par' || move.cat === 'atk_up' || move.cat === 'def_down') {
             return { min: 0, max: 0, eff: 1, levitated: false, isStatus: true };
           }
+          const buffs = this.subState === 'CARD_MENU' ? this.getChainPreview() : this.chainBuffs;
+          const isActivePlayerMon = (m) => !!m && m.hp > 0 && this.playerSlots.some((idx) => idx !== null && idx !== undefined && game.party[idx] === m);
+
           let atk = attacker.atk * this.getStatMultiplier(attacker.atkStage || 0);
           const abAtk = ABILITIES[attacker.ability];
           const abDef = ABILITIES[defender.ability];
@@ -7363,7 +7520,13 @@
           if (attacker.status === 'BRN' && !abAtk?.ignoresBurnDrop) atk *= TUNING.BURN_ATK_MULT;
           if (attacker.heldItem === 'choice_band') atk *= TUNING.CHOICE_BAND_MULT;
 
-          const def = defender.def * this.getStatMultiplier(defender.defStage || 0);
+          let def = defender.def * this.getStatMultiplier(defender.defStage || 0);
+          if (!isPlayerActor && buffs && isActivePlayerMon(defender)) {
+            const monDef = buffs.perMon?.[defender.uid]?.def || 0;
+            const teamDef = buffs.teamDef || 0;
+            def *= (1 + monDef + teamDef);
+          }
+
           const stab = attacker.types.includes(move.type) ? 1.5 : 1.0;
           const rawEff = getTypeEffectiveness(move.type, defender.types);
           let eff = rawEff;
@@ -7386,6 +7549,10 @@
             if (hasRelic('adrenaline_core') && attacker.hp < attacker.maxHp * 0.5) extraMult *= TUNING.ADRENALINE_CORE_MULT;
             if ((this.isGym || this.isElite || this.isChampion) && hasRelic('golden_crown')) extraMult *= TUNING.GOLDEN_CROWN_BOSS_DMG_MULT;
             if (arcaneFirst && hasRelic('arcane_charm')) extraMult *= TUNING.ARCANE_CHARM_FIRST_CARD_MULT;
+            if (buffs && isActivePlayerMon(attacker)) {
+              const monAtk = buffs.perMon?.[attacker.uid]?.atk || 0;
+              extraMult *= (1 + (buffs.dmgPct || 0) + monAtk);
+            }
           } else if (eff >= 2 && hasRelic('elemental_cloak')) {
             extraMult *= TUNING.ELEMENTAL_CLOAK_SE_MULT;
           }
@@ -7397,7 +7564,13 @@
         }
 
         calculateDamage(attacker, defender, move, isPlayerActor = true, spreadMult = 1.0, arcaneFirst = false) {
-          const critChance = (isPlayerActor && hasRelic('scope_lens')) ? TUNING.SCOPE_LENS_CRIT_CHANCE : TUNING.CRIT_CHANCE;
+          const buffs = this.subState === 'CARD_MENU' ? this.getChainPreview() : this.chainBuffs;
+          const isActivePlayerMon = (m) => !!m && m.hp > 0 && this.playerSlots.some((idx) => idx !== null && idx !== undefined && game.party[idx] === m);
+
+          let critChance = (isPlayerActor && hasRelic('scope_lens')) ? TUNING.SCOPE_LENS_CRIT_CHANCE : TUNING.CRIT_CHANCE;
+          if (isPlayerActor && buffs && isActivePlayerMon(attacker)) {
+            critChance += (buffs.critPts || 0);
+          }
           const isCrit = Math.random() < critChance;
           const atkS = isCrit && attacker.atkStage < 0 ? 0 : attacker.atkStage;
           const defS = isCrit && defender.defStage > 0 ? 0 : defender.defStage;
@@ -7409,7 +7582,13 @@
           if (attacker.status === 'BRN' && !abAtk?.ignoresBurnDrop) atk *= TUNING.BURN_ATK_MULT;
           if (attacker.heldItem === 'choice_band') atk *= TUNING.CHOICE_BAND_MULT;
 
-          const def = defender.def * this.getStatMultiplier(defS);
+          let def = defender.def * this.getStatMultiplier(defS);
+          if (!isPlayerActor && buffs && isActivePlayerMon(defender)) {
+            const monDef = buffs.perMon?.[defender.uid]?.def || 0;
+            const teamDef = buffs.teamDef || 0;
+            def *= (1 + monDef + teamDef);
+          }
+
           const stab = attacker.types.includes(move.type) ? 1.5 : 1.0;
           const rawEff = getTypeEffectiveness(move.type, defender.types);
           let eff = rawEff;
@@ -7435,6 +7614,10 @@
             if (hasRelic('adrenaline_core') && attacker.hp < attacker.maxHp * 0.5) extraMult *= TUNING.ADRENALINE_CORE_MULT;
             if ((this.isGym || this.isElite || this.isChampion) && hasRelic('golden_crown')) extraMult *= TUNING.GOLDEN_CROWN_BOSS_DMG_MULT;
             if (arcaneFirst && hasRelic('arcane_charm')) extraMult *= TUNING.ARCANE_CHARM_FIRST_CARD_MULT;
+            if (buffs && isActivePlayerMon(attacker)) {
+              const monAtk = buffs.perMon?.[attacker.uid]?.atk || 0;
+              extraMult *= (1 + (buffs.dmgPct || 0) + monAtk);
+            }
           } else {
             if (eff >= 2 && hasRelic('elemental_cloak')) extraMult *= TUNING.ELEMENTAL_CLOAK_SE_MULT;
           }
@@ -7683,7 +7866,6 @@
           const aliveP = this.getAliveSlots(false);
           this.mulliganUsed = true;
           this.plannedPlayerActions = [];
-          this.manualTargetSlot = null;
           this.handCursor = 0;
           if (this.drawPhase === 1) {
             const { draw1, draw2 } = this.buildSplitDraw(cards, aliveP);
@@ -7715,7 +7897,7 @@
         getSlotMaxPicks(slot) {
           const mon = this.getSlotMon(false, slot);
           if (!mon || mon.hp <= 0) return 0;
-          return mon.heldItem === 'choice_band' ? 1 : 2;
+          return mon.heldItem === 'choice_band' ? 1 : 3;
         }
 
         getSlotQueuedCount(slot) {
@@ -7741,40 +7923,44 @@
           return this.hand[Math.max(0, Math.min(this.hand.length - 1, this.handCursor || 0))];
         }
 
+        getNextRightAliveEnemySlot(fromSlot = -1) {
+          const alive = this.getAliveSlots(true);
+          if (alive.length === 0) return 0;
+          const cur = (fromSlot === null || fromSlot === undefined) ? -1 : fromSlot;
+          for (const s of alive) {
+            if (s.slot > cur) return s.slot;
+          }
+          return alive[0].slot;
+        }
+
         getTargetPreviewSlot() {
           const aliveFoes = this.getAliveSlots(true);
           if (aliveFoes.length === 0) return 0;
-          if (this.manualTargetSlot !== null && aliveFoes.some((s) => s.slot === this.manualTargetSlot)) {
-            return this.manualTargetSlot;
+          if (this.roundTargetSlot !== null && this.roundTargetSlot !== undefined && aliveFoes.some((s) => s.slot === this.roundTargetSlot)) {
+            return this.roundTargetSlot;
           }
-          const card = this.getFocusedCard();
-          if (card) {
-            if (card.move.spread && aliveFoes.length > 1) return -1;
-            const mon = this.getSlotMon(false, card.slot);
-            if (mon && mon.hp > 0) return this.pickBestTargetSlotForPlayer(mon, card.move, aliveFoes);
-          }
-          return aliveFoes[0].slot;
+          this.roundTargetSlot = this.getNextRightAliveEnemySlot(this.roundTargetSlot);
+          return this.roundTargetSlot;
         }
 
         setTargetSlot(slot) {
           const aliveFoes = this.getAliveSlots(true);
           if (!aliveFoes.some((s) => s.slot === slot)) return;
-          this.manualTargetSlot = slot;
+          this.roundTargetSlot = slot;
           this.targetCursor = slot;
+          for (const act of (this.plannedPlayerActions || [])) {
+            if (act.kind === 'move' && !act.move?.spread && (act.move?.power || 0) > 0) {
+              act.targetSlot = slot;
+            }
+          }
           SoundFX.cursor();
         }
 
         cycleFocusedTarget() {
           const aliveFoes = this.getAliveSlots(true);
           if (aliveFoes.length <= 1) return;
-          const order = aliveFoes.map((s) => s.slot);
-          const cur = this.getTargetPreviewSlot();
-          let idx = order.indexOf(cur);
-          if (idx < 0) idx = 0;
-          const next = order[(idx + 1) % order.length];
-          this.manualTargetSlot = next;
-          this.targetCursor = next;
-          SoundFX.cursor();
+          const next = this.getNextRightAliveEnemySlot(this.roundTargetSlot);
+          this.setTargetSlot(next);
         }
 
         isCardPlayable(card) {
@@ -7788,7 +7974,7 @@
           const used = this.getSlotMoveCount(card.slot);
           const maxPicks = this.getSlotMaxPicks(card.slot);
           if (used >= maxPicks) {
-            return { ok: false, reason: mon.heldItem === 'choice_band' ? 'CHOICE 1/TURN' : 'MAX 2/TURN' };
+            return { ok: false, reason: mon.heldItem === 'choice_band' ? 'CHOICE 1/TURN' : `MAX ${maxPicks}/TURN` };
           }
           return { ok: true, isSecondAction: used >= 1 };
         }
@@ -7810,10 +7996,16 @@
           }
           this.actionsRequired = Math.min(3, aliveP.length);
           this.plannedPlayerActions = [];
+          this.chainBuffs = { chains: [], dmgPct: 0, critPts: 0, perMon: {}, teamDef: 0 };
           this.handCursor = 0;
-          this.manualTargetSlot = null;
+          const prevTarget = this.roundTargetSlot;
+          if (prevTarget !== null && prevTarget !== undefined && aliveE.some((s) => s.slot === prevTarget)) {
+            this.roundTargetSlot = prevTarget;
+          } else {
+            this.roundTargetSlot = this.getNextRightAliveEnemySlot(prevTarget);
+          }
           this.swapSourceSlot = aliveP[0].slot;
-          this.targetCursor = aliveE[0].slot;
+          this.targetCursor = this.roundTargetSlot;
           this.subState = 'CARD_MENU';
         }
 
@@ -7825,6 +8017,14 @@
           const existingIdx = this.plannedPlayerActions.findIndex((a) => a.kind === 'move' && a.cardId === card.cardId);
           if (existingIdx >= 0) {
             this.plannedPlayerActions.splice(existingIdx, 1);
+            const seenMovesBySlot = new Map();
+            for (const act of this.plannedPlayerActions) {
+              if (act.kind === 'move') {
+                const prev = seenMovesBySlot.get(act.slot) || 0;
+                act.goLast = prev >= 1;
+                seenMovesBySlot.set(act.slot, prev + 1);
+              }
+            }
             SoundFX.cancel();
             return;
           }
@@ -7839,10 +8039,7 @@
           }
           const aliveFoes = this.getAliveSlots(true);
           if (aliveFoes.length === 0) return;
-          const p = this.getSlotMon(false, card.slot);
-          const targetSlot = (this.manualTargetSlot !== null && aliveFoes.some((s) => s.slot === this.manualTargetSlot))
-            ? this.manualTargetSlot
-            : this.pickBestTargetSlotForPlayer(p, card.move, aliveFoes);
+          const targetSlot = this.getTargetPreviewSlot();
           this.plannedPlayerActions.push({
             side: 'player',
             kind: 'move',
@@ -7853,7 +8050,6 @@
             targetSlot,
             goLast: !!check.isSecondAction
           });
-          this.manualTargetSlot = null;
           SoundFX.confirm();
         }
 
@@ -7871,6 +8067,7 @@
             this.pickHandCard(this.handCursor);
             return;
           }
+          this.chainBuffs = this.evaluateChains(this.plannedPlayerActions);
           SoundFX.confirm();
           this.resolveTurn();
         }
@@ -7926,6 +8123,7 @@
           fx.popScale = 0.15;
           fx.shake = 0; fx.flash = 0; fx.lunge = 0;
           const active = game.party[newIdx];
+          if (this.chainBuffs?.perMon && active?.uid) delete this.chainBuffs.perMon[active.uid];
           active.atkStage = 0; active.defStage = 0; active.spdStage = 0;
           active._flinched = false;
           active._faintHandled = false;
@@ -7955,14 +8153,17 @@
         clearDeadSlots() {
           for (let s = 0; s < 3; s++) {
             const p = this.getSlotMon(false, s);
-            if (p && p.hp <= 0) this.playerSlots[s] = null;
+            if (p && p.hp <= 0) {
+              if (this.chainBuffs?.perMon && p.uid) delete this.chainBuffs.perMon[p.uid];
+              this.playerSlots[s] = null;
+            }
             const e = this.getSlotMon(true, s);
             if (e && e.hp <= 0) this.enemySlots[s] = null;
           }
         }
 
         resolveTurn() {
-          const playerActions = [...this.plannedPlayerActions];
+          const playerActions = this.plannedPlayerActions.map((a, idx) => ({ ...a, planOrder: idx }));
           this.plannedPlayerActions = [];
           this.subState = 'EXEC_QUEUE';
 
@@ -8096,6 +8297,9 @@
               const sa = ma && ma.hp > 0 ? this.getEffectiveSpeed(ma, a.side === 'player') : -1;
               const sb = mb && mb.hp > 0 ? this.getEffectiveSpeed(mb, b.side === 'player') : -1;
               if (sa !== sb) return sb - sa;
+              if (a.goLast && b.goLast && a.side === 'player' && b.side === 'player') {
+                return (a.planOrder ?? 0) - (b.planOrder ?? 0);
+              }
               return a.tieRand - b.tieRand;
             });
 
@@ -8125,7 +8329,10 @@
               const prefix = isPlayerActor ? '' : 'Foe ';
               steps.push({ type: 'message', text: `${prefix}${actor.name}'s Quick Claw let it move first!` });
             }
-            steps.push(...this.buildAttackActionSteps(actor, act.slot, act.move, isPlayerActor, act.targetSlot, movedFirst, arcaneFirst));
+            const reqTarget = isPlayerActor
+              ? ((!act.move.spread && (act.move.power || 0) > 0) ? this.roundTargetSlot : act.targetSlot)
+              : act.targetSlot;
+            steps.push(...this.buildAttackActionSteps(actor, act.slot, act.move, isPlayerActor, reqTarget, movedFirst, arcaneFirst));
             steps.push(...this.buildFaintProcessSteps(actor));
             steps.push({ type: 'action', fn: runNextAttack });
             this.prependSteps(steps);
@@ -8159,8 +8366,18 @@
             targets = aliveOpps;
           } else {
             const direct = aliveOpps.find((o) => o.slot === requestedTargetSlot);
-            const chosen = direct || aliveOpps[Math.floor(Math.random() * aliveOpps.length)];
-            targets = [chosen];
+            if (isPlayerActor) {
+              const nextSlot = direct ? direct.slot : this.getNextRightAliveEnemySlot(requestedTargetSlot);
+              const chosen = direct || aliveOpps.find((o) => o.slot === nextSlot) || aliveOpps[0];
+              if (!direct && (move.power || 0) > 0) {
+                this.roundTargetSlot = chosen.slot;
+                this.targetCursor = chosen.slot;
+              }
+              targets = [chosen];
+            } else {
+              const chosen = direct || aliveOpps[Math.floor(Math.random() * aliveOpps.length)];
+              targets = [chosen];
+            }
           }
 
           if (arcaneFirst && move.power > 0) {
@@ -8506,6 +8723,7 @@
                   } else {
                     p._faintHandled = true;
                     this.deckNeedsReset = true;
+                    if (this.chainBuffs?.perMon && p.uid) delete this.chainBuffs.perMon[p.uid];
                     faintSteps.push({ type: 'action', fn: () => { SoundFX.faint(); this.playerSlotFx[s].faintDrop = 1; } });
                     faintSteps.push({ type: 'wait', duration: 280, elapsed: 0 });
                     faintSteps.push({ type: 'message', text: `${p.name} fainted!` });
@@ -8783,7 +9001,10 @@
               if (this.battleEnded) return;
               for (let s = 0; s < 3; s++) {
                 const p = this.getSlotMon(false, s);
-                if (p && p.hp <= 0) this.playerSlots[s] = null;
+                if (p && p.hp <= 0) {
+                  if (this.chainBuffs?.perMon && p.uid) delete this.chainBuffs.perMon[p.uid];
+                  this.playerSlots[s] = null;
+                }
               }
               const aliveBench = this.getAliveBenchIndices(false);
               const vacantSlots = [];
@@ -8875,13 +9096,11 @@
             if (action === 'ArrowLeft') {
               if (count > 0) {
                 this.handCursor = (this.handCursor - 1 + count) % count;
-                this.manualTargetSlot = null;
                 SoundFX.cursor();
               }
             } else if (action === 'ArrowRight') {
               if (count > 0) {
                 this.handCursor = (this.handCursor + 1) % count;
-                this.manualTargetSlot = null;
                 SoundFX.cursor();
               }
             } else if (action === 'ArrowUp' || action === 'ArrowDown') {
@@ -8890,7 +9109,6 @@
                 const next = this.handCursor ^ cols;
                 if (next < count) {
                   this.handCursor = next;
-                  this.manualTargetSlot = null;
                   SoundFX.cursor();
                 }
               }
@@ -8994,6 +9212,7 @@
         selectedDexId: DRAFTABLE_IDS[0],
         toastTimer: null,
         lastHandSig: '',
+        lastChainExecSig: '',
         lastMiniPartySig: '',
         lastSlotSigs: ['', '', '', '', '', ''],
         lastDraftSig: '',
@@ -10841,6 +11060,41 @@
               }
             }
 
+            const execChainActive = b.subState !== 'CARD_MENU' && !!(b.chainBuffs && b.chainBuffs.chains && b.chainBuffs.chains.length > 0);
+            const execBuffs = execChainActive ? b.chainBuffs : null;
+            const formatChainBadge = (ch) => {
+              if (!ch) return '';
+              if (ch.id === 'distinct_types') return `<span class="chain-badge is-rainbow">&#10022; RAINBOW +15% DMG</span>`;
+              if (ch.id === 'same_type') {
+                const tIco = ch.type && TYPE_ICONS[ch.type] ? `${TYPE_ICONS[ch.type]} ` : '';
+                return `<span class="chain-badge is-same-type">&#10022; ${tIco}SAME TYPE +10% DMG</span>`;
+              }
+              if (ch.id === 'same_pokemon') {
+                const monTitle = ch.desc ? ch.desc.split(' +')[0] : 'THIS POKÉMON';
+                return `<span class="chain-badge is-brave" title="${ch.desc || ''}">&#10022; ${monTitle.toUpperCase()} ONLY +10% ATK/SPD/DEF</span>`;
+              }
+              if (ch.id === 'no_damage') return `<span class="chain-badge is-aegis">&#10022; TEAM +10% DEF</span>`;
+              if (ch.id === 'distinct_pokemon') return `<span class="chain-badge is-tactical">&#10022; DIFFERENT POKÉMON +10% CRIT</span>`;
+              return `<span class="chain-badge">&#10022; ${ch.name}</span>`;
+            };
+
+            const execChainSig = execBuffs
+              ? execBuffs.chains.map((ch) => `${ch.id}:${ch.type || ''}:${ch.monUid || ''}`).join(',')
+              : '';
+            if (this.lastChainExecSig !== execChainSig) {
+              this.lastChainExecSig = execChainSig;
+              const execBar = this.el('battleChainExecBar');
+              if (execBar) {
+                if (execBuffs && execBuffs.chains.length > 0) {
+                  execBar.style.display = 'flex';
+                  execBar.innerHTML = `<span class="chain-bar-label">CHAIN</span>${execBuffs.chains.map(formatChainBadge).join('')}`;
+                } else {
+                  execBar.style.display = 'none';
+                  execBar.innerHTML = '';
+                }
+              }
+            }
+
             // Player Slot Cards (0..2)
             for (let s = 0; s < 3; s++) {
               const card = this.el(`playerSlotCard${s}`);
@@ -10854,7 +11108,13 @@
               const isActing = activePlanSlot === s && mon.hp > 0;
               card.className = `glass-card slot-card${mon.hp <= 0 ? ' is-fainted' : ''}${isActing ? ' is-acting' : ''}`;
 
-              const sig = `${mon.uid}:${mon.hp}:${mon.maxHp}:${mon.level}:${mon.levelProgress || 0}:${mon.status || ''}:${mon.nature}:${mon.ability}:${mon.heldItem || ''}:${cb}`;
+              const monPer = execBuffs && mon.hp > 0 ? execBuffs.perMon?.[mon.uid] : null;
+              const hasTeamDmg = !!(execBuffs && mon.hp > 0 && execBuffs.dmgPct > 0);
+              const hasTeamCrit = !!(execBuffs && mon.hp > 0 && execBuffs.critPts > 0);
+              const hasTeamDef = !!(execBuffs && mon.hp > 0 && execBuffs.teamDef > 0);
+              const hasChainIcon = !!(monPer || hasTeamDmg || hasTeamCrit || hasTeamDef);
+
+              const sig = `${mon.uid}:${mon.hp}:${mon.maxHp}:${mon.level}:${mon.levelProgress || 0}:${mon.status || ''}:${mon.nature}:${mon.ability}:${mon.heldItem || ''}:${cb}:${hasChainIcon ? 1 : 0}:${monPer ? 1 : 0}:${execBuffs ? execBuffs.dmgPct : 0}:${execBuffs ? execBuffs.critPts : 0}:${execBuffs ? execBuffs.teamDef : 0}`;
               if (this.lastSlotSigs[3 + s] !== sig) {
                 this.lastSlotSigs[3 + s] = sig;
                 const pRatio = Math.max(0, Math.min(1, mon.hp / mon.maxHp));
@@ -10864,13 +11124,22 @@
                 const parHtml = mon.status
                   ? `<span class="status-par${mon.status === 'BRN' ? ' is-brn' : ''}">${mon.status}</span>`
                   : '';
+                let chainIconHtml = '';
+                if (hasChainIcon) {
+                  const tips = [];
+                  if (hasTeamDmg) tips.push(`+${Math.round(execBuffs.dmgPct * 100)}% DMG`);
+                  if (hasTeamCrit) tips.push(`+${Math.round(execBuffs.critPts * 100)}% CRIT`);
+                  if (hasTeamDef) tips.push(`+${Math.round(execBuffs.teamDef * 100)}% TEAM DEF`);
+                  if (monPer) tips.push(`+10% ATK/SPD/DEF`);
+                  chainIconHtml = `<span class="player-chain-badge" title="Active Chain: ${tips.join(' · ')}">&#10022;${monPer ? ' +10%' : ''}</span>`;
+                }
                 const pNat = NATURES[mon.nature]?.name || '';
                 const pAb = ABILITIES[mon.ability]?.name || '';
                 const pHeld = (mon.heldItem && HELD_ITEMS[mon.heldItem]) ? `${HELD_ITEM_ICONS[mon.heldItem] || ''}${HELD_ITEMS[mon.heldItem].name}` : '';
                 const subText = [pNat, pAb, pHeld].filter(Boolean).join(' · ');
                 card.innerHTML = `
                   <div class="status-head">
-                    <div class="status-name-wrap"><span class="status-name">${mon.name}</span>${progBadge}${parHtml}</div>
+                    <div class="status-name-wrap"><span class="status-name">${mon.name}</span>${progBadge}${parHtml}${chainIconHtml}</div>
                     <span class="status-lv tabular">Lv.${mon.level}</span>
                   </div>
                   <div class="slot-types-row">${this.renderTypeBadges(mon.types)}</div>
@@ -10893,25 +11162,28 @@
 
             if (b.subState === 'CARD_MENU') {
               const aliveFoes = b.getAliveSlots(true);
+              const alivePlayers = b.getAliveSlots(false);
               const totalDeck = b.buildDeckFromActives().length;
               const queued = b.plannedPlayerActions;
               const queuedCount = queued.length;
               const hasArcane = hasRelic('arcane_charm');
-              const firstQueuedMove = queued.find((a) => a.kind === 'move');
+              const chainPreview = b.getChainPreview();
 
               const handSig = [
                 b.drawPhase,
                 b.mulliganUsed ? 1 : 0,
                 b.handCursor,
-                b.manualTargetSlot === null ? 'auto' : b.manualTargetSlot,
+                b.roundTargetSlot === null ? 'auto' : b.roundTargetSlot,
                 b.actionsRequired,
+                alivePlayers.length,
                 totalDeck,
                 scholar ? 1 : 0,
                 cb ? 1 : 0,
                 hasArcane ? 1 : 0,
+                chainPreview.chains.map((c) => c.id).join(','),
                 b.hand.map((c) => {
                   const m = b.getSlotMon(false, c.slot);
-                  return `${c.cardId}:${m?.hp || 0}:${m?.atkStage || 0}:${m?.status || ''}:${SpriteGenerator.getIconUrl(m?.frontSprite || '') ? 1 : 0}`;
+                  return `${c.cardId}:${m?.hp || 0}:${m?.atkStage || 0}:${m?.spdStage || 0}:${m?.status || ''}:${SpriteGenerator.getIconUrl(m?.frontSprite || '') ? 1 : 0}`;
                 }).join(','),
                 queued.map((a) => `${a.kind}:${a.cardId || ''}:${a.slot ?? ''}:${a.itemId || ''}:${a.benchIdx ?? ''}:${a.targetSlot ?? ''}:${a.goLast ? 1 : 0}`).join(','),
                 aliveFoes.map((s) => `${s.slot}:${s.mon.uid}:${s.mon.hp}:${s.mon.defStage || 0}:${s.mon.status || ''}`).join(',')
@@ -10925,6 +11197,29 @@
                   ? `Pick ${rem} action${rem > 1 ? 's' : ''} (${queuedCount}/${b.actionsRequired})`
                   : `Ready (${queuedCount}/${b.actionsRequired}) · Confirm (Z) or Undo (X)`;
 
+                // Predicted execution order across selected move cards (matches resolveTurn without random Quick Claw)
+                const predOrderByCardId = new Map();
+                const queuedMoves = queued
+                  .map((act, planIdx) => ({ act, planIdx }))
+                  .filter((x) => x.act.kind === 'move');
+                queuedMoves.sort((aAct, bAct) => {
+                  const ga = aAct.act.goLast ? 1 : 0;
+                  const gb = bAct.act.goLast ? 1 : 0;
+                  if (ga !== gb) return ga - gb;
+                  const pa = aAct.act.move.prio || 0;
+                  const pb = bAct.act.move.prio || 0;
+                  if (pa !== pb) return pb - pa;
+                  const ma = b.getSlotMon(false, aAct.act.slot);
+                  const mb = b.getSlotMon(false, bAct.act.slot);
+                  const sa = ma && ma.hp > 0 ? b.getEffectiveSpeed(ma, true) : -1;
+                  const sb = mb && mb.hp > 0 ? b.getEffectiveSpeed(mb, true) : -1;
+                  if (sa !== sb) return sb - sa;
+                  return aAct.planIdx - bAct.planIdx;
+                });
+                queuedMoves.forEach((x, rank) => {
+                  predOrderByCardId.set(x.act.cardId, rank + 1);
+                });
+
                 const pills = this.el('handQueuePills');
                 pills.innerHTML = '';
                 queued.forEach((act, i) => {
@@ -10932,14 +11227,33 @@
                   chip.className = `hand-queue-chip${act.goLast ? ' is-last' : ''}`;
                   if (act.kind === 'move') {
                     const mon = b.getSlotMon(false, act.slot);
-                    chip.textContent = `${i + 1}. ${mon?.name?.slice(0, 6) || 'MON'} · ${act.move.name}${act.goLast ? ' [LAST]' : ''}`;
+                    const predRank = predOrderByCardId.get(act.cardId) || (i + 1);
+                    chip.textContent = `#${predRank} ${mon?.name?.slice(0, 6) || 'MON'} · ${act.move.name}${act.goLast ? ' [LAST]' : ''}`;
                   } else if (act.kind === 'swap') {
-                    chip.textContent = `${i + 1}. SWAP #${act.slot + 1}→${game.party[act.benchIdx]?.name?.slice(0, 6) || ''}`;
+                    chip.textContent = `SWAP #${act.slot + 1}→${game.party[act.benchIdx]?.name?.slice(0, 6) || ''}`;
                   } else {
-                    chip.textContent = `${i + 1}. BAG · ${ITEMS[act.itemId]?.name || act.itemId}`;
+                    chip.textContent = `BAG · ${ITEMS[act.itemId]?.name || act.itemId}`;
                   }
                   pills.appendChild(chip);
                 });
+
+                const chainBar = this.el('battleChainBar');
+                if (chainBar) {
+                  if (alivePlayers.length < 3) {
+                    chainBar.style.display = 'none';
+                    chainBar.className = 'chain-bar';
+                    chainBar.innerHTML = '';
+                  } else {
+                    chainBar.style.display = 'flex';
+                    if (chainPreview.chains.length > 0) {
+                      chainBar.className = 'chain-bar is-active';
+                      chainBar.innerHTML = `<span class="chain-bar-label">CHAINS</span>${chainPreview.chains.map(formatChainBadge).join('')}`;
+                    } else {
+                      chainBar.className = 'chain-bar';
+                      chainBar.innerHTML = `<span class="chain-bar-label" style="color:var(--text-secondary);">CHAINS</span><span class="chain-hint">Pick 3 cards matching the rules to trigger chains</span>`;
+                    }
+                  }
+                }
 
                 const tBtn = this.el('handTargetBtn');
                 if (aliveFoes.length <= 1) {
@@ -10965,7 +11279,6 @@
                 this.el('handMulliganBtn').disabled = !b.canUseMulligan();
                 this.el('handMulliganSub').textContent = b.mulliganUsed ? 'Used' : (totalDeck <= 6 ? 'Deck ≤6' : '1 Free');
 
-                const alivePlayers = b.getAliveSlots(false);
                 const hasRunAway = !b.isGym && !b.isElite && !b.isChampion && alivePlayers.some((s) => ABILITIES[s.mon.ability]?.onAllowRun);
                 this.el('handRunSub').textContent = (b.canRun || hasRunAway) ? 'Escape' : 'Trainer';
 
@@ -10979,17 +11292,14 @@
                   const qIdx = queued.findIndex((a) => a.kind === 'move' && a.cardId === card.cardId);
                   const isQueued = qIdx >= 0;
                   const qAct = isQueued ? queued[qIdx] : null;
+                  const predRank = isQueued ? (predOrderByCardId.get(card.cardId) || (qIdx + 1)) : 0;
                   const playCheck = b.isCardPlayable(card);
                   const isDisabled = !isQueued && (!playCheck.ok || queuedCount >= b.actionsRequired);
 
-                  const chosenTargetSlot = isQueued
-                    ? qAct.targetSlot
-                    : ((b.manualTargetSlot !== null && aliveFoes.some((s) => s.slot === b.manualTargetSlot))
-                        ? b.manualTargetSlot
-                        : b.pickBestTargetSlotForPlayer(mon, m, aliveFoes));
+                  const chosenTargetSlot = b.getTargetPreviewSlot();
                   const previewFoe = b.getSlotMon(true, chosenTargetSlot) || b.getActiveEnemy();
                   const spreadMult = (m.spread && aliveFoes.length > 1) ? TUNING.SPREAD_DAMAGE_MULT : 1.0;
-                  const arcaneFirst = hasArcane && (isQueued ? firstQueuedMove === qAct : !firstQueuedMove);
+                  const arcaneFirst = hasArcane && (isQueued ? predRank === 1 : queuedMoves.length === 0);
                   const est = b.estimateDamageRange(mon, previewFoe, m, true, spreadMult, arcaneFirst);
 
                   let effBadge = '';
@@ -11010,24 +11320,38 @@
                     : '';
 
                   const effLabel = b.getMoveEffectLabel(m);
-                  let metaRight = '';
-                  if (isQueued) {
-                    metaRight = `QUEUED #${qIdx + 1}`;
-                  } else if (!playCheck.ok) {
-                    metaRight = playCheck.reason;
-                  } else if (est.isStatus) {
-                    metaRight = 'STATUS';
+                  let powerMeta = '';
+                  if (est.isStatus) {
+                    powerMeta = effLabel;
                   } else if (est.eff === 0) {
-                    metaRight = '0 dmg';
+                    powerMeta = `${effLabel} · 0 dmg`;
                   } else {
-                    metaRight = `${est.min}–${est.max}${aliveFoes.length > 1 && !m.spread ? ` → #${chosenTargetSlot + 1}` : ' dmg'}`;
+                    powerMeta = `${effLabel} · ${est.min}–${est.max}${aliveFoes.length > 1 && !m.spread ? ` →#${chosenTargetSlot + 1}` : ''}`;
                   }
 
-                  let orderPill = '';
-                  if (isQueued && qAct.goLast) orderPill = `<span class="hand-order-pill is-last">LAST</span>`;
-                  else if (isQueued) orderPill = `<span class="hand-order-pill is-picked">#${qIdx + 1}</span>`;
-                  else if (playCheck.ok && playCheck.isSecondAction) orderPill = `<span class="hand-order-pill is-last">2ND·LAST</span>`;
-                  else if (arcaneFirst && m.power > 0) orderPill = `<span class="hand-order-pill" style="background:rgba(192,132,252,0.22);color:#e9d5ff;border:1px solid rgba(192,132,252,0.45);">+10%</span>`;
+                  let statusText = 'READY';
+                  let statusCls = 'is-ready';
+                  if (isQueued) {
+                    statusText = 'SELECTED';
+                    statusCls = 'is-selected';
+                  } else if (!playCheck.ok) {
+                    statusText = playCheck.reason;
+                    statusCls = 'is-locked';
+                  } else if (queuedCount >= b.actionsRequired) {
+                    statusText = 'HAND FULL';
+                    statusCls = 'is-locked';
+                  }
+
+                  const sealParts = [];
+                  if (isQueued) {
+                    sealParts.push(`<span class="hand-order-pill is-picked" title="Predicted execution order">#${predRank}</span>`);
+                    if (qAct.goLast) sealParts.push(`<span class="hand-order-pill is-last" title="2nd/3rd action of this Pokémon goes last">LAST</span>`);
+                  } else if (playCheck.ok && playCheck.isSecondAction) {
+                    sealParts.push(`<span class="hand-order-pill is-last">LAST</span>`);
+                  }
+                  if (arcaneFirst && m.power > 0) {
+                    sealParts.push(`<span class="hand-order-pill" style="background:rgba(192,132,252,0.22);color:#e9d5ff;border:1px solid rgba(192,132,252,0.45);">+10%</span>`);
+                  }
 
                   const iconUrl = SpriteGenerator.getIconUrl(mon?.frontSprite || '');
                   const iconHtml = iconUrl ? `<img class="hand-mon-icon" src="${iconUrl}" alt="${mon?.name || ''}" />` : '';
@@ -11035,18 +11359,24 @@
                   const btn = document.createElement('button');
                   btn.type = 'button';
                   btn.className = `hand-card-btn${b.handCursor === idx ? ' is-focused' : ''}${isQueued ? ' is-queued' : ''}${isDisabled ? ' is-disabled' : ''}`;
-                  btn.style.borderLeft = `3px solid ${tCol.bg}`;
-                  btn.style.background = `linear-gradient(135deg, ${tCol.bg}26, rgba(15,23,42,0.9))`;
+                  btn.style.borderTop = `3px solid ${tCol.bg}`;
+                  btn.style.background = isQueued
+                    ? `linear-gradient(155deg, ${tCol.bg}45, rgba(16,24,42,0.95) 60%, rgba(245,158,11,0.16))`
+                    : `linear-gradient(155deg, ${tCol.bg}2e, rgba(13,19,32,0.94) 65%, ${tCol.bg}14)`;
                   btn.innerHTML = `
                     <div class="hand-card-head">
                       <span class="hand-hotkey tabular">${idx + 1}</span>
                       ${iconHtml}
-                      <span class="hand-move-title">${m.name}${spreadTag}${effBadge}${cbCue}</span>
                       <span class="type-tag" style="background:${tCol.bg};color:${tCol.text};">${tIcon}${m.type}</span>
+                      <span class="hand-card-seals">${sealParts.join('')}</span>
+                    </div>
+                    <div class="hand-card-body">
+                      <span class="hand-move-title"><span class="hand-move-name">${m.name}</span>${spreadTag}${effBadge}${cbCue}</span>
+                      <span class="hand-card-owner">${mon?.name?.slice(0, 7) || ''}</span>
                     </div>
                     <div class="hand-card-foot tabular">
-                      <span>${effLabel}</span>
-                      <span style="display:inline-flex;align-items:center;gap:4px;">${orderPill}<span>${metaRight}</span></span>
+                      <span class="hand-power-meta">${powerMeta}</span>
+                      <span class="hand-card-status ${statusCls}">${statusText}</span>
                     </div>
                   `;
                   btn.addEventListener('click', () => {
@@ -11961,6 +12291,7 @@
         const stageWins = Array(capStage + 1).fill(0);
         const deathStages = [];
         let fullClears = 0;
+        let simMonUid = 1;
 
         const simScaleStat = (val, stg) => {
           const c = Math.max(-6, Math.min(6, stg));
@@ -11985,6 +12316,7 @@
           const sp = SPECIES[speciesId];
           const { ability } = rollAbilityForSpecies(speciesId);
           const mon = {
+            uid: `sim_${simMonUid++}`,
             speciesId, name: sp.name, types: [...sp.types], level,
             nature: rollNatureId(), ability, heldItem: null,
             maxHp: 1, hp: 1, atk: 5, def: 5, spd: 5,
@@ -12068,7 +12400,7 @@
           }
         };
 
-        const simHit = (atkMon, defMon, mv, isPlayerActor, isBoss, relics, stateFlags, movedFirst, spreadMult = 1.0, arcaneFirst = false) => {
+        const simHit = (atkMon, defMon, mv, isPlayerActor, isBoss, relics, stateFlags, movedFirst, spreadMult = 1.0, arcaneFirst = false, chainBuffs = null, activePlayerMons = null) => {
           if (atkMon._flinched) { atkMon._flinched = false; return; }
           if (atkMon.status === 'PAR' && Math.random() < 0.25) return;
           const accMult = ABILITIES[atkMon.ability]?.accMult || 1;
@@ -12088,7 +12420,11 @@
             return;
           }
 
-          const critChance = (isPlayerActor && relics.has('scope_lens')) ? TUNING.SCOPE_LENS_CRIT_CHANCE : TUNING.CRIT_CHANCE;
+          const isActivePlayerMon = (m) => !!m && m.hp > 0 && (!activePlayerMons || activePlayerMons.has(m));
+          let critChance = (isPlayerActor && relics.has('scope_lens')) ? TUNING.SCOPE_LENS_CRIT_CHANCE : TUNING.CRIT_CHANCE;
+          if (isPlayerActor && chainBuffs && isActivePlayerMon(atkMon)) {
+            critChance += (chainBuffs.critPts || 0);
+          }
           const isCrit = Math.random() < critChance;
           let a = simScaleStat(atkMon.atk, isCrit && atkMon.atkStage < 0 ? 0 : atkMon.atkStage);
           const abAtk = ABILITIES[atkMon.ability];
@@ -12097,7 +12433,12 @@
           if (atkMon.status === 'BRN' && !abAtk?.ignoresBurnDrop) a *= TUNING.BURN_ATK_MULT;
           if (atkMon.heldItem === 'choice_band') a *= TUNING.CHOICE_BAND_MULT;
 
-          const d = Math.max(1, simScaleStat(defMon.def, isCrit && defMon.defStage > 0 ? 0 : defMon.defStage));
+          let d = Math.max(1, simScaleStat(defMon.def, isCrit && defMon.defStage > 0 ? 0 : defMon.defStage));
+          if (!isPlayerActor && chainBuffs && isActivePlayerMon(defMon)) {
+            const monDef = chainBuffs.perMon?.[defMon.uid]?.def || 0;
+            const teamDef = chainBuffs.teamDef || 0;
+            d *= (1 + monDef + teamDef);
+          }
           const base = (((2 * atkMon.level) / 5 + 2) * (mv.power || 40) * (a / d)) / 50 + 2;
           const stab = atkMon.types.includes(mv.type) ? 1.5 : 1.0;
           let eff = getTypeEffectiveness(mv.type, defMon.types);
@@ -12116,6 +12457,10 @@
             if (relics.has('adrenaline_core') && atkMon.hp < atkMon.maxHp * 0.5) extra *= TUNING.ADRENALINE_CORE_MULT;
             if (isBoss && relics.has('golden_crown')) extra *= TUNING.GOLDEN_CROWN_BOSS_DMG_MULT;
             if (arcaneFirst && relics.has('arcane_charm')) extra *= TUNING.ARCANE_CHARM_FIRST_CARD_MULT;
+            if (chainBuffs && isActivePlayerMon(atkMon)) {
+              const monAtk = chainBuffs.perMon?.[atkMon.uid]?.atk || 0;
+              extra *= (1 + (chainBuffs.dmgPct || 0) + monAtk);
+            }
           } else if (eff >= 2 && relics.has('elemental_cloak')) {
             extra *= TUNING.ELEMENTAL_CLOAK_SE_MULT;
           }
@@ -12316,6 +12661,123 @@
           simShuffle(draw1);
           simShuffle(draw2);
           return { draw1, draw2 };
+        };
+
+        const simEvaluateChains = (chosenList, aliveP) => {
+          const empty = { chains: [], dmgPct: 0, critPts: 0, perMon: {}, teamDef: 0 };
+          if (!aliveP || aliveP.length < 3 || !Array.isArray(chosenList) || chosenList.length !== 3) return empty;
+          if (!chosenList.every((c) => c && c.card && c.card.move)) return empty;
+          const chains = [];
+          let dmgPct = 0;
+          let critPts = 0;
+          const perMon = {};
+          let teamDef = 0;
+          const types = chosenList.map((c) => c.card.move.type);
+          const uniqueTypes = new Set(types);
+          const slots = chosenList.map((c) => c.card.slot);
+          const uniqueSlots = new Set(slots);
+          if (uniqueTypes.size === 3) {
+            dmgPct += TUNING.CHAIN.distinctTypesDmg;
+            chains.push('distinct_types');
+          }
+          if (uniqueTypes.size === 1) {
+            dmgPct += TUNING.CHAIN.sameTypeDmg;
+            chains.push('same_type');
+          }
+          if (uniqueSlots.size === 1) {
+            const mon = chosenList[0].card.mon;
+            if (mon && mon.hp > 0 && mon.uid) {
+              perMon[mon.uid] = {
+                atk: TUNING.CHAIN.samePokemonAtk,
+                spd: TUNING.CHAIN.samePokemonSpd,
+                def: TUNING.CHAIN.samePokemonDef
+              };
+              chains.push('same_pokemon');
+            }
+          }
+          if (chosenList.every((c) => (c.card.move.power || 0) === 0)) {
+            teamDef += TUNING.CHAIN.noDamageTeamDef;
+            chains.push('no_damage');
+          }
+          if (uniqueSlots.size === 3) {
+            critPts += TUNING.CHAIN.distinctPokemonCrit;
+            chains.push('distinct_pokemon');
+          }
+          return { chains, dmgPct, critPts, perMon, teamDef };
+        };
+
+        const simPickPlayerHandActions = (hand, aliveP, aliveE, actionsLeft) => {
+          const picked = [];
+          if (actionsLeft <= 0 || !hand || hand.length === 0) {
+            return { picked, chainBuffs: simEvaluateChains([], aliveP) };
+          }
+          if (aliveP.length === 3 && actionsLeft === 3 && hand.length >= 3) {
+            const cardScoreCache = hand.map((card) => simScoreMoveForTargets(card.mon, card.move, aliveE));
+            const combos = [];
+            for (let i = 0; i < hand.length - 2; i++) {
+              for (let j = i + 1; j < hand.length - 1; j++) {
+                for (let k = j + 1; k < hand.length; k++) {
+                  const raw = [
+                    { card: hand[i], scored: cardScoreCache[i] },
+                    { card: hand[j], scored: cardScoreCache[j] },
+                    { card: hand[k], scored: cardScoreCache[k] }
+                  ];
+                  const slotCounts = new Map();
+                  let valid = true;
+                  const entries = raw.map((item) => {
+                    const maxPicks = item.card.mon.heldItem === 'choice_band' ? 1 : 3;
+                    const prev = slotCounts.get(item.card.slot) || 0;
+                    if (prev + 1 > maxPicks) valid = false;
+                    slotCounts.set(item.card.slot, prev + 1);
+                    return {
+                      card: item.card,
+                      targetSlot: item.scored.targetSlot,
+                      baseScore: item.scored.score,
+                      goLast: prev >= 1
+                    };
+                  });
+                  if (!valid) continue;
+                  const chainBuffs = simEvaluateChains(entries, aliveP);
+                  let totalScore = 0;
+                  for (const e of entries) {
+                    const isDmg = (e.card.move.power || 0) > 0;
+                    const mult = isDmg ? (1 + chainBuffs.dmgPct + (chainBuffs.perMon[e.card.mon.uid]?.atk || 0) + chainBuffs.critPts * 0.5) : 1;
+                    totalScore += e.baseScore * mult - (e.goLast ? 10 : 0);
+                  }
+                  totalScore += chainBuffs.teamDef * 90 + (Object.keys(chainBuffs.perMon).length ? 24 : 0);
+                  combos.push({ entries, chainBuffs, totalScore });
+                }
+              }
+            }
+            if (combos.length > 0) {
+              combos.sort((a, b) => b.totalScore - a.totalScore);
+              const chosenCombo = Math.random() <= 0.92 ? combos[0] : combos[Math.floor(Math.random() * combos.length)];
+              return { picked: chosenCombo.entries, chainBuffs: chosenCombo.chainBuffs };
+            }
+          }
+
+          const slotPickCounts = new Map();
+          const usedCardIds = new Set();
+          let rem = actionsLeft;
+          while (rem > 0) {
+            const cands = [];
+            for (const card of hand) {
+              if (usedCardIds.has(card.cardId)) continue;
+              const maxPicks = card.mon.heldItem === 'choice_band' ? 1 : 3;
+              const used = slotPickCounts.get(card.slot) || 0;
+              if (used >= maxPicks) continue;
+              const scored = simScoreMoveForTargets(card.mon, card.move, aliveE);
+              cands.push({ card, targetSlot: scored.targetSlot, score: scored.score, goLast: used >= 1 });
+            }
+            if (cands.length === 0) break;
+            cands.sort((a, b) => (b.score - (b.goLast ? 12 : 0)) - (a.score - (a.goLast ? 12 : 0)));
+            const chosen = Math.random() <= 0.92 ? cands[0] : cands[Math.floor(Math.random() * cands.length)];
+            usedCardIds.add(chosen.card.cardId);
+            slotPickCounts.set(chosen.card.slot, (slotPickCounts.get(chosen.card.slot) || 0) + 1);
+            picked.push(chosen);
+            rem--;
+          }
+          return { picked, chainBuffs: simEvaluateChains(picked, aliveP) };
         };
 
         const simPickBestAction = (attacker, aliveOppSlots, smartChance) => {
@@ -12519,8 +12981,7 @@
 
                 const actions = [];
                 let actionsLeft = Math.min(3, aliveP.length);
-                const slotPickCounts = new Map();
-                const usedCardIds = new Set();
+                const activePlayerMons = new Set(aliveP.map((p) => p.mon));
 
                 for (const ps of aliveP) {
                   if (actionsLeft <= 0) break;
@@ -12531,35 +12992,23 @@
                   }
                 }
 
-                while (actionsLeft > 0) {
-                  const cands = [];
-                  for (const card of hand) {
-                    if (usedCardIds.has(card.cardId)) continue;
-                    const maxPicks = card.mon.heldItem === 'choice_band' ? 1 : 2;
-                    const used = slotPickCounts.get(card.slot) || 0;
-                    if (used >= maxPicks) continue;
-                    const scored = simScoreMoveForTargets(card.mon, card.move, aliveE);
-                    cands.push({ card, targetSlot: scored.targetSlot, score: scored.score, isSecond: used >= 1 });
-                  }
-                  if (cands.length === 0) break;
-                  cands.sort((a, b) => (b.score - (b.isSecond ? 12 : 0)) - (a.score - (a.isSecond ? 12 : 0)));
-                  const chosen = Math.random() <= 0.92 ? cands[0] : cands[Math.floor(Math.random() * cands.length)];
-                  usedCardIds.add(chosen.card.cardId);
-                  slotPickCounts.set(chosen.card.slot, (slotPickCounts.get(chosen.card.slot) || 0) + 1);
+                const planResult = simPickPlayerHandActions(hand, aliveP, aliveE, actionsLeft);
+                const chainBuffs = planResult.chainBuffs;
+                for (const chosen of planResult.picked) {
                   const quick = chosen.card.mon.heldItem === 'quick_claw' && Math.random() < TUNING.QUICK_CLAW_CHANCE;
                   let spd = simScaleStat(chosen.card.mon.spd, chosen.card.mon.spdStage) * (chosen.card.mon.status === 'PAR' ? 0.5 : 1);
                   if (relics.has('adrenaline_core') && chosen.card.mon.hp < chosen.card.mon.maxHp * 0.5) spd *= TUNING.ADRENALINE_CORE_MULT;
+                  if (chainBuffs?.perMon?.[chosen.card.mon.uid]?.spd) spd *= (1 + chainBuffs.perMon[chosen.card.mon.uid].spd);
                   actions.push({
                     isEnemy: false,
                     actor: chosen.card.mon,
                     move: chosen.card.move,
                     targetSlot: chosen.targetSlot,
-                    goLast: chosen.isSecond,
+                    goLast: chosen.goLast,
                     quick,
                     spd,
                     tieRand: Math.random()
                   });
-                  actionsLeft--;
                 }
 
                 for (const es of aliveE) {
@@ -12597,11 +13046,11 @@
                     const sMult = oppAlive.length > 1 ? TUNING.SPREAD_DAMAGE_MULT : 1.0;
                     for (const targ of oppAlive) {
                       if (act.actor.hp <= 0) break;
-                      simHit(act.actor, targ.mon, act.move, !act.isEnemy, isBoss, relics, stateFlags, movedFirst, sMult, arcaneFirst);
+                      simHit(act.actor, targ.mon, act.move, !act.isEnemy, isBoss, relics, stateFlags, movedFirst, sMult, arcaneFirst, chainBuffs, activePlayerMons);
                     }
                   } else {
                     const targ = oppAlive.find((o) => o.slot === act.targetSlot) || oppAlive[Math.floor(Math.random() * oppAlive.length)];
-                    simHit(act.actor, targ.mon, act.move, !act.isEnemy, isBoss, relics, stateFlags, movedFirst, 1.0, arcaneFirst);
+                    simHit(act.actor, targ.mon, act.move, !act.isEnemy, isBoss, relics, stateFlags, movedFirst, 1.0, arcaneFirst, chainBuffs, activePlayerMons);
                   }
                   handlePlayerPhoenix();
                   if (!party.some((m) => m.hp > 0) || !enc.team.some((m) => m.hp > 0)) break;
@@ -12620,6 +13069,7 @@
                 const newEnemies = [];
                 for (let s = 0; s < 3; s++) {
                   if (playerSlots[s] !== null && party[playerSlots[s]].hp <= 0) {
+                    if (chainBuffs?.perMon && party[playerSlots[s]].uid) delete chainBuffs.perMon[party[playerSlots[s]].uid];
                     party[playerSlots[s]]._faintHandled = true;
                     playerSlots[s] = null;
                     deckNeedsReset = true;
