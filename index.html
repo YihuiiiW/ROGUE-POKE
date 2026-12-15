@@ -8259,6 +8259,7 @@
             goLast: !!check.isSecondAction
           });
           SoundFX.confirm();
+          this.executePlannedTurnIfReady();
         }
 
         undoLastPlannedAction() {
@@ -8277,6 +8278,12 @@
           }
           this.chainBuffs = this.evaluateChains(this.plannedPlayerActions);
           SoundFX.confirm();
+          this.resolveTurn();
+        }
+
+        executePlannedTurnIfReady() {
+          if (this.subState !== 'CARD_MENU' || this.plannedPlayerActions.length < this.actionsRequired) return;
+          this.chainBuffs = this.evaluateChains(this.plannedPlayerActions);
           this.resolveTurn();
         }
 
@@ -8304,6 +8311,7 @@
           const nextAvail = this.getAvailableSwapSlots();
           if (nextAvail.length > 0) this.swapSourceSlot = nextAvail[0];
           SoundFX.confirm();
+          this.executePlannedTurnIfReady();
         }
 
         queuePlayerBagAction(itemId, monIdx) {
@@ -8318,6 +8326,7 @@
             monIdx
           });
           SoundFX.confirm();
+          this.executePlannedTurnIfReady();
         }
 
         executeForcedReplacement(newIdx) {
@@ -11624,7 +11633,7 @@
                 const rem = Math.max(0, b.actionsRequired - queuedCount);
                 this.el('handPromptText').textContent = rem > 0
                   ? `Pick ${rem} action${rem > 1 ? 's' : ''} (${queuedCount}/${b.actionsRequired})`
-                  : `Hand ready (${queuedCount}/${b.actionsRequired}) · Confirm (Z)`;
+                  : `Hand ready (${queuedCount}/${b.actionsRequired}) · Auto-executing`;
 
                 // Predicted execution order across selected move cards (matches resolveTurn without random Quick Claw)
                 const predOrderByCardId = new Map();
@@ -11700,7 +11709,7 @@
 
                 this.el('handUndoBtn').disabled = queuedCount === 0;
                 const cLbl = this.el('handConfirmLabel');
-                if (cLbl) cLbl.textContent = rem === 0 ? 'Execute Turn (Z)' : 'Pick Card (Z)';
+                if (cLbl) cLbl.textContent = rem === 0 ? 'Executing…' : 'Pick Card (Z)';
 
                 const canSwap = queuedCount < b.actionsRequired && b.getAvailableSwapBenchIndices().length > 0 && b.getAvailableSwapSlots().length > 0;
                 this.el('handBagBtn').disabled = queuedCount >= b.actionsRequired;
