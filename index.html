@@ -3840,6 +3840,7 @@
             }
             if (def.url) {
               const img = new Image();
+			  img.crossOrigin = 'anonymous';
               img.onload = () => {
                 if (img.naturalWidth > 0) {
                   this.cache[key] = img;
@@ -4052,6 +4053,7 @@
           }
           return this.biomeCache[ck] || this.cache[key] || null;
         },
+<<<<<<< Updated upstream
         get(key) { return this.cache[key] || null; },
         getIconUrl(key) {
           if (this.iconDataUrls[key]) return this.iconDataUrls[key];
@@ -4070,6 +4072,74 @@
           }
           return '';
         }
+=======
+		groundCache: new WeakMap(),
+		getGrounded(sprite) {
+		  if (!sprite) return sprite;
+		  if (this.groundCache.has(sprite)) return this.groundCache.get(sprite);
+		  let out = sprite;
+		  try {
+			const w = sprite.naturalWidth || sprite.width;
+			const h = sprite.naturalHeight || sprite.height;
+			const cv = document.createElement('canvas');
+			cv.width = w; cv.height = h;
+			const cx = cv.getContext('2d', { willReadFrequently: true });
+			cx.imageSmoothingEnabled = false;
+			cx.drawImage(sprite, 0, 0);
+			const img = cx.getImageData(0, 0, w, h);
+			const d = img.data;
+			const colBottom = new Array(w).fill(-1);
+			let B = -1;
+			for (let x = 0; x < w; x++) {
+			  for (let y = h - 1; y >= 0; y--) {
+				if (d[(y * w + x) * 4 + 3] > 40) { colBottom[x] = y; if (y > B) B = y; break; }
+			  }
+			}
+			for (let x = 0; x < w; x++) {
+			  const yb = colBottom[x];
+			  if (yb < 0 || yb < B - 2) continue;
+			  for (let k = 0; k < 4; k++) {
+				const y = yb - k;
+				if (y < 0) break;
+				const keep = k === 0 ? false
+				  : (k === 1 ? (x + y) % 4 === 0
+				  : (k === 2 ? (x + y) % 2 === 0
+				  : (x + y) % 4 !== 0));
+				if (!keep) d[(y * w + x) * 4 + 3] = 0;
+			  }
+			}
+			cx.putImageData(img, 0, 0);
+			out = cv;
+		  } catch (e) { out = sprite; }
+		  this.groundCache.set(sprite, out);
+		  return out;
+		},
+		footCache: new WeakMap(),
+		getFootRatio(sprite) {
+		  if (!sprite) return 1;
+		  if (this.footCache.has(sprite)) return this.footCache.get(sprite);
+		  let ratio = 1;
+		  try {
+			const w = sprite.naturalWidth || sprite.width;
+			const h = sprite.naturalHeight || sprite.height;
+			const cv = document.createElement('canvas');
+			cv.width = w; cv.height = h;
+			const cx = cv.getContext('2d', { willReadFrequently: true });
+			cx.drawImage(sprite, 0, 0);
+			const d = cx.getImageData(0, 0, w, h).data;
+			let bottom = -1;
+			for (let y = h - 1; y >= 0 && bottom < 0; y--) {
+			  for (let x = 0; x < w; x++) {
+				if (d[(y * w + x) * 4 + 3] > 40) { bottom = y; break; }
+			  }
+			}
+			if (bottom >= 0) ratio = (bottom + 1) / h;
+		  } catch (e) { ratio = 1; }
+		  this.footCache.set(sprite, ratio);
+		  return ratio;
+		},
+        get(key) { return this.cache[key] || null; }
+>>>>>>> Stashed changes
       };
 
       /* =========================================================================
@@ -5848,7 +5918,11 @@
         constructor(canvas) {
           this.canvas = canvas;
           this.ctx = canvas.getContext('2d');
-          this.ctx.imageSmoothingEnabled = false;
+		  this.scale = 4;
+		  canvas.width = CONFIG.WIDTH * this.scale;
+		  canvas.height = CONFIG.HEIGHT * this.scale;
+		  this.ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+		  this.ctx.imageSmoothingEnabled = false;
           this.particles = Array.from({ length: 28 }, (_, i) => ({
             x: (i * 37) % CONFIG.WIDTH,
             y: (i * 23) % CONFIG.HEIGHT,
@@ -6653,7 +6727,13 @@
             c.fillStyle = pTop;
             c.beginPath(); c.ellipse(cx, cy, Math.max(8, rw - 4), Math.max(3, rh - 2), 0, 0, Math.PI * 2); c.fill();
           };
-
+			
+		  const drawPlatformFront = (cx, cy, rw, rh) => {
+		    c.fillStyle = pMid;
+		    c.beginPath(); c.ellipse(cx, cy + 1, rw, rh, 0, 0, Math.PI); c.fill();
+		    c.fillStyle = pTop;
+		    c.beginPath(); c.ellipse(cx, cy, Math.max(8, rw - 4), Math.max(3, rh - 2), 0, 0, Math.PI); c.fill();
+		  };
           // Draw enemy platforms & sprites back-to-front (Slot 2 -> 1 -> 0)
           for (let s = 2; s >= 0; s--) {
             const mon = battle.getSlotMon(true, s);
@@ -6702,9 +6782,9 @@
               const shakeX = fx.shake > 0 ? Math.round(Math.sin(time * 0.09) * 3) : 0;
               const lungeX = fx.lunge > 0 ? -6 : 0;
               const wx = Math.round(pos.cx - drawSize / 2 + fx.slideX + shakeX + lungeX);
-              const wy = Math.round(pos.cy - drawSize + 2 + bob + fx.faintDrop);
-
-              c.fillStyle = 'rgba(0,0,0,0.34)';
+              const foot = SpriteGenerator.getFootRatio(sprite);
+			  const wy = Math.round(pos.cy - drawSize * SpriteGenerator.getFootRatio(sprite) + 2 + bob + fx.faintDrop - (mon.types.includes('FLYING') ? 6 : 0));
+			  c.fillStyle = 'rgba(0,0,0,0.34)';
               c.beginPath(); c.ellipse(pos.cx + fx.slideX, pos.cy, Math.max(5, Math.round(13 * pop)), 3.5, 0, 0, Math.PI * 2); c.fill();
 
               if (visible) {
@@ -6764,15 +6844,18 @@
               const shakeX = fx.shake > 0 ? Math.round(Math.sin(time * 0.09) * 3) : 0;
               const lungeX = fx.lunge > 0 ? 7 : 0;
               const px = Math.round(pos.cx - drawSize / 2 + fx.slideX + shakeX + lungeX);
-              const py = Math.round(pos.cy - drawSize + 3 + bob + fx.faintDrop);
+              const foot = SpriteGenerator.getFootRatio(sprite);
+			  const sink = Math.round(pos.platH * 0.6);
+		      const py = Math.round(pos.cy + sink - drawSize * SpriteGenerator.getFootRatio(sprite) + bob + fx.faintDrop - (mon.types.includes('FLYING') ? 6 : 0));
 
               c.fillStyle = 'rgba(0,0,0,0.36)';
               c.beginPath(); c.ellipse(pos.cx + fx.slideX, pos.cy, Math.max(5, Math.round(15 * pop)), 4, 0, 0, Math.PI * 2); c.fill();
 
               if (visible) {
-                c.save(); c.beginPath(); c.rect(0, 0, CONFIG.WIDTH, pos.cy + 4); c.clip();
-                c.drawImage(sprite, px, py, drawSize, drawSize);
-                c.restore();
+                c.save(); c.beginPath(); c.rect(0, 0, CONFIG.WIDTH, pos.cy + sink); c.clip();
+				c.drawImage(SpriteGenerator.getGrounded(sprite), px, py, drawSize, drawSize);
+				c.restore();
+				drawPlatformFront(pos.cx, pos.cy, pos.platW, pos.platH);
               }
             }
           }
@@ -11801,6 +11884,10 @@
         },
 
         handleAction(action) {
+		  if (this.state === STATES.INTERMISSION && !UI.modalMode && !this.transition.active) {
+		    UI.openShopModal(true);
+		    return;
+		  }
           if (this.transition.active || UI.modalMode) {
             if (UI.modalMode === 'trainer_intro') {
               if (action === 'Confirm') document.getElementById('introBattleBtn').click();
@@ -11810,7 +11897,7 @@
               }
               return;
             }
-            if (UI.modalMode === 'victory' || UI.modalMode === 'route' || UI.modalMode === 'relic' || UI.modalMode === 'run_summary') return;
+            if (UI.modalMode === 'victory' || UI.modalMode === 'route' || UI.modalMode === 'relic' || UI.modalMode === 'run_summary' || UI.modalMode === 'shop') return;
             if (action === 'Cancel' && UI.modalMode && !this.battle?.forcedSwitch && this.state !== STATES.RUN_OVER) {
               if (UI.modalMode === 'move_learn') UI.skipPendingMoveLearn();
               else if (UI.modalMode === 'party_replace') UI.declinePartyReplace();
