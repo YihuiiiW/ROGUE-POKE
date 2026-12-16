@@ -5327,6 +5327,7 @@
           }
 
           this.ensureSolvable();
+          this.ensureRigidEntityConnectivity();
           this.hasPuzzle = this.interactables.some((i) => i.kind === 'boulder' || i.kind === 'key') ||
             this.map.some((row) => row.some((c) => c === 'O' || c === 'w' || c === 'D' || c === 'g'));
           this.savePuzzleSnapshot();
@@ -5463,6 +5464,113 @@
               }
               reach = simulateReachable();
             }
+          }
+        }
+
+        ensureRigidEntityConnectivity() {
+          const MAX_RELOCATIONS = 8;
+          const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+          const safeTiles = new Set(['.', 'P', 'F', 'G', 'c', 's', 'o', 'u', 'M', 'A', 'C', 'K', '=']);
+          const rigidKinds = new Set(['wandering_merchant', 'lost_child', 'lost_parent']);
+          const rigidEntities = () => this.interactables
+            .filter((it) => rigidKinds.has(it.kind) && !it.done)
+            .map((entity) => ({ entity, type: 'interactable' }));
+
+          const getReachable = (override = null) => {
+            const blocked = new Set(rigidEntities().map(({ entity }) => {
+              const moved = entity === override?.entity;
+              return `${moved ? override.x : entity.x},${moved ? override.y : entity.y}`;
+            }));
+            const seen = new Set([`${this.spawn.x},${this.spawn.y}`]);
+            const queue = [[this.spawn.x, this.spawn.y]];
+            for (let head = 0; head < queue.length; head++) {
+              const [x, y] = queue[head];
+              const add = (nx, ny) => {
+                if (nx < 1 || ny < 1 || nx >= this.cols - 1 || ny >= this.rows - 1) return;
+                const key = `${nx},${ny}`;
+                if (seen.has(key) || blocked.has(key)) return;
+                const tile = this.map[ny]?.[nx];
+                // Door, gate, and pit tiles can become traversable through puzzle actions.
+                if (TILE_LEGEND[tile]?.solid && !['D', 'g', 'O'].includes(tile)) return;
+                seen.add(key);
+                queue.push([nx, ny]);
+              };
+              for (const [dx, dy] of dirs) {
+                const nx = x + dx, ny = y + dy;
+                if (this.map[ny]?.[nx] === 'J' && dy === 1) add(nx, ny + 1);
+                else add(nx, ny);
+              }
+              const warp = this.map[y]?.[x];
+              if (warp === '1' || warp === '2') {
+                for (let wy = 1; wy < this.rows - 1; wy++) {
+                  for (let wx = 1; wx < this.cols - 1; wx++) {
+                    if ((wx !== x || wy !== y) && this.map[wy][wx] === warp) add(wx, wy);
+                  }
+                }
+              }
+            }
+            return seen;
+          };
+
+          const targets = (override = null) => [
+            this.exitPos,
+            ...this.npcs.filter((npc) => !npc.optional).map((npc) => ({ x: npc.x, y: npc.y })),
+            ...rigidEntities().map(({ entity }) => entity === override?.entity
+              ? { x: override.x, y: override.y }
+              : { x: entity.x, y: entity.y })
+          ];
+          const reachedTargetCount = (reach, override = null) => targets(override).reduce((count, target) => {
+            const reached = reach.has(`${target.x},${target.y}`) ||
+              dirs.some(([dx, dy]) => reach.has(`${target.x + dx},${target.y + dy}`));
+            return count + (reached ? 1 : 0);
+          }, 0);
+
+          const occupiedByOtherEntities = (moving) => {
+            const occupied = new Set();
+            for (const npc of this.npcs) if (!npc.defeated) occupied.add(`${npc.x},${npc.y}`);
+            for (const pickup of this.pickups) if (!pickup.collected && pickup.kind !== 'berry') occupied.add(`${pickup.x},${pickup.y}`);
+            for (const it of this.interactables) if (!it.done && it.kind !== 'sparkle' && it !== moving) occupied.add(`${it.x},${it.y}`);
+            return occupied;
+          };
+
+          for (let attempt = 0; attempt < MAX_RELOCATIONS; attempt++) {
+            const currentReach = getReachable();
+            const currentScore = reachedTargetCount(currentReach);
+            if (currentScore === targets().length) return;
+
+            let bestMove = null;
+            for (const { entity } of rigidEntities()) {
+              const occupied = occupiedByOtherEntities(entity);
+              const candidates = [];
+              for (let y = 1; y < this.rows - 1; y++) {
+                for (let x = 1; x < this.cols - 1; x++) {
+                  const key = `${x},${y}`;
+                  if (!safeTiles.has(this.map[y]?.[x]) || occupied.has(key)) continue;
+                  if ((x === this.spawn.x && y === this.spawn.y) || (x === this.exitPos.x && y === this.exitPos.y)) continue;
+                  const degree = dirs.reduce((n, [dx, dy]) => n + (safeTiles.has(this.map[y + dy]?.[x + dx]) ? 1 : 0), 0);
+                  const nearestEntity = Math.min(...[
+                    ...this.npcs.filter((npc) => !npc.defeated && npc !== entity).map((npc) => Math.abs(x - npc.x) + Math.abs(y - npc.y)),
+                    ...this.pickups.filter((pickup) => !pickup.collected && pickup.kind !== 'berry').map((pickup) => Math.abs(x - pickup.x) + Math.abs(y - pickup.y)),
+                    ...this.interactables.filter((it) => !it.done && it !== entity).map((it) => Math.abs(x - it.x) + Math.abs(y - it.y)),
+                    99
+                  ]);
+                  candidates.push({ x, y, degree, nearestEntity });
+                }
+              }
+
+              for (const spot of candidates) {
+                const override = { entity, x: spot.x, y: spot.y };
+                const reach = getReachable(override);
+                const score = reachedTargetCount(reach, override);
+                if (score < currentScore || (score === currentScore && reach.size <= currentReach.size)) continue;
+                // Keep relocated rigid entities apart while favoring open, non-corridor tiles.
+                const rank = score * 100000 + reach.size * 100 + spot.nearestEntity * 4 + spot.degree;
+                if (!bestMove || rank > bestMove.rank) bestMove = { entity, x: spot.x, y: spot.y, rank };
+              }
+            }
+            if (!bestMove) return;
+            bestMove.entity.x = bestMove.x;
+            bestMove.entity.y = bestMove.y;
           }
         }
 
