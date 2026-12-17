@@ -251,6 +251,14 @@
     .battle-player-hud {
       position: absolute; bottom: 6px; right: 0; max-width: 492px;
       display: flex; flex-direction: column; gap: 5px; align-items: flex-end;
+      z-index: 6;
+      transition: bottom 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #battleOverlay.has-hand-panel .battle-dock { min-height: 0; height: 0; pointer-events: none; }
+    #battleOverlay.has-hand-panel .battle-player-hud { bottom: calc(46% + 12px); }
+    #battleOverlay.has-hand-panel .hand-panel {
+      position: absolute; left: 10px; right: 10px; bottom: 10px;
+      width: auto; max-height: 46%; z-index: 8;
     }
     .battle-banner-row {
       display: flex; align-items: center; gap: 8px; padding: 4px 9px;
@@ -366,99 +374,191 @@
     }
     .hand-panel {
       position: relative;
-      width: 100%; display: flex; flex-direction: column; gap: 6px;
-      padding: 8px 11px 7px;
-      background: rgba(10, 15, 25, 0.92);
+      width: 100%; display: flex; flex-direction: column; gap: 3px;
+      padding: 6px 12px 5px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top-color: rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg,
+        rgba(9, 14, 26, 0.18) 0%,
+        rgba(9, 14, 26, 0.74) 24%,
+        rgba(8, 12, 22, 0.94) 62%,
+        rgba(6, 10, 18, 0.99) 100%);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.45), 0 14px 34px rgba(0, 0, 0, 0.65);
+      overflow: visible;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hand-panel.has-chain-active {
+      border-color: rgba(250, 204, 21, 0.5);
+      box-shadow: 0 -10px 34px rgba(250, 204, 21, 0.16), 0 14px 34px rgba(0, 0, 0, 0.72);
+    }
+    .hand-panel.is-chain-burst {
+      animation: handChainPanelBurst 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* B.3: Stacked Chain Banner above cards (~250ms in, 1.8s display) */
+    .chain-banner {
+      position: absolute; left: 50%; top: -12px; transform: translateX(-50%) translateY(-100%);
+      z-index: 95; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      opacity: 0;
+    }
+    .chain-banner.is-visible {
+      animation: chainBannerIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .chain-banner.is-hiding {
+      animation: chainBannerOut 0.22s ease forwards;
+    }
+    .chain-banner-item {
+      padding: 4px 13px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid var(--banner-color, #facc15);
+      box-shadow: 0 6px 22px var(--banner-glow, rgba(250, 204, 21, 0.42)), 0 0 12px rgba(255, 255, 255, 0.18);
+      color: #f8fafc; font-size: 11px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .chain-banner-item.is-distinct_types {
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.92), rgba(234, 179, 8, 0.94), rgba(52, 211, 153, 0.92), rgba(56, 189, 248, 0.92), rgba(192, 132, 252, 0.92));
+      color: #090d16; border-color: #ffffff;
+    }
+    .chain-banner-item.is-same_pokemon {
+      background: linear-gradient(90deg, rgba(124, 45, 18, 0.95), rgba(234, 88, 12, 0.95), rgba(124, 45, 18, 0.95));
+      border-color: #fdba74; color: #fff7ed;
+    }
+    .chain-banner-item.is-no_damage {
+      background: linear-gradient(90deg, rgba(8, 51, 68, 0.95), rgba(6, 182, 212, 0.92), rgba(8, 51, 68, 0.95));
+      border-color: #67e8f9; color: #ecfeff;
+    }
+    .chain-banner-item.is-distinct_pokemon {
+      background: linear-gradient(90deg, rgba(49, 46, 129, 0.95), rgba(109, 40, 217, 0.94), rgba(49, 46, 129, 0.95));
+      border-color: #c4b5fd; color: #f5f3ff;
+    }
+    /* B.2 & B.4: SVG Energy Beams & Particle Burst Overlay outside #battleHandPanel */
+    .chain-fx-layer {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 12; overflow: visible;
+    }
+    .chain-beam-group {
+      opacity: 0; transition: opacity 200ms ease;
+    }
+    .chain-beam-group.is-visible { opacity: 1; }
+    .chain-beam-glow {
+      fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
+      opacity: 0.36; filter: blur(3px);
+    }
+    .chain-beam-core {
+      fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 10 6;
+      animation: chainBeamFlow 0.75s linear infinite;
+    }
+    .chain-beam-node {
+      stroke: #ffffff; stroke-width: 1.5; opacity: 0.95;
     }
     .hand-topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+      min-height: 26px;
     }
     .hand-status-group {
-      display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; flex: 1;
+      display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; flex: 1; overflow: hidden;
     }
     .hand-cycle-badge {
       padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
       background: rgba(24, 34, 52, 0.95); border: 1px solid rgba(255, 255, 255, 0.2); color: #cbd5e1;
-      white-space: nowrap;
+      white-space: nowrap; flex-shrink: 0;
     }
     .hand-prompt {
-      font-size: 12px; font-weight: 700; color: var(--text-primary); white-space: nowrap;
+      font-size: 11.5px; font-weight: 700; color: var(--text-primary); white-space: nowrap; flex-shrink: 0;
     }
     .hand-queue-pills {
-      display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0;
+      display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0; overflow: hidden;
     }
     .hand-queue-chip {
       display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 700;
+      padding: 2px 6px; border-radius: 5px; font-size: 9.5px; font-weight: 700;
       background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.44); color: #a7f3d0;
-      max-width: 185px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .hand-queue-chip.is-last {
       background: rgba(245, 158, 11, 0.18); border-color: rgba(251, 191, 36, 0.5); color: #fde68a;
     }
     .hand-controls-row {
-      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+      display: flex; align-items: center; gap: 5px; flex-shrink: 0;
     }
     .hand-ctrl-btn {
-      display: inline-flex; align-items: center; gap: 5px;
-      min-height: 29px; padding: 4px 10px; border-radius: 7px;
+      display: inline-flex; align-items: center; gap: 4px;
+      min-height: 26px; padding: 3px 9px; border-radius: 7px;
       border: 1px solid var(--glass-border); background: rgba(24, 33, 50, 0.9);
-      color: var(--text-primary); font-family: inherit; font-size: 11px; font-weight: 700;
+      color: var(--text-primary); font-family: inherit; font-size: 10.5px; font-weight: 700;
       cursor: pointer; white-space: nowrap;
       transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
     }
     .hand-ctrl-btn:hover:not(:disabled) { border-color: rgba(52, 211, 153, 0.72); background: rgba(33, 46, 70, 0.96); }
     .hand-ctrl-btn:active:not(:disabled) { transform: translateY(1px); }
     .hand-ctrl-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .hand-ctrl-ico { width: 13px; height: 13px; flex-shrink: 0; display: inline-block; }
+    .hand-ctrl-ico { width: 12px; height: 12px; flex-shrink: 0; display: inline-block; }
     .hand-confirm-btn {
-      display: inline-flex; align-items: center; gap: 5px;
-      min-height: 29px; padding: 4px 12px; font-size: 11px; border-radius: 7px;
+      display: inline-flex; align-items: center; gap: 4px;
+      min-height: 26px; padding: 3px 11px; font-size: 10.5px; border-radius: 7px;
     }
     .chain-bar {
+      position: relative; overflow: hidden;
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      min-height: 22px; padding: 3px 8px; border-radius: 7px;
-      background: rgba(11, 18, 32, 0.76); border: 1px solid rgba(255, 255, 255, 0.12);
+      min-height: 20px; padding: 2px 8px; border-radius: 7px;
+      background: rgba(11, 18, 32, 0.78); border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .chain-bar.is-active {
-      border-color: rgba(250, 204, 21, 0.48);
-      background: linear-gradient(90deg, rgba(30, 41, 59, 0.88), rgba(15, 23, 42, 0.9));
-      box-shadow: inset 0 0 14px rgba(250, 204, 21, 0.08);
+      border-color: rgba(250, 204, 21, 0.68);
+      background: linear-gradient(90deg, rgba(46, 34, 12, 0.88), rgba(22, 32, 52, 0.92), rgba(46, 34, 12, 0.88));
+      box-shadow: inset 0 0 18px rgba(250, 204, 21, 0.16), 0 0 14px rgba(250, 204, 21, 0.2);
+    }
+    .chain-bar.is-active::after,
+    .chain-exec-bar.is-chain-burst::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.24) 50%, transparent 80%);
+      transform: translateX(-120%);
+      animation: chainBarSweep 2.1s ease-in-out infinite;
+    }
+    .chain-bar.is-chain-burst,
+    .chain-exec-bar.is-chain-burst {
+      animation: chainBarPulse 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .chain-bar-label {
       font-size: 9px; font-weight: 900; letter-spacing: 0.07em; text-transform: uppercase;
       color: #fde68a; white-space: nowrap;
     }
     .chain-hint {
-      font-size: 10px; font-weight: 600; color: var(--text-secondary);
+      font-size: 9.5px; font-weight: 600; color: var(--text-secondary);
     }
     .chain-badge {
       display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; letter-spacing: 0.02em;
+      padding: 1px 7px; border-radius: 6px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em;
       background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.48); color: #fef08a;
       white-space: nowrap;
     }
     .chain-badge.is-rainbow {
-      background: linear-gradient(90deg, rgba(244, 63, 94, 0.24), rgba(250, 204, 21, 0.22), rgba(56, 189, 248, 0.24));
-      border-color: rgba(251, 191, 36, 0.65); color: #fef9c3;
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.28), rgba(250, 204, 21, 0.26), rgba(56, 189, 248, 0.28));
+      border-color: rgba(251, 191, 36, 0.78); color: #fef9c3;
     }
     .chain-badge.is-same-type {
-      background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.55); color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.65); color: #e0f2fe;
     }
     .chain-badge.is-brave {
-      background: rgba(249, 115, 22, 0.2); border-color: rgba(251, 146, 60, 0.6); color: #ffedd5;
+      background: rgba(249, 115, 22, 0.22); border-color: rgba(251, 146, 60, 0.7); color: #ffedd5;
     }
     .chain-badge.is-aegis {
-      background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.55); color: #d1fae5;
+      background: rgba(16, 185, 129, 0.22); border-color: rgba(52, 211, 153, 0.65); color: #d1fae5;
     }
     .chain-badge.is-tactical {
-      background: rgba(168, 85, 247, 0.2); border-color: rgba(192, 132, 252, 0.55); color: #f3e8ff;
+      background: rgba(168, 85, 247, 0.22); border-color: rgba(192, 132, 252, 0.65); color: #f3e8ff;
     }
     .chain-exec-bar {
+      position: relative; overflow: hidden;
       display: flex; align-items: center; justify-content: flex-end; gap: 5px; flex-wrap: wrap;
-      padding: 4px 8px; border-radius: 9px;
-      background: rgba(12, 19, 34, 0.86); border: 1px solid rgba(250, 204, 21, 0.52);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      padding: 4px 9px; border-radius: 9px;
+      background: linear-gradient(90deg, rgba(28, 22, 10, 0.9), rgba(12, 19, 34, 0.92));
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 14px rgba(250, 204, 21, 0.18);
     }
     .player-chain-badge {
       display: inline-flex; align-items: center; gap: 2px;
@@ -467,21 +567,22 @@
       white-space: nowrap;
     }
     .hand-main {
-      display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0;
+      display: flex; align-items: flex-end; gap: 10px; width: 100%; min-width: 0;
     }
     .hand-fan-wrap {
       flex: 1; min-width: 0;
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
     .hand-fan {
       width: 100%;
       display: flex; align-items: flex-end; justify-content: center;
-      padding: 14px 10px 4px;
-      min-height: 132px;
+      padding: 8px 6px 2px;
+      min-height: 218px;
       position: relative;
+      overflow: visible;
     }
     .hand-discard-layer {
-      position: absolute; left: 14px; right: 14px; bottom: 26px;
+      position: absolute; left: 10px; right: 10px; bottom: 32px;
       display: flex; align-items: flex-end; justify-content: center;
       pointer-events: none; z-index: 15;
     }
@@ -490,62 +591,136 @@
       animation: handCardDiscard 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
     }
     .hand-discard-layer .hand-card-btn.is-played-exit {
-      animation: handCardPlayedExit 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: handCardPlayedExit 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .hand-card-btn {
       --fan-rot: 0deg;
       --fan-y: 0px;
       --fan-z: 10;
       --deal-delay: 0ms;
-      position: relative; overflow: visible;
-      flex: 0 1 132px; width: 132px; min-width: 90px; min-height: 118px;
-      padding: 7px 8px; border-radius: 10px;
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      background: rgba(13, 19, 32, 0.96);
+      --card-w: 150px;
+      --card-h: 210px;
+      --card-overlap: -22px;
+      --chain-color: #facc15;
+      --chain-glow: rgba(250, 204, 21, 0.5);
+      position: relative; overflow: hidden;
+      flex: 0 0 var(--card-w); width: var(--card-w); min-width: 108px; height: var(--card-h); min-height: 168px;
+      padding: 9px 10px 8px; border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      background: rgba(13, 19, 32, 0.97);
       color: var(--text-primary); font-family: inherit; cursor: pointer; text-align: left;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 5px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.62);
       transform: translateY(var(--fan-y)) rotate(var(--fan-rot));
-      transform-origin: 50% 85%;
+      transform-origin: 50% 88%;
       z-index: var(--fan-z);
-      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease, filter 0.14s ease;
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.14s ease, box-shadow 0.16s ease, opacity 0.18s ease, filter 0.18s ease;
     }
     .hand-card-btn + .hand-card-btn {
-      margin-left: -10px;
+      margin-left: var(--card-overlap);
     }
     .hand-card-btn::before {
       content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, transparent 45%, rgba(0, 0, 0, 0.22) 100%);
+      background: linear-gradient(150deg, rgba(255, 255, 255, 0.1) 0%, transparent 45%, rgba(0, 0, 0, 0.26) 100%);
+    }
+    /* B.1: Dim non-chosen cards while a chain is active */
+    .hand-fan.has-chain-active .hand-card-btn:not(.is-queued):not(.is-disabled) {
+      opacity: 0.68; filter: saturate(0.75) brightness(0.92);
+    }
+    .hand-fan.has-chain-active .hand-card-btn:not(.is-queued):hover:not(:disabled),
+    .hand-fan.has-chain-active .hand-card-btn:not(.is-queued):focus-visible:not(:disabled),
+    .hand-fan.has-chain-active .hand-card-btn:not(.is-queued).is-focused:not(:disabled) {
+      opacity: 1; filter: none;
+    }
+    /* B.1: Chain Aura Layer 1 (Ring/Border via ::before with mask-composite) */
+    .hand-card-btn.chain-fx::before {
+      content: ''; position: absolute; inset: -1px; padding: 2.5px; border-radius: inherit; pointer-events: none; z-index: 2;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+    }
+    .hand-card-btn.chain-fx.chain-ring-distinct_types::before {
+      background: conic-gradient(#f43f5e, #facc15, #34d399, #38bdf8, #c084fc, #f43f5e);
+      animation: chainHueSpin 2.4s linear infinite;
+    }
+    .hand-card-btn.chain-fx.chain-ring-same_type::before {
+      background: conic-gradient(var(--chain-color), rgba(255, 255, 255, 0.85), var(--chain-color), rgba(255, 255, 255, 0.4), var(--chain-color));
+      animation: chainRingPulse 1.5s ease-in-out infinite;
+    }
+    .hand-card-btn.chain-fx.chain-ring-same_pokemon::before {
+      background: linear-gradient(0deg, #ea580c, #f97316 45%, #fde047 85%, #fb923c);
+      animation: chainFlameFlicker 0.9s ease-in-out infinite alternate;
+    }
+    .hand-card-btn.chain-fx.chain-ring-no_damage::before {
+      background: linear-gradient(135deg, #22d3ee, #bae6fd 50%, #06b6d4 100%);
+      animation: chainRingPulse 1.7s ease-in-out infinite;
+    }
+    .hand-card-btn.chain-fx.chain-ring-distinct_pokemon::before {
+      background: linear-gradient(135deg, #8b5cf6, #38bdf8 50%, #a855f7 100%);
+      animation: chainRingPulse 1.4s ease-in-out infinite;
+    }
+    /* B.1: Chain Aura Layer 2 (Glow / Sweep / Flames / Sparkles via ::after) */
+    .hand-card-btn.chain-fx::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+    }
+    .hand-card-btn.chain-fx.chain-glow-distinct_types::after {
+      background: linear-gradient(118deg, transparent 18%, rgba(244, 63, 94, 0.28) 38%, rgba(250, 204, 21, 0.36) 50%, rgba(56, 189, 248, 0.28) 62%, transparent 82%);
+      transform: translateX(-130%);
+      animation: cardChainSheen 2.1s ease-in-out infinite;
+    }
+    .hand-card-btn.chain-fx.chain-glow-same_type::after {
+      background: radial-gradient(circle at 50% 55%, var(--chain-glow), transparent 72%);
+      animation: chainAuraPulse 1.5s ease-in-out infinite;
+    }
+    .hand-card-btn.chain-fx.chain-glow-same_pokemon::after {
+      background: radial-gradient(ellipse at 50% 105%, rgba(249, 115, 22, 0.45) 0%, rgba(250, 204, 21, 0.2) 42%, transparent 72%);
+      animation: chainFlameFlicker 0.75s ease-in-out infinite alternate;
+    }
+    .hand-card-btn.chain-fx.chain-glow-no_damage::after {
+      background: linear-gradient(115deg, transparent 22%, rgba(34, 211, 238, 0.3) 48%, rgba(255, 255, 255, 0.42) 52%, transparent 78%);
+      transform: translateX(-130%);
+      animation: cardChainSheen 1.8s ease-in-out infinite;
+    }
+    .hand-card-btn.chain-fx.chain-glow-distinct_pokemon::after {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(224, 231, 255, 0.55) 0, transparent 16%),
+        radial-gradient(circle at 80% 35%, rgba(167, 139, 250, 0.5) 0, transparent 18%),
+        radial-gradient(circle at 55% 78%, rgba(56, 189, 248, 0.42) 0, transparent 22%);
+      animation: chainSparklePulse 1.25s ease-in-out infinite alternate;
     }
     .hand-card-btn.is-dealing {
       animation: handCardDraw 0.24s cubic-bezier(0.16, 1, 0.3, 1) var(--deal-delay) backwards;
     }
     .hand-card-btn.is-just-queued {
-      animation: handCardPlayPop 0.19s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: handCardPlayPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .hand-card-btn:hover:not(:disabled),
     .hand-card-btn:focus-visible:not(:disabled),
     .hand-card-btn.is-focused:not(:disabled) {
-      transform: translateY(-13px) rotate(0deg) scale(1.05);
-      z-index: 70;
-      border-color: rgba(255, 255, 255, 0.78);
-      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.68);
+      transform: translateY(-22px) rotate(0deg) scale(1.08);
+      z-index: 80;
+      border-color: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 20px 36px rgba(0, 0, 0, 0.78);
     }
     .hand-card-btn.is-queued {
-      transform: translateY(calc(var(--fan-y) - 9px)) rotate(var(--fan-rot));
-      box-shadow: 0 0 0 2px var(--accent-emerald), 0 0 0 4px rgba(10, 14, 24, 0.94), 0 12px 24px rgba(16, 185, 129, 0.28);
+      transform: translateY(calc(var(--fan-y) - 14px)) rotate(var(--fan-rot));
+      box-shadow: 0 0 0 2px var(--accent-emerald), 0 0 0 4px rgba(10, 14, 24, 0.95), 0 16px 30px rgba(16, 185, 129, 0.34);
+    }
+    .hand-card-btn.is-queued.chain-fx {
+      box-shadow: 0 0 18px var(--chain-glow, rgba(250, 204, 21, 0.55)), 0 18px 34px rgba(0, 0, 0, 0.72);
     }
     .hand-card-btn.is-queued:hover:not(:disabled),
     .hand-card-btn.is-queued:focus-visible:not(:disabled),
     .hand-card-btn.is-queued.is-focused:not(:disabled) {
-      transform: translateY(-15px) rotate(0deg) scale(1.06);
-      z-index: 75;
+      transform: translateY(-24px) rotate(0deg) scale(1.08);
+      z-index: 85;
     }
     .hand-card-btn.is-chain-complete:not(:disabled) {
-      box-shadow: 0 0 0 1.5px #facc15, 0 0 16px rgba(250, 204, 21, 0.34), 0 10px 22px rgba(0, 0, 0, 0.56);
+      box-shadow: 0 0 0 2px #facc15, 0 0 20px rgba(250, 204, 21, 0.42), 0 12px 26px rgba(0, 0, 0, 0.6);
     }
     .hand-card-btn.is-chain-link:not(:disabled) {
-      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.45), 0 10px 20px rgba(0, 0, 0, 0.52);
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.5), 0 12px 22px rgba(0, 0, 0, 0.56);
     }
     .hand-card-btn.is-disabled, .hand-card-btn:disabled {
       opacity: 0.44; cursor: not-allowed; filter: grayscale(0.55);
@@ -554,104 +729,172 @@
       outline: 2px solid rgba(148, 163, 184, 0.75); outline-offset: 2px; z-index: 65;
     }
     @keyframes handCardDraw {
-      0% { opacity: 0; transform: translateY(24px) rotate(calc(var(--fan-rot) * 1.35)) scale(0.86); }
+      0% { opacity: 0; transform: translateY(28px) rotate(calc(var(--fan-rot) * 1.35)) scale(0.86); }
       100% { opacity: 1; transform: translateY(var(--fan-y)) rotate(var(--fan-rot)) scale(1); }
     }
     @keyframes handCardPlayPop {
-      0% { transform: translateY(calc(var(--fan-y) - 2px)) rotate(var(--fan-rot)) scale(0.96); }
-      55% { transform: translateY(calc(var(--fan-y) - 14px)) rotate(var(--fan-rot)) scale(1.05); }
-      100% { transform: translateY(calc(var(--fan-y) - 9px)) rotate(var(--fan-rot)) scale(1); }
+      0% { transform: translateY(calc(var(--fan-y) - 4px)) rotate(var(--fan-rot)) scale(0.96); }
+      55% { transform: translateY(calc(var(--fan-y) - 20px)) rotate(var(--fan-rot)) scale(1.06); }
+      100% { transform: translateY(calc(var(--fan-y) - 14px)) rotate(var(--fan-rot)) scale(1); }
     }
     @keyframes handCardDiscard {
       0% { opacity: 0.95; transform: translateY(var(--fan-y)) rotate(var(--fan-rot)) scale(1); }
-      100% { opacity: 0; transform: translateY(24px) rotate(calc(var(--fan-rot) + 6deg)) scale(0.84); }
+      100% { opacity: 0; transform: translateY(28px) rotate(calc(var(--fan-rot) + 6deg)) scale(0.84); }
     }
     @keyframes handCardPlayedExit {
-      0% { opacity: 1; transform: translateY(calc(var(--fan-y) - 9px)) rotate(var(--fan-rot)) scale(1); }
-      100% { opacity: 0; transform: translateY(-28px) rotate(0deg) scale(1.06); }
+      0% { opacity: 1; transform: translateY(calc(var(--fan-y) - 14px)) rotate(var(--fan-rot)) scale(1); }
+      100% { opacity: 0; transform: translateY(-34px) rotate(0deg) scale(1.08); }
+    }
+    @keyframes handChainPanelBurst {
+      0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7), 0 14px 34px rgba(0, 0, 0, 0.7); }
+      45% { box-shadow: 0 0 36px 4px rgba(250, 204, 21, 0.45), 0 14px 34px rgba(0, 0, 0, 0.72); }
+      100% { box-shadow: 0 -10px 34px rgba(250, 204, 21, 0.16), 0 14px 34px rgba(0, 0, 0, 0.72); }
+    }
+    @keyframes chainBarSweep {
+      0% { transform: translateX(-120%); }
+      55%, 100% { transform: translateX(130%); }
+    }
+    @keyframes cardChainSheen {
+      0% { transform: translateX(-130%); }
+      45%, 100% { transform: translateX(140%); }
+    }
+    @keyframes chainBarPulse {
+      0% { transform: scale(0.985); filter: brightness(1.45); }
+      55% { transform: scale(1.015); filter: brightness(1.2); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    @keyframes chainBannerIn {
+      0% { opacity: 0; transform: translateX(-50%) translateY(calc(-100% + 12px)) scale(0.86); }
+      100% { opacity: 1; transform: translateX(-50%) translateY(-100%) scale(1); }
+    }
+    @keyframes chainBannerOut {
+      0% { opacity: 1; transform: translateX(-50%) translateY(-100%) scale(1); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(calc(-100% - 10px)) scale(0.96); }
+    }
+    @keyframes chainHueSpin {
+      0% { filter: hue-rotate(0deg) brightness(1.05); }
+      100% { filter: hue-rotate(360deg) brightness(1.05); }
+    }
+    @keyframes chainRingPulse {
+      0%, 100% { opacity: 0.75; filter: brightness(1); }
+      50% { opacity: 1; filter: brightness(1.35); }
+    }
+    @keyframes chainFlameFlicker {
+      0% { opacity: 0.65; filter: brightness(1) saturate(1.1); }
+      100% { opacity: 1; filter: brightness(1.3) saturate(1.35); }
+    }
+    @keyframes chainAuraPulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.85; }
+    }
+    @keyframes chainSparklePulse {
+      0% { opacity: 0.45; transform: scale(0.97); }
+      100% { opacity: 0.95; transform: scale(1.02); }
+    }
+    @keyframes chainBeamFlow {
+      0% { stroke-dashoffset: 32; }
+      100% { stroke-dashoffset: 0; }
     }
     .hand-card-top {
       position: relative; z-index: 1;
       display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; min-width: 0;
     }
     .hand-hotkey {
-      width: 17px; height: 17px; flex-shrink: 0; border-radius: 4px;
-      background: rgba(9, 13, 24, 0.92); border: 1px solid rgba(255, 255, 255, 0.24);
+      width: 22px; height: 22px; flex-shrink: 0; border-radius: 6px;
+      background: rgba(9, 13, 24, 0.94); border: 1px solid rgba(255, 255, 255, 0.28);
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: 800; color: #f1f5f9;
+      font-size: 11px; font-weight: 800; color: #f8fafc;
     }
     .hand-card-top-badges {
-      display: inline-flex; align-items: center; gap: 3px; min-width: 0; margin-left: auto;
+      display: inline-flex; align-items: center; gap: 3px; min-width: 0; margin-left: auto; flex-wrap: wrap; justify-content: flex-end;
     }
     .hand-queue-badge {
-      padding: 2px 5px; border-radius: 4px; font-size: 8.5px; font-weight: 900; letter-spacing: 0.03em;
+      padding: 2px 6px; border-radius: 5px; font-size: 9px; font-weight: 900; letter-spacing: 0.03em;
       background: var(--accent-emerald); color: #052e16; white-space: nowrap;
       box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
     }
+    .hand-ready-badge {
+      padding: 2px 5px; border-radius: 5px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.03em;
+      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.42); color: #bae6fd;
+      white-space: nowrap;
+    }
     .hand-lock-badge {
-      padding: 1px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; letter-spacing: 0.02em;
-      background: rgba(244, 63, 94, 0.22); border: 1px solid rgba(251, 113, 133, 0.45); color: #fecdd3;
-      white-space: nowrap; max-width: 78px; overflow: hidden; text-overflow: ellipsis;
+      padding: 2px 5px; border-radius: 5px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.02em;
+      background: rgba(244, 63, 94, 0.24); border: 1px solid rgba(251, 113, 133, 0.5); color: #fecdd3;
+      white-space: nowrap; max-width: 86px; overflow: hidden; text-overflow: ellipsis;
     }
     .hand-chain-pill {
-      padding: 1px 5px; border-radius: 4px; font-size: 8px; font-weight: 900; letter-spacing: 0.03em;
+      padding: 2px 5px; border-radius: 5px; font-size: 8.5px; font-weight: 900; letter-spacing: 0.03em;
       white-space: nowrap;
     }
     .hand-chain-pill.is-complete {
-      background: rgba(250, 204, 21, 0.26); border: 1px solid rgba(250, 204, 21, 0.8); color: #fef08a;
+      background: rgba(250, 204, 21, 0.28); border: 1px solid rgba(250, 204, 21, 0.85); color: #fef08a;
     }
     .hand-chain-pill.is-link {
-      background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.45); color: #fde68a;
+      background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.5); color: #fde68a;
+    }
+    .hand-chain-corner {
+      display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+      padding: 2px 5px; border-radius: 5px; font-size: 9.5px; font-weight: 900; line-height: 1;
+      background: rgba(9, 13, 24, 0.9); border: 1px solid var(--chain-color, #facc15); color: #fef9c3;
+      box-shadow: 0 0 8px var(--chain-glow, rgba(250, 204, 21, 0.4));
+      white-space: nowrap;
     }
     .hand-card-mid {
       position: relative; z-index: 1;
-      display: flex; flex-direction: column; gap: 3px; width: 100%; min-width: 0;
+      display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; flex: 1; justify-content: center;
     }
     .hand-owner-row {
-      display: flex; align-items: center; gap: 4px; min-width: 0;
+      display: flex; align-items: center; gap: 6px; min-width: 0;
     }
     .hand-mon-icon {
-      width: 19px; height: 19px; flex-shrink: 0; object-fit: contain;
+      width: 28px; height: 28px; flex-shrink: 0; object-fit: contain;
       image-rendering: pixelated; image-rendering: crisp-edges;
-      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 4px;
+      background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px;
     }
     .hand-mon-fallback {
-      width: 19px; height: 19px; flex-shrink: 0; border-radius: 4px;
-      background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(255, 255, 255, 0.18);
+      width: 28px; height: 28px; flex-shrink: 0; border-radius: 6px;
+      background: rgba(30, 41, 59, 0.92); border: 1px solid rgba(255, 255, 255, 0.2);
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 9px; font-weight: 800; color: #cbd5e1;
+      font-size: 11px; font-weight: 800; color: #cbd5e1;
     }
     .hand-card-owner {
-      font-size: 9px; font-weight: 700; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.03em;
+      font-size: 10px; font-weight: 800; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.03em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0;
     }
     .hand-move-title {
-      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 5px;
       width: 100%; min-width: 0;
     }
     .hand-move-name {
-      font-size: 12px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; color: #f8fafc;
-      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 15.5px; font-weight: 800; line-height: 1.16; letter-spacing: -0.01em; color: #f8fafc;
+      min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .hand-card-btn .eff-badge {
+      padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 900; flex-shrink: 0;
     }
     .hand-type-row {
-      display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0;
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0;
+    }
+    .hand-card-btn .type-tag {
+      padding: 3px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em;
     }
     .hand-card-foot {
       position: relative; z-index: 1;
       display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%;
-      padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 9.5px; color: var(--text-secondary);
+      padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px; color: var(--text-secondary);
     }
     .hand-pwr-label {
-      font-weight: 700; color: #cbd5e1; white-space: nowrap;
+      font-size: 12px; font-weight: 700; color: #cbd5e1; white-space: nowrap;
     }
     .hand-dmg-range {
-      font-weight: 800; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 12px; font-weight: 800; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .hand-dmg-range.is-queued-dmg { color: #34d399; }
     .hand-order-pill {
-      padding: 1px 4px; border-radius: 4px; font-size: 8px; font-weight: 900;
-      background: rgba(16, 185, 129, 0.26); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.52);
+      padding: 2px 5px; border-radius: 4px; font-size: 9px; font-weight: 900;
+      background: rgba(16, 185, 129, 0.28); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.58);
       white-space: nowrap; flex-shrink: 0;
     }
     .hand-order-pill.is-last {
@@ -661,24 +904,24 @@
       background: rgba(192, 132, 252, 0.24); color: #e9d5ff; border-color: rgba(192, 132, 252, 0.5);
     }
     .hand-mulligan-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 5px 14px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 2px 12px; min-height: 22px; border-radius: 7px;
       border: 1px solid var(--glass-border); background: rgba(20, 29, 46, 0.92);
-      color: var(--text-primary); font-family: inherit; font-size: 11px; font-weight: 800;
+      color: var(--text-primary); font-family: inherit; font-size: 10px; font-weight: 800;
       cursor: pointer; white-space: nowrap;
       transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
     }
     .hand-mulligan-btn:hover:not(:disabled) { border-color: var(--accent-emerald); background: rgba(28, 41, 64, 0.98); }
     .hand-mulligan-btn:active:not(:disabled) { transform: translateY(1px); }
     .hand-mulligan-btn:disabled { opacity: 0.44; cursor: not-allowed; }
-    .hand-mulligan-sub { font-size: 10px; font-weight: 700; color: var(--accent-emerald); }
+    .hand-mulligan-sub { font-size: 9.5px; font-weight: 700; color: var(--accent-emerald); }
     .hand-mulligan-btn:disabled .hand-mulligan-sub { color: var(--text-secondary); }
     .hand-utility-rail {
-      width: 106px; flex-shrink: 0;
+      width: 104px; flex-shrink: 0; align-self: center;
       display: flex; flex-direction: column; gap: 6px;
     }
     .hand-special-btn {
-      width: 100%; padding: 6px 9px; border-radius: 8px;
+      width: 100%; padding: 7px 9px; border-radius: 8px;
       border: 1px solid var(--glass-border); background: rgba(20, 29, 46, 0.92);
       color: var(--text-primary); font-family: inherit; font-size: 11px; font-weight: 800;
       cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
@@ -687,7 +930,7 @@
     }
     .hand-special-btn:hover:not(:disabled) { border-color: var(--accent-emerald); background: rgba(28, 41, 64, 0.98); transform: translateY(-1px); }
     .hand-special-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .hand-special-btn.is-compact { padding: 5px 9px; font-size: 10px; }
+    .hand-special-btn.is-compact { padding: 6px 9px; font-size: 10px; }
     .hand-special-sub { font-size: 9.5px; font-weight: 600; color: var(--text-secondary); }
     .hand-swap-slot-row {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
@@ -800,8 +1043,11 @@
         background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.22) 4px, rgba(255,255,255,0.22) 8px);
       }
       body.cb-mode .type-tag, body.cb-mode .eff-badge, body.cb-mode .status-par,
-      body.cb-mode .hand-queue-badge, body.cb-mode .hand-chain-pill, body.cb-mode .hand-order-pill {
-        border: 1px solid rgba(255, 255, 255, 0.72) !important;
+      body.cb-mode .hand-queue-badge, body.cb-mode .hand-ready-badge, body.cb-mode .hand-chain-pill, body.cb-mode .hand-order-pill, body.cb-mode .hand-chain-corner {
+        border: 1px solid rgba(255, 255, 255, 0.82) !important;
+      }
+      body.cb-mode .hand-chain-corner {
+        background: #090d16; color: #ffffff;
       }
       body.cb-mode .hand-card-btn.is-queued {
         border-width: 2.5px !important;
@@ -856,9 +1102,12 @@
       }
       .achievement-toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-      @media (max-width: 900px) {
-        .hand-fan { min-height: 118px; padding: 10px 6px 4px; }
-        .hand-card-btn { min-height: 108px; padding: 6px 7px; }
+      @media (max-width: 940px) {
+        #battleOverlay.has-hand-panel .hand-panel { max-height: 49%; }
+        #battleOverlay.has-hand-panel .battle-player-hud { bottom: calc(49% + 10px); }
+        .hand-fan { min-height: 184px; padding: 8px 4px 2px; }
+        .hand-card-btn { height: 182px; min-height: 164px; padding: 7px 8px; }
+        .hand-move-name { font-size: 14px; }
       }
 
       @media (max-width: 720px) {
@@ -867,38 +1116,47 @@
         .status-card, .ow-party-card { width: 185px; padding: 7px 9px; }
         .slot-card { width: 112px; padding: 5px 6px; }
         .battle-enemy-hud, .battle-player-hud { max-width: 100%; }
+        #battleOverlay.has-hand-panel .battle-player-hud { bottom: calc(46% + 8px); }
+        #battleOverlay.has-hand-panel .hand-panel {
+          left: 6px; right: 6px; bottom: 6px; max-height: 46%;
+        }
         .target-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
         .draft-moves { display: none; }
         .battle-split, .grid-2, .grid-3, .hof-grid, .route-grid, .gym-timeline { grid-template-columns: 1fr; }
-        .hand-panel { padding: 7px 8px; gap: 5px; }
-        .hand-main { flex-direction: column; align-items: stretch; gap: 6px; }
+        .hand-panel { padding: 6px 8px; gap: 4px; }
+        .hand-main { flex-direction: column; align-items: stretch; gap: 5px; }
         .hand-fan {
           justify-content: flex-start;
           overflow-x: auto; overflow-y: visible;
           scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
-          gap: 8px; min-height: 114px; padding: 10px 4px 6px;
+          gap: 8px; min-height: 174px; padding: 10px 4px 6px;
           scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
         }
         .hand-fan::-webkit-scrollbar { height: 5px; }
         .hand-fan::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
         .hand-card-btn {
-          flex: 0 0 134px; width: 134px; min-width: 134px; min-height: 106px;
+          flex: 0 0 120px; width: 120px; min-width: 120px; height: 170px; min-height: 170px;
+          padding: 7px 8px;
           scroll-snap-align: center;
           transform: none;
         }
         .hand-card-btn + .hand-card-btn { margin-left: 0; }
+        .hand-move-name { font-size: 13.5px; }
+        .hand-mon-icon, .hand-mon-fallback { width: 22px; height: 22px; }
+        .hand-hotkey { width: 19px; height: 19px; font-size: 10px; }
+        .hand-card-foot, .hand-pwr-label, .hand-dmg-range { font-size: 10.5px; }
         .hand-card-btn:hover:not(:disabled),
         .hand-card-btn:focus-visible:not(:disabled),
         .hand-card-btn.is-focused:not(:disabled) {
-          transform: translateY(-4px) scale(1.02);
+          transform: translateY(-6px) scale(1.03);
         }
         .hand-card-btn.is-queued {
-          transform: translateY(-5px);
+          transform: translateY(-6px);
         }
         .hand-card-btn.is-queued:hover:not(:disabled),
         .hand-card-btn.is-queued:focus-visible:not(:disabled),
         .hand-card-btn.is-queued.is-focused:not(:disabled) {
-          transform: translateY(-7px) scale(1.03);
+          transform: translateY(-9px) scale(1.04);
         }
         .hand-utility-rail {
           width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
@@ -908,17 +1166,45 @@
         .battle-prompt-box { display: none; }
       }
 
+      body.no-chain-fx .hand-panel.is-chain-burst,
+      body.no-chain-fx .chain-bar.is-chain-burst,
+      body.no-chain-fx .chain-exec-bar.is-chain-burst,
+      body.no-chain-fx .chain-bar.is-active::after,
+      body.no-chain-fx .chain-exec-bar.is-chain-burst::after,
+      body.no-chain-fx .hand-card-btn.chain-fx::before,
+      body.no-chain-fx .hand-card-btn.chain-fx::after,
+      body.no-chain-fx .chain-beam-core {
+        animation: none !important;
+      }
+      body.no-chain-fx .chain-fx-layer,
+      body.no-chain-fx .chain-banner,
+      body.no-chain-fx .hand-card-btn.chain-fx::after { display: none !important; }
+
       @media (prefers-reduced-motion: reduce) {
         .hand-card-btn,
         .hand-card-btn.is-dealing,
         .hand-card-btn.is-just-queued,
+        .hand-card-btn.chain-fx::before,
+        .hand-card-btn.chain-fx::after,
         .hand-discard-layer .hand-card-btn,
+        .hand-panel.is-chain-burst,
+        .chain-bar.is-active::after,
+        .chain-bar.is-chain-burst,
+        .chain-exec-bar.is-chain-burst,
+        .chain-exec-bar.is-chain-burst::after,
+        .chain-banner.is-visible,
+        .chain-banner.is-hiding,
+        .chain-beam-group,
+        .chain-beam-core,
         .hand-special-btn,
         .hand-mulligan-btn,
-        .hand-ctrl-btn {
+        .hand-ctrl-btn,
+        .battle-player-hud {
           animation: none !important;
           transition: none !important;
         }
+        .hand-card-btn.chain-fx::before { opacity: 0.9; filter: none; }
+        .chain-beam-core { stroke-dasharray: none; }
       }
     </style>
 </head>
@@ -1052,6 +1338,7 @@
           <div id="battleHandDiscardLayer" class="hand-discard-layer" aria-hidden="true"></div>
 
           <div id="battleHandPanel" class="glass-card hand-panel interactive" style="display:none;" role="region" aria-label="Command Card Hand">
+            <div id="battleChainBanner" class="chain-banner" aria-live="polite"></div>
             <div class="hand-topbar">
               <div class="hand-status-group">
                 <span id="handCycleBadge" class="hand-cycle-badge tabular">DRAW 1</span>
@@ -1100,6 +1387,27 @@
             </div>
           </div>
         </div>
+        <svg id="battleChainFxLayer" class="chain-fx-layer" aria-hidden="true">
+          <defs>
+            <linearGradient id="chainRainbowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f43f5e"/>
+              <stop offset="25%" stop-color="#facc15"/>
+              <stop offset="50%" stop-color="#34d399"/>
+              <stop offset="75%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#c084fc"/>
+            </linearGradient>
+          </defs>
+          <g id="battleChainBeamGroup" class="chain-beam-group">
+            <path id="chainBeamGlow0" class="chain-beam-glow" d=""></path>
+            <path id="chainBeamGlow1" class="chain-beam-glow" d=""></path>
+            <path id="chainBeamCore0" class="chain-beam-core" d=""></path>
+            <path id="chainBeamCore1" class="chain-beam-core" d=""></path>
+            <circle id="chainBeamNode0" class="chain-beam-node" cx="0" cy="0" r="4"></circle>
+            <circle id="chainBeamNode1" class="chain-beam-node" cx="0" cy="0" r="4"></circle>
+            <circle id="chainBeamNode2" class="chain-beam-node" cx="0" cy="0" r="4"></circle>
+          </g>
+          <g id="battleChainBurstGroup"></g>
+        </svg>
       </div>
 
       <!-- Shared Party / Swap Modal (Accessible in Overworld & Battle) -->
@@ -1361,6 +1669,13 @@
               <div style="font-size:11px;color:var(--text-secondary);">Patterned HP bars, type icons &amp; effectiveness symbols</div>
             </div>
             <button type="button" id="settingColorBlindBtn" class="ui-btn">Off</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div style="font-size:13px;font-weight:700;">Chain effects</div>
+              <div style="font-size:11px;color:var(--text-secondary);">Card auras, energy beams, banners &amp; chiptune fanfare</div>
+            </div>
+            <button type="button" id="settingChainFxBtn" class="ui-btn is-active">On</button>
           </div>
         </div>
       </div>
@@ -2866,7 +3181,7 @@
           championUnlocked: false,
           selectedDifficulty: 'normal',
           upgrades: { vitality: 0, power: 0, wealth: 0, supplies: 0, mastery: 0, relay: 0, relic_starter: 0, ability_training: 0, nature_mint: 0, card_shuffle: 0 },
-          settings: { volume: 0.8, textSpeed: 1, battleSpeed: 1, colorBlind: false },
+          settings: { volume: 0.8, textSpeed: 1, battleSpeed: 1, colorBlind: false, chainFx: true },
           pokedex: { seen: {}, drafted: {}, milestonesClaimed: [] },
           achievements: {}
         },
@@ -2886,11 +3201,15 @@
                 delete up.scholar;
                 this.data.upgrades = { ...this.data.upgrades, ...up };
                 if (parsed.settings && typeof parsed.settings === 'object') {
+                  const savedChainFx = parsed.settings.chainFx !== undefined
+                    ? parsed.settings.chainFx
+                    : parsed.settings.chainEffects;
                   this.data.settings = {
                     volume: typeof parsed.settings.volume === 'number' ? Math.max(0, Math.min(1, parsed.settings.volume)) : 0.8,
                     textSpeed: [1, 1.8, 10].includes(parsed.settings.textSpeed) ? parsed.settings.textSpeed : 1,
                     battleSpeed: TUNING.BATTLE_SPEED_OPTIONS.includes(parsed.settings.battleSpeed) ? parsed.settings.battleSpeed : 1,
-                    colorBlind: !!parsed.settings.colorBlind
+                    colorBlind: !!parsed.settings.colorBlind,
+                    chainFx: savedChainFx !== undefined ? !!savedChainFx : true
                   };
                 }
                 if (parsed.pokedex && typeof parsed.pokedex === 'object') {
@@ -2915,6 +3234,7 @@
           this.save();
           if (typeof document !== 'undefined' && document.body) {
             document.body.classList.toggle('cb-mode', !!this.data.settings.colorBlind);
+            document.body.classList.toggle('no-chain-fx', this.data.settings.chainFx === false);
           }
         },
         markSeen(speciesId) {
@@ -2990,6 +3310,7 @@
       MetaStore.load();
       if (typeof document !== 'undefined' && document.body) {
         document.body.classList.toggle('cb-mode', !!MetaStore.data.settings.colorBlind);
+        document.body.classList.toggle('no-chain-fx', MetaStore.data.settings.chainFx === false);
       }
 
       /* =========================================================================
@@ -3275,7 +3596,16 @@
         heal()      { [523, 523, 523, 440, 659].forEach((n, i) => this.tone(n, 0.13, 'triangle', 0.055, [0, 0.12, 0.24, 0.36, 0.5][i])); },
         levelUp()   { [523, 659, 784, 1046].forEach((n, i) => this.tone(n, 0.11, 'square', 0.048, i * 0.085)); },
         evolve()    { [440, 523, 659, 523, 784, 880, 1046].forEach((n, i) => this.tone(n, 0.13, 'square', 0.05, i * 0.09)); },
-        faint()     { [392, 349, 311, 261].forEach((n, i) => this.tone(n, 0.13, 'triangle', 0.055, i * 0.1)); }
+        faint()     { [392, 349, 311, 261].forEach((n, i) => this.tone(n, 0.13, 'triangle', 0.055, i * 0.1)); },
+        chain(chainIds = []) {
+          if (MetaStore.data.settings?.chainFx === false) { this.confirm(); return; }
+          const ids = Array.isArray(chainIds) ? chainIds : (chainIds ? [chainIds] : []);
+          const isRainbow = ids.includes('distinct_types');
+          const notes = isRainbow ? [523, 659, 784, 1046, 1318] : [587, 784, 1046];
+          notes.forEach((n, i) => {
+            this.tone(n, isRainbow ? 0.095 : 0.085, isRainbow && i >= 3 ? 'triangle' : 'square', isRainbow ? 0.048 : 0.044, i * 0.052);
+          });
+        }
       };
 
       /* =========================================================================
@@ -7723,6 +8053,31 @@
           }
         }
 
+        spawnChainBurstVfx(chainResult) {
+          if (!chainResult || !chainResult.chains || chainResult.chains.length === 0) return;
+          if (MetaStore.data.settings?.chainFx === false) return;
+          const isRainbow = chainResult.chains.some((c) => c.id === 'distinct_types');
+          const colors = isRainbow
+            ? ['#f43f5e', '#facc15', '#34d399', '#38bdf8', '#c084fc']
+            : ['#fde047', '#fbbf24', '#ffffff'];
+          const targets = this.getAliveSlots(false);
+          for (const s of targets) {
+            const pos = this.getSlotCoords(false, s.slot);
+            const cx = pos.cx;
+            const cy = pos.cy - pos.baseSize * 0.42;
+            for (let i = 0; i < 10; i++) {
+              const ang = (i / 10) * Math.PI * 2;
+              const spd = 0.035 + (i % 3) * 0.022;
+              this.spawnVfxParticle(
+                cx, cy,
+                Math.cos(ang) * spd, Math.sin(ang) * spd * 0.75 - 0.015,
+                colors[i % colors.length],
+                i % 3 === 0 ? 3 : 2, 340, 'sq'
+              );
+            }
+          }
+        }
+
         spawnMoveVfx(moveType, isPlayerActor, fromSlot = 0, toSlots = [0]) {
           const targetArr = (toSlots && toSlots.length > 0) ? toSlots : [0];
           this.moveVfx = { type: moveType, fromPlayer: isPlayerActor, fromSlot, toSlots: targetArr, elapsed: 0, duration: 360 };
@@ -8378,6 +8733,18 @@
           }
         }
 
+        playChainConfirmEffects(chainResult) {
+          if (!chainResult || !chainResult.chains || chainResult.chains.length === 0) return false;
+          const chainIds = chainResult.chains.map((c) => c.id);
+          SoundFX.chain(chainIds);
+          this.spawnChainBurstVfx(chainResult);
+          if (typeof UI !== 'undefined') {
+            if (UI.playChainConfirmFx) UI.playChainConfirmFx(chainResult.chains);
+            if (UI.triggerChainExecBanner) UI.triggerChainExecBanner(chainResult.chains);
+          }
+          return true;
+        }
+
         confirmPlannedTurn() {
           if (this.subState !== 'CARD_MENU') return;
           if (this.plannedPlayerActions.length < this.actionsRequired) {
@@ -8385,13 +8752,14 @@
             return;
           }
           this.chainBuffs = this.evaluateChains(this.plannedPlayerActions);
-          SoundFX.confirm();
+          if (!this.playChainConfirmEffects(this.chainBuffs)) SoundFX.confirm();
           this.resolveTurn();
         }
 
         executePlannedTurnIfReady() {
           if (this.subState !== 'CARD_MENU' || this.plannedPlayerActions.length < this.actionsRequired) return;
           this.chainBuffs = this.evaluateChains(this.plannedPlayerActions);
+          this.playChainConfirmEffects(this.chainBuffs);
           this.resolveTurn();
         }
 
@@ -9543,22 +9911,333 @@
         lastHandCursor: -1,
         discardGhostTimer: null,
         lastChainExecSig: '',
+        lastChainPreviewSig: '',
+        chainFxTimer: null,
+        chainBannerTimer: null,
+        chainBannerHideTimer: null,
+        chainExecBurstTimer: null,
+        lastFanWidthBucket: 0,
+        lastBeamChains: [],
+        lastBeamCardIds: [],
+        chainResizeObserver: null,
         lastMiniPartySig: '',
         lastSlotSigs: ['', '', '', '', '', ''],
         lastDraftSig: '',
         lastEnemyPortraitKey: '',
         lastRelicSig: '',
 
-        getFanCardGeometry(idx, total) {
+        CHAIN_PRIORITY: ['distinct_types', 'same_type', 'same_pokemon', 'no_damage', 'distinct_pokemon'],
+
+        getChainVisualMeta(ch) {
+          const id = typeof ch === 'string' ? ch : (ch?.id || '');
+          if (id === 'distinct_types') {
+            return {
+              id, icon: '✦', color: '#facc15', stroke: 'url(#chainRainbowGrad)',
+              glow: 'rgba(250, 204, 21, 0.55)',
+              palette: ['#f43f5e', '#facc15', '#34d399', '#38bdf8', '#c084fc']
+            };
+          }
+          if (id === 'same_type') {
+            const tBg = TYPE_COLORS[ch?.type]?.bg || '#38bdf8';
+            return {
+              id, icon: '❖', color: tBg, stroke: tBg,
+              glow: `${tBg}88`,
+              palette: [tBg, '#ffffff', '#e2e8f0']
+            };
+          }
+          if (id === 'same_pokemon') {
+            return {
+              id, icon: '⚔', color: '#f97316', stroke: '#f97316',
+              glow: 'rgba(249, 115, 22, 0.6)',
+              palette: ['#f97316', '#fb923c', '#facc15', '#fef08a']
+            };
+          }
+          if (id === 'no_damage') {
+            return {
+              id, icon: '⛨', color: '#22d3ee', stroke: '#22d3ee',
+              glow: 'rgba(34, 211, 238, 0.55)',
+              palette: ['#22d3ee', '#67e8f9', '#bae6fd', '#ffffff']
+            };
+          }
+          return {
+            id: 'distinct_pokemon', icon: '◈', color: '#8b5cf6', stroke: '#8b5cf6',
+            glow: 'rgba(139, 92, 246, 0.58)',
+            palette: ['#a78bfa', '#818cf8', '#38bdf8', '#e0e7ff']
+          };
+        },
+
+        sortChainsByPriority(chains) {
+          if (!Array.isArray(chains) || chains.length <= 1) return chains || [];
+          return [...chains].sort((a, b) => this.CHAIN_PRIORITY.indexOf(a.id) - this.CHAIN_PRIORITY.indexOf(b.id));
+        },
+
+        getResponsiveFanLayout(cardCount, containerWidth) {
+          const count = Math.max(1, cardCount || 1);
+          const narrowDesktop = typeof window !== 'undefined' && window.innerWidth <= 940;
+          const mobile = typeof window !== 'undefined' && window.innerWidth <= 720;
+          if (mobile) {
+            return { cardW: 120, cardH: 170, overlap: 0 };
+          }
+          const baseW = narrowDesktop ? 128 : 150;
+          const baseH = narrowDesktop ? 182 : 210;
+          if (count <= 1) {
+            return { cardW: baseW, cardH: baseH, overlap: 0 };
+          }
+          const availW = Math.max(360, (containerWidth || (narrowDesktop ? 620 : 840)) - 12);
+          let cardW = baseW;
+          let overlap = narrowDesktop ? 18 : 22;
+          let needed = cardW + (count - 1) * (cardW - overlap);
+          if (needed > availW) {
+            const maxOverlapAtBase = Math.floor(cardW * 0.30);
+            const neededOverlap = Math.ceil((cardW * count - availW) / (count - 1));
+            if (neededOverlap <= maxOverlapAtBase) {
+              overlap = Math.max(overlap, neededOverlap);
+            } else {
+              cardW = Math.max(108, Math.floor(availW / (1 + (count - 1) * 0.70)));
+              overlap = Math.min(Math.floor(cardW * 0.30), Math.max(12, Math.ceil((cardW * count - availW) / (count - 1))));
+            }
+          }
+          const cardH = Math.min(baseH, Math.max(168, Math.round(cardW * (baseH / baseW))));
+          return { cardW, cardH, overlap };
+        },
+
+        getFanCardGeometry(idx, total, containerWidth) {
           const count = Math.max(1, total || 1);
           const mid = (count - 1) / 2;
           const offset = idx - mid;
           const maxStep = count > 1 ? Math.max(1, mid) : 1;
           const norm = offset / maxStep; // -1..+1
-          const rot = Number((norm * 6.5).toFixed(2));
-          const y = Number((Math.pow(Math.abs(norm), 1.65) * 10).toFixed(1));
+          const rot = Number((norm * 8).toFixed(2));
+          const y = Number((Math.pow(Math.abs(norm), 1.65) * 11).toFixed(1));
           const z = 10 + idx;
-          return { rot, y, z };
+          const layout = this.getResponsiveFanLayout(count, containerWidth);
+          return { rot, y, z, ...layout };
+        },
+
+        triggerChainBanner(chains) {
+          const panel = this.el('battleHandPanel');
+          const chainBar = this.el('battleChainBar');
+          const banner = this.el('battleChainBanner');
+          if (this.chainFxTimer) { clearTimeout(this.chainFxTimer); this.chainFxTimer = null; }
+          if (this.chainBannerTimer) { clearTimeout(this.chainBannerTimer); this.chainBannerTimer = null; }
+          if (this.chainBannerHideTimer) { clearTimeout(this.chainBannerHideTimer); this.chainBannerHideTimer = null; }
+
+          if (!chains || chains.length === 0 || MetaStore.data.settings?.chainFx === false) {
+            if (panel) panel.classList.remove('is-chain-burst');
+            if (chainBar) chainBar.classList.remove('is-chain-burst');
+            if (banner) { banner.className = 'chain-banner'; banner.innerHTML = ''; }
+            return;
+          }
+
+          const ordered = this.sortChainsByPriority(chains);
+          const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          if (banner) {
+            banner.innerHTML = ordered.map((ch) => {
+              const meta = this.getChainVisualMeta(ch);
+              return `<div class="chain-banner-item is-${ch.id}" style="--banner-color:${meta.color};--banner-glow:${meta.glow};">${meta.icon} ${ch.name.toUpperCase()} · ${ch.desc}</div>`;
+            }).join('');
+            banner.className = 'chain-banner';
+            void banner.offsetWidth;
+            banner.classList.add('is-visible');
+            this.chainBannerTimer = setTimeout(() => {
+              banner.classList.remove('is-visible');
+              banner.classList.add('is-hiding');
+              this.chainBannerHideTimer = setTimeout(() => {
+                banner.className = 'chain-banner';
+                this.chainBannerHideTimer = null;
+              }, reduceMotion ? 0 : 230);
+              this.chainBannerTimer = null;
+            }, 1800);
+          }
+
+          if (!reduceMotion && panel) {
+            panel.classList.remove('is-chain-burst');
+            if (chainBar) chainBar.classList.remove('is-chain-burst');
+            void panel.offsetWidth;
+            panel.classList.add('is-chain-burst');
+            if (chainBar) chainBar.classList.add('is-chain-burst');
+            this.chainFxTimer = setTimeout(() => {
+              panel.classList.remove('is-chain-burst');
+              if (chainBar) chainBar.classList.remove('is-chain-burst');
+              this.chainFxTimer = null;
+            }, 600);
+          }
+        },
+
+        updateChainBeams(chains, orderedCardIds) {
+          this.lastBeamChains = chains || [];
+          this.lastBeamCardIds = orderedCardIds || [];
+          const layer = this.el('battleChainFxLayer');
+          const group = this.el('battleChainBeamGroup');
+          const grid = this.el('battleHandGrid');
+          if (!layer || !group || !grid) return;
+
+          const active = game.state === STATES.BATTLE &&
+            game.battle?.subState === 'CARD_MENU' &&
+            MetaStore.data.settings?.chainFx !== false &&
+            Array.isArray(chains) && chains.length > 0 &&
+            Array.isArray(orderedCardIds) && orderedCardIds.length === 3;
+
+          if (!active) {
+            group.classList.remove('is-visible');
+            return;
+          }
+
+          const layerRect = layer.getBoundingClientRect();
+          if (layerRect.width <= 0 || layerRect.height <= 0) {
+            group.classList.remove('is-visible');
+            return;
+          }
+
+          const cardEls = Array.from(grid.children);
+          const pts = [];
+          for (const cId of orderedCardIds) {
+            const cardEl = cardEls.find((el) => el.dataset?.cardId === cId);
+            if (!cardEl) { group.classList.remove('is-visible'); return; }
+            const r = cardEl.getBoundingClientRect();
+            if (r.width <= 0 || r.height <= 0) { group.classList.remove('is-visible'); return; }
+            pts.push({
+              x: r.left - layerRect.left + r.width / 2,
+              y: r.top - layerRect.top + r.height / 2
+            });
+          }
+
+          const ordered = this.sortChainsByPriority(chains);
+          const primaryMeta = this.getChainVisualMeta(ordered[0]);
+          const glow0 = this.el('chainBeamGlow0');
+          const glow1 = this.el('chainBeamGlow1');
+          const core0 = this.el('chainBeamCore0');
+          const core1 = this.el('chainBeamCore1');
+          const d0 = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)} L ${pts[1].x.toFixed(1)} ${pts[1].y.toFixed(1)}`;
+          const d1 = `M ${pts[1].x.toFixed(1)} ${pts[1].y.toFixed(1)} L ${pts[2].x.toFixed(1)} ${pts[2].y.toFixed(1)}`;
+
+          if (glow0) { glow0.setAttribute('d', d0); glow0.setAttribute('stroke', primaryMeta.stroke); }
+          if (glow1) { glow1.setAttribute('d', d1); glow1.setAttribute('stroke', primaryMeta.stroke); }
+          if (core0) { core0.setAttribute('d', d0); core0.setAttribute('stroke', primaryMeta.stroke); }
+          if (core1) { core1.setAttribute('d', d1); core1.setAttribute('stroke', primaryMeta.stroke); }
+          for (let i = 0; i < 3; i++) {
+            const node = this.el(`chainBeamNode${i}`);
+            if (node) {
+              node.setAttribute('cx', pts[i].x.toFixed(1));
+              node.setAttribute('cy', pts[i].y.toFixed(1));
+              node.setAttribute('fill', primaryMeta.color);
+            }
+          }
+          group.classList.add('is-visible');
+        },
+
+        playChainConfirmFx(chains) {
+          const layer = this.el('battleChainFxLayer');
+          const burstGroup = this.el('battleChainBurstGroup');
+          const beamGroup = this.el('battleChainBeamGroup');
+          const grid = this.el('battleHandGrid');
+          const panel = this.el('battleHandPanel');
+          if (beamGroup) beamGroup.classList.remove('is-visible');
+          if (!layer || !burstGroup || !grid || !chains || chains.length === 0) return;
+          if (MetaStore.data.settings?.chainFx === false) return;
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+          const layerRect = layer.getBoundingClientRect();
+          if (layerRect.width <= 0 || layerRect.height <= 0) return;
+
+          const ordered = this.sortChainsByPriority(chains);
+          const primaryMeta = this.getChainVisualMeta(ordered[0]);
+          const secondaryMeta = ordered[1] ? this.getChainVisualMeta(ordered[1]) : null;
+          const palette = secondaryMeta
+            ? [...primaryMeta.palette, ...secondaryMeta.palette]
+            : primaryMeta.palette;
+
+          // Capture rects of the 3 chosen cards BEFORE #battleHandPanel hides
+          const queuedCardIds = (game.battle?.plannedPlayerActions || [])
+            .filter((a) => a.kind === 'move' && a.cardId)
+            .map((a) => a.cardId);
+          const cardEls = Array.from(grid.children);
+          let chosenCards = queuedCardIds
+            .map((id) => cardEls.find((el) => el.dataset?.cardId === id))
+            .filter(Boolean);
+          if (chosenCards.length === 0) {
+            chosenCards = Array.from(grid.querySelectorAll('.hand-card-btn.is-queued'));
+          }
+
+          const ns = 'http://www.w3.org/2000/svg';
+          if (panel) {
+            const pr = panel.getBoundingClientRect();
+            if (pr.width > 0 && pr.height > 0) {
+              const flashRect = document.createElementNS(ns, 'rect');
+              flashRect.setAttribute('x', (pr.left - layerRect.left).toFixed(1));
+              flashRect.setAttribute('y', (pr.top - layerRect.top).toFixed(1));
+              flashRect.setAttribute('width', pr.width.toFixed(1));
+              flashRect.setAttribute('height', pr.height.toFixed(1));
+              flashRect.setAttribute('rx', '14');
+              flashRect.setAttribute('fill', primaryMeta.color);
+              burstGroup.appendChild(flashRect);
+              if (typeof flashRect.animate === 'function') {
+                const fAnim = flashRect.animate(
+                  [{ opacity: 0.34 }, { opacity: 0 }],
+                  { duration: 360, easing: 'ease-out', fill: 'forwards' }
+                );
+                fAnim.onfinish = () => flashRect.remove();
+              } else {
+                setTimeout(() => flashRect.remove(), 360);
+              }
+            }
+          }
+
+          const perCardCount = 14; // 12-16 particles per card
+          chosenCards.forEach((cardEl) => {
+            const r = cardEl.getBoundingClientRect();
+            if (r.width <= 0 || r.height <= 0) return;
+            const cx = r.left - layerRect.left + r.width / 2;
+            const cy = r.top - layerRect.top + r.height / 2;
+            for (let i = 0; i < perCardCount; i++) {
+              const angle = (i / perCardCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+              const dist = 36 + Math.random() * 58;
+              const dx = Math.cos(angle) * dist;
+              const dy = Math.sin(angle) * dist - 14;
+              const size = 2.6 + Math.random() * 2.8;
+              const color = palette[i % palette.length];
+              const p = document.createElementNS(ns, i % 3 === 0 ? 'polygon' : 'circle');
+              if (i % 3 === 0) {
+                const s = size * 1.25;
+                p.setAttribute('points', `0,${-s} ${s},0 0,${s} ${-s},0`);
+              } else {
+                p.setAttribute('cx', '0');
+                p.setAttribute('cy', '0');
+                p.setAttribute('r', size.toFixed(1));
+              }
+              p.setAttribute('fill', color);
+              burstGroup.appendChild(p);
+              if (typeof p.animate === 'function') {
+                const anim = p.animate([
+                  { transform: `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px) scale(1.15) rotate(0deg)`, opacity: 1 },
+                  { transform: `translate(${(cx + dx).toFixed(1)}px, ${(cy + dy).toFixed(1)}px) scale(0.15) rotate(${i % 2 === 0 ? 140 : -140}deg)`, opacity: 0 }
+                ], {
+                  duration: 660 + Math.round(Math.random() * 80),
+                  easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                  fill: 'forwards'
+                });
+                anim.onfinish = () => p.remove();
+              } else {
+                setTimeout(() => p.remove(), 700);
+              }
+            }
+          });
+        },
+
+        triggerChainExecBanner(chains) {
+          const execBar = this.el('battleChainExecBar');
+          if (!execBar || !chains || chains.length === 0) return;
+          if (MetaStore.data.settings?.chainFx === false) return;
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          execBar.classList.remove('is-chain-burst');
+          void execBar.offsetWidth;
+          execBar.classList.add('is-chain-burst');
+          if (this.chainExecBurstTimer) clearTimeout(this.chainExecBurstTimer);
+          this.chainExecBurstTimer = setTimeout(() => {
+            execBar.classList.remove('is-chain-burst');
+            this.chainExecBurstTimer = null;
+          }, 700);
         },
 
         getCardChainCompletionHint(b, card, isQueued, isDisabled, alivePlayersCount) {
@@ -9638,27 +10317,50 @@
 
         applyHandCardView(btn, ctx) {
           const {
-            idx, total, card, mon, m, tCol, tIcon, isQueued, qIdx, qAct, predRank,
+            idx, total, containerWidth, card, mon, m, tCol, tIcon, isQueued, qIdx, qAct, predRank,
             playCheck, isDisabled, isFocused, est, spreadTag, effLabel, powerMeta,
-            chainHint, arcaneFirst, justQueued, dealing
+            chainHint, activeChains, arcaneFirst, justQueued, dealing
           } = ctx;
-          const geom = this.getFanCardGeometry(idx, total);
+          const geom = this.getFanCardGeometry(idx, total, containerWidth);
+          const orderedChains = isQueued ? this.sortChainsByPriority(activeChains) : [];
+          const cappedChains = orderedChains.slice(0, 2); // Max 2 visual layers (ring + glow)
+          const hasActiveChain = cappedChains.length > 0;
+          const primaryChain = cappedChains[0] || null;
+          const secondaryChain = cappedChains[1] || primaryChain;
+          const primaryMeta = primaryChain ? this.getChainVisualMeta(primaryChain) : null;
+
           btn.dataset.cardId = card.cardId;
           btn.disabled = isDisabled;
           btn.style.setProperty('--fan-rot', `${geom.rot}deg`);
           btn.style.setProperty('--fan-y', `${geom.y}px`);
           btn.style.setProperty('--fan-z', String(geom.z));
+          btn.style.setProperty('--card-w', `${geom.cardW}px`);
+          btn.style.setProperty('--card-h', `${geom.cardH}px`);
+          btn.style.setProperty('--card-overlap', `${-geom.overlap}px`);
           btn.style.setProperty('--deal-delay', `${idx * 40}ms`);
-          btn.style.borderColor = isQueued ? '#34d399' : (chainHint?.type === 'complete' && !isDisabled ? '#facc15' : tCol.bg);
+          if (primaryMeta) {
+            btn.style.setProperty('--chain-color', primaryMeta.color);
+            btn.style.setProperty('--chain-glow', primaryMeta.glow);
+          } else {
+            btn.style.removeProperty('--chain-color');
+            btn.style.removeProperty('--chain-glow');
+          }
+          btn.style.borderColor = primaryMeta
+            ? primaryMeta.color
+            : (isQueued ? '#34d399' : (chainHint?.type === 'complete' && !isDisabled ? '#facc15' : tCol.bg));
           btn.style.background = isQueued
-            ? `linear-gradient(160deg, ${tCol.bg}4a, rgba(13, 21, 34, 0.96) 58%, rgba(16, 185, 129, 0.16))`
-            : `linear-gradient(160deg, ${tCol.bg}30, rgba(13, 19, 32, 0.96) 64%, ${tCol.bg}14)`;
+            ? `linear-gradient(160deg, ${tCol.bg}52, rgba(13, 21, 34, 0.97) 56%, ${primaryMeta ? `${primaryMeta.color}2b` : 'rgba(16, 185, 129, 0.18)'})`
+            : `linear-gradient(160deg, ${tCol.bg}34, rgba(13, 19, 32, 0.97) 64%, ${tCol.bg}14)`;
 
           btn.className = [
             'hand-card-btn',
             isFocused ? 'is-focused' : '',
             isQueued ? 'is-queued' : '',
             isDisabled ? 'is-disabled' : '',
+            hasActiveChain ? 'chain-fx' : '',
+            ...(cappedChains.map((c) => `chain-${c.id}`)),
+            primaryChain ? `chain-ring-${primaryChain.id}` : '',
+            secondaryChain ? `chain-glow-${secondaryChain.id}` : '',
             chainHint?.type === 'complete' ? 'is-chain-complete' : '',
             chainHint?.type === 'link' ? 'is-chain-link' : '',
             dealing ? 'is-dealing' : '',
@@ -9684,26 +10386,26 @@
 
           let topRightHtml = '';
           if (isQueued) {
-            topRightHtml = `<span class="hand-queue-badge tabular" title="Queued #${qIdx + 1} · Predicted order #${predRank}">QUEUED #${qIdx + 1}</span>`;
+            const chainCornerHtml = hasActiveChain
+              ? `<span class="hand-chain-corner" title="${orderedChains.map((c) => `${c.name}: ${c.desc}`).join(' · ')}">${cappedChains.map((c) => this.getChainVisualMeta(c).icon).join('')}</span>`
+              : '';
+            topRightHtml = `${chainCornerHtml}<span class="hand-queue-badge tabular" title="Selected (${qIdx + 1})">SELECTED</span><span class="hand-order-pill tabular" title="Predicted execution order #${predRank}">#${predRank}</span>`;
           } else if (!playCheck.ok) {
             topRightHtml = `<span class="hand-lock-badge">${playCheck.reason}</span>`;
           } else if (ctx.handFull) {
-            topRightHtml = `<span class="hand-lock-badge">HAND FULL</span>`;
-          } else if (playCheck.isSecondAction) {
-            topRightHtml = `<span class="hand-order-pill is-last" title="2nd/3rd action of this Pokémon goes last">2ND-LAST</span>`;
+            topRightHtml = `<span class="hand-lock-badge">LOCKED</span>`;
           } else if (chainHint) {
             topRightHtml = `<span class="hand-chain-pill is-${chainHint.type}" title="${chainHint.title}">&#10022; ${chainHint.label}</span>`;
+          } else {
+            topRightHtml = `<span class="hand-ready-badge">READY</span>`;
           }
 
           const secondaryTags = [];
-          if (isQueued && qAct?.goLast) {
+          if ((isQueued && qAct?.goLast) || (!isQueued && !isDisabled && playCheck.isSecondAction)) {
             secondaryTags.push(`<span class="hand-order-pill is-last" title="2nd/3rd action of this Pokémon goes last">LAST</span>`);
           }
           if (arcaneFirst && m.power > 0) {
             secondaryTags.push(`<span class="hand-order-pill is-arcane" title="Arcane Charm +10% first card">+10%</span>`);
-          }
-          if (isQueued && chainHint) {
-            secondaryTags.push(`<span class="hand-chain-pill is-${chainHint.type}" title="${chainHint.title}">&#10022;</span>`);
           }
 
           const iconUrl = SpriteGenerator.getIconUrl(mon?.frontSprite || '');
@@ -9720,7 +10422,7 @@
           btn.setAttribute('aria-disabled', isDisabled ? 'true' : 'false');
           btn.setAttribute(
             'aria-label',
-            `Card ${idx + 1}: ${mon?.name || 'Pokémon'} ${m.name}, ${m.type} type, ${effLabel}, ${dmgText}, ${effWord}${isQueued ? `, Queued number ${qIdx + 1}` : ''}${chainHint ? `, ${chainHint.title}` : ''}${isDisabled ? `, Unavailable: ${!playCheck.ok ? playCheck.reason : 'Hand full'}` : ''}`
+            `Card ${idx + 1}: ${mon?.name || 'Pokémon'} ${m.name}, ${m.type} type, ${effLabel}, ${dmgText}, ${effWord}${isQueued ? `, Selected, Order number ${predRank}` : (isDisabled ? `, Locked: ${!playCheck.ok ? playCheck.reason : 'Hand full'}` : ', Ready')}${chainHint ? `, ${chainHint.title}` : ''}`
           );
 
           btn.innerHTML = `
@@ -9731,7 +10433,7 @@
             <div class="hand-card-mid">
               <div class="hand-owner-row">
                 ${iconHtml}
-                <span class="hand-card-owner">${mon?.name?.slice(0, 8) || ''}</span>
+                <span class="hand-card-owner">${mon?.name?.slice(0, 10) || ''}</span>
                 ${secondaryTags.join('')}
               </div>
               <div class="hand-move-title">
@@ -10009,6 +10711,31 @@
             SoundFX.cursor();
             this.syncSettingsUi();
           });
+          this.el('settingChainFxBtn').addEventListener('click', () => {
+            const cur = MetaStore.data.settings.chainFx !== false;
+            MetaStore.setSetting('chainFx', !cur);
+            SoundFX.cursor();
+            this.syncSettingsUi();
+            this.lastHandSig = '';
+            this.updateChainBeams(this.lastBeamChains, this.lastBeamCardIds);
+          });
+          if (typeof ResizeObserver !== 'undefined') {
+            const gridEl = this.el('battleHandGrid');
+            if (gridEl && !this.chainResizeObserver) {
+              this.chainResizeObserver = new ResizeObserver(() => {
+                if (game.state === STATES.BATTLE && game.battle?.subState === 'CARD_MENU') {
+                  this.updateChainBeams(this.lastBeamChains, this.lastBeamCardIds);
+                }
+              });
+              this.chainResizeObserver.observe(gridEl);
+            }
+          }
+          window.addEventListener('resize', () => {
+            if (game.state === STATES.BATTLE && game.battle?.subState === 'CARD_MENU') {
+              this.lastHandSig = '';
+              this.updateChainBeams(this.lastBeamChains, this.lastBeamCardIds);
+            }
+          });
           this.el('runSummaryMetaBtn').addEventListener('click', () => {
             SoundFX.confirm();
             this.openMetaModal(true);
@@ -10035,7 +10762,16 @@
             cbBtn.textContent = s.colorBlind ? 'On' : 'Off';
             cbBtn.classList.toggle('is-active', !!s.colorBlind);
           }
-          if (document.body) document.body.classList.toggle('cb-mode', !!s.colorBlind);
+          const cfxBtn = this.el('settingChainFxBtn');
+          const cfxOn = s.chainFx !== false;
+          if (cfxBtn) {
+            cfxBtn.textContent = cfxOn ? 'On' : 'Off';
+            cfxBtn.classList.toggle('is-active', cfxOn);
+          }
+          if (document.body) {
+            document.body.classList.toggle('cb-mode', !!s.colorBlind);
+            document.body.classList.toggle('no-chain-fx', !cfxOn);
+          }
         },
 
         closeModals() {
@@ -11407,8 +12143,14 @@
             this.lastHandIds = [];
             this.lastHandQueuedIds = [];
             this.lastHandCursor = -1;
+            this.lastChainPreviewSig = '';
+            this.el('battleOverlay').classList.remove('has-hand-panel');
+            this.triggerChainBanner([]);
+            this.updateChainBeams([], []);
             const dLayer = this.el('battleHandDiscardLayer');
             if (dLayer) dLayer.innerHTML = '';
+            const bLayer = this.el('battleChainBurstGroup');
+            if (bLayer) bLayer.innerHTML = '';
           }
 
           if (st === STATES.STARTER_DRAFT) {
@@ -11627,6 +12369,7 @@
                 if (execBuffs && execBuffs.chains.length > 0) {
                   execBar.style.display = 'flex';
                   execBar.innerHTML = `<span class="chain-bar-label">CHAIN</span>${execBuffs.chains.map(formatChainBadge).join('')}`;
+                  this.triggerChainExecBanner(execBuffs.chains);
                 } else {
                   execBar.style.display = 'none';
                   execBar.innerHTML = '';
@@ -11691,13 +12434,18 @@
             }
 
             const showDialogue = b.subState === 'INTRO' || b.subState === 'EXEC_QUEUE' || b.subState === 'DIALOGUE_WAIT';
+            const isCardMenu = b.subState === 'CARD_MENU';
+            this.el('battleOverlay').classList.toggle('has-hand-panel', isCardMenu);
             this.el('battleDialogueCard').style.display = showDialogue ? 'flex' : 'none';
-            this.el('battleHandPanel').style.display = b.subState === 'CARD_MENU' ? 'flex' : 'none';
+            this.el('battleHandPanel').style.display = isCardMenu ? 'flex' : 'none';
 
-            if (this.lastBattleSubState === 'CARD_MENU' && b.subState !== 'CARD_MENU') {
+            if (this.lastBattleSubState === 'CARD_MENU' && !isCardMenu) {
               this.triggerHandDiscardGhosts(b.subState === 'EXEC_QUEUE' ? 'confirm' : 'discard');
               this.lastHandIds = [];
               this.lastHandQueuedIds = [];
+              this.lastChainPreviewSig = '';
+              this.triggerChainBanner([]);
+              this.updateChainBeams([], []);
             }
             this.lastBattleSubState = b.subState;
 
@@ -11706,7 +12454,7 @@
               this.el('battleDialogueNext').style.visibility = (b.subState === 'DIALOGUE_WAIT' && b.dialogueDone) ? 'visible' : 'hidden';
             }
 
-            if (b.subState === 'CARD_MENU') {
+            if (isCardMenu) {
               const aliveFoes = b.getAliveSlots(true);
               const alivePlayers = b.getAliveSlots(false);
               const totalDeck = b.buildDeckFromActives().length;
@@ -11714,6 +12462,13 @@
               const queuedCount = queued.length;
               const hasArcane = hasRelic('arcane_charm');
               const chainPreview = b.getChainPreview();
+              const grid = this.el('battleHandGrid');
+              const overlayW = this.el('battleOverlay')?.clientWidth || 1000;
+              const fanWidth = grid?.clientWidth || Math.max(360, overlayW - 156);
+              const fanLayout = this.getResponsiveFanLayout(b.hand.length, fanWidth);
+              const fanLayoutSig = `${fanLayout.cardW}x${fanLayout.cardH}x${fanLayout.overlap}`;
+              const chainPreviewSig = chainPreview.chains.map((c) => `${c.id}:${c.type || ''}`).join(',');
+              const chainFxOn = MetaStore.data.settings?.chainFx !== false;
 
               const handSig = [
                 b.drawPhase,
@@ -11725,8 +12480,10 @@
                 totalDeck,
                 scholar ? 1 : 0,
                 cb ? 1 : 0,
+                chainFxOn ? 1 : 0,
                 hasArcane ? 1 : 0,
-                chainPreview.chains.map((c) => c.id).join(','),
+                fanLayoutSig,
+                chainPreviewSig,
                 b.hand.map((c) => {
                   const m = b.getSlotMon(false, c.slot);
                   return `${c.cardId}:${m?.hp || 0}:${m?.atkStage || 0}:${m?.spdStage || 0}:${m?.status || ''}:${SpriteGenerator.getIconUrl(m?.frontSprite || '') ? 1 : 0}`;
@@ -11765,6 +12522,7 @@
                 queuedMoves.forEach((x, rank) => {
                   predOrderByCardId.set(x.act.cardId, rank + 1);
                 });
+                const orderedBeamCardIds = queuedMoves.map((x) => x.act.cardId);
 
                 const pills = this.el('handQueuePills');
                 pills.innerHTML = '';
@@ -11782,6 +12540,10 @@
                   pills.appendChild(chip);
                 });
 
+                const hasActiveChains = chainPreview.chains.length > 0;
+                const panel = this.el('battleHandPanel');
+                if (panel) panel.classList.toggle('has-chain-active', hasActiveChains);
+                if (grid) grid.classList.toggle('has-chain-active', hasActiveChains);
                 const chainBar = this.el('battleChainBar');
                 if (chainBar) {
                   if (alivePlayers.length < 3) {
@@ -11790,7 +12552,7 @@
                     chainBar.innerHTML = '';
                   } else {
                     chainBar.style.display = 'flex';
-                    if (chainPreview.chains.length > 0) {
+                    if (hasActiveChains) {
                       chainBar.className = 'chain-bar is-active';
                       chainBar.innerHTML = `<span class="chain-bar-label">CHAINS</span>${chainPreview.chains.map(formatChainBadge).join('')}`;
                     } else {
@@ -11798,6 +12560,10 @@
                       chainBar.innerHTML = `<span class="chain-bar-label" style="color:var(--text-secondary);">CHAINS</span><span class="chain-hint">Pick 3 cards matching the rules to trigger chains</span>`;
                     }
                   }
+                }
+                if (chainPreviewSig !== this.lastChainPreviewSig) {
+                  this.lastChainPreviewSig = chainPreviewSig;
+                  this.triggerChainBanner(chainPreview.chains);
                 }
 
                 const tBtn = this.el('handTargetBtn');
@@ -11828,7 +12594,6 @@
                 const hasRunAway = !b.isGym && !b.isElite && !b.isChampion && alivePlayers.some((s) => ABILITIES[s.mon.ability]?.onAllowRun);
                 this.el('handRunSub').textContent = (b.canRun || hasRunAway) ? 'Escape' : 'Trainer';
 
-                const grid = this.el('battleHandGrid');
                 const curHandIds = b.hand.map((c) => c.cardId);
                 const sameHandOrder =
                   curHandIds.length === this.lastHandIds.length &&
@@ -11891,6 +12656,7 @@
                   this.applyHandCardView(btn, {
                     idx,
                     total: b.hand.length,
+                    containerWidth: fanWidth,
                     card,
                     mon,
                     m,
@@ -11909,6 +12675,7 @@
                     effLabel,
                     powerMeta,
                     chainHint,
+                    activeChains: chainPreview.chains,
                     arcaneFirst,
                     dealing: !sameHandOrder,
                     justQueued: sameHandOrder && isQueued && !prevQueuedSet.has(card.cardId)
@@ -11917,6 +12684,11 @@
 
                 this.lastHandIds = curHandIds;
                 this.lastHandQueuedIds = queued.filter((a) => a.kind === 'move' && a.cardId).map((a) => a.cardId);
+
+                this.updateChainBeams(chainPreview.chains, orderedBeamCardIds);
+                if (!sameHandOrder || hasActiveChains) {
+                  requestAnimationFrame(() => this.updateChainBeams(chainPreview.chains, orderedBeamCardIds));
+                }
 
                 if (this.lastHandCursor !== b.handCursor) {
                   this.lastHandCursor = b.handCursor;
