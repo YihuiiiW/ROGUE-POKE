@@ -242,6 +242,50 @@
     .dialogue-next { flex-shrink: 0; font-size: 11px; font-weight: 700; color: var(--accent-amber); animation: bounceNext 0.9s infinite ease-in-out; }
     @keyframes bounceNext { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 
+    #battleDialogueCard {
+      height: 104px;
+      min-height: 104px;
+      padding: 10px 16px;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    #battleDialogueText {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 2px;
+      flex: 1;
+      min-width: 0;
+      max-height: 100%;
+      overflow: hidden;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: pre-line;
+    }
+    #battleDialogueText .dialogue-line {
+      color: var(--text-primary);
+      opacity: 0.55;
+      font-size: 11px;
+      line-height: 1.3;
+      font-weight: 500;
+      white-space: pre-line;
+    }
+    #battleDialogueText .dialogue-line.is-latest {
+      opacity: 1;
+      color: #f8fafc;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 600;
+      margin-top: 2px;
+      animation: battleLogLineIn 0.14s ease-out both;
+    }
+    @keyframes battleLogLineIn {
+      from { opacity: 0.35; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     /* Battle Overlay (Triple Battle HUD) */
     .battle-hud-layer { position: relative; flex: 1; width: 100%; }
     .battle-enemy-hud {
@@ -588,7 +632,8 @@
     }
     .hand-discard-layer .hand-card-btn {
       pointer-events: none;
-      animation: handCardDiscard 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+      transition: none;
+      animation: handCardDiscard 0.14s cubic-bezier(0.4, 0, 1, 1) forwards;
     }
     .hand-discard-layer .hand-card-btn.is-played-exit {
       animation: handCardPlayedExit 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -1199,7 +1244,8 @@
         .hand-special-btn,
         .hand-mulligan-btn,
         .hand-ctrl-btn,
-        .battle-player-hud {
+        .battle-player-hud,
+        #battleDialogueCard .dialogue-line.is-latest {
           animation: none !important;
           transition: none !important;
         }
@@ -1950,6 +1996,7 @@
         DUST_POOL_SIZE: 24,
         VFX_POOL_SIZE: 42,
         BATTLE_SPEED_OPTIONS: [1, 1.5, 2],
+        BATTLE_AUTO_MS: 700,
         CRIT_CAMERA_SHAKE_MS: 320,
         CRIT_HIT_STOP_MS: 85,
         POKEDEX_MILESTONES: [
@@ -3597,6 +3644,16 @@
         levelUp()   { [523, 659, 784, 1046].forEach((n, i) => this.tone(n, 0.11, 'square', 0.048, i * 0.085)); },
         evolve()    { [440, 523, 659, 523, 784, 880, 1046].forEach((n, i) => this.tone(n, 0.13, 'square', 0.05, i * 0.09)); },
         faint()     { [392, 349, 311, 261].forEach((n, i) => this.tone(n, 0.13, 'triangle', 0.055, i * 0.1)); },
+        ballThrow() {
+          this.tone(880, 0.06, 'triangle', 0.05, 0);
+          this.tone(620, 0.06, 'triangle', 0.045, 0.045);
+          this.tone(440, 0.08, 'triangle', 0.04, 0.09);
+        },
+        ballOpen() {
+          this.tone(523, 0.05, 'square', 0.04, 0);
+          this.tone(784, 0.055, 'square', 0.04, 0.03);
+          this.tone(1046, 0.085, 'square', 0.042, 0.06);
+        },
         chain(chainIds = []) {
           if (MetaStore.data.settings?.chainFx === false) { this.confirm(); return; }
           const ids = Array.isArray(chainIds) ? chainIds : (chainIds ? [chainIds] : []);
@@ -4728,6 +4785,29 @@
             out = cv;
           } catch (e) { out = sprite; }
           this.groundCache.set(sprite, out);
+          return out;
+        },
+        silhouetteCache: new WeakMap(),
+        getSilhouette(sprite) {
+          if (!sprite) return sprite;
+          if (this.silhouetteCache.has(sprite)) return this.silhouetteCache.get(sprite);
+          let out = sprite;
+          try {
+            const w = sprite.naturalWidth || sprite.width;
+            const h = sprite.naturalHeight || sprite.height;
+            if (w > 0 && h > 0) {
+              const cv = document.createElement('canvas');
+              cv.width = w; cv.height = h;
+              const cx = cv.getContext('2d');
+              cx.imageSmoothingEnabled = false;
+              cx.drawImage(sprite, 0, 0);
+              cx.globalCompositeOperation = 'source-in';
+              cx.fillStyle = '#ffffff';
+              cx.fillRect(0, 0, w, h);
+              out = cv;
+            }
+          } catch (e) { out = sprite; }
+          this.silhouetteCache.set(sprite, out);
           return out;
         },
         footCache: new WeakMap(),
@@ -7351,6 +7431,115 @@
           }
         }
 
+        drawPokeball(c, x, y, kind = 'poke', rot = 0, scale = 1, alpha = 1) {
+          const r = 4.5;
+          const topColor = kind === 'great' ? '#3b82f6'
+            : (kind === 'ultra' ? '#facc15'
+            : (kind === 'master' ? '#a855f7'
+            : (kind === 'premier' ? '#f8fafc' : '#ef4444')));
+          const bandColor = kind === 'premier' ? '#ef4444' : '#111827';
+
+          c.save();
+          c.globalAlpha = Math.max(0, Math.min(1, alpha));
+          c.translate(x, y);
+          c.rotate(rot);
+          c.scale(scale, scale);
+
+          // Top half
+          c.fillStyle = topColor;
+          c.beginPath();
+          c.arc(0, 0, r, Math.PI, Math.PI * 2);
+          c.closePath();
+          c.fill();
+
+          // Special top accents
+          if (kind === 'ultra') {
+            c.fillStyle = '#111827';
+            c.fillRect(-r + 0.8, -r + 0.4, 2.1, r - 0.6);
+            c.fillRect(r - 2.9, -r + 0.4, 2.1, r - 0.6);
+          } else if (kind === 'great') {
+            c.fillStyle = '#ef4444';
+            c.fillRect(-3.4, -3.1, 1.5, 1.3);
+            c.fillRect(1.9, -3.1, 1.5, 1.3);
+          } else if (kind === 'master') {
+            c.fillStyle = '#f472b6';
+            c.beginPath(); c.arc(-2.2, -2.2, 1.15, 0, Math.PI * 2); c.fill();
+            c.beginPath(); c.arc(2.2, -2.2, 1.15, 0, Math.PI * 2); c.fill();
+          }
+
+          // Bottom half
+          c.fillStyle = '#f8fafc';
+          c.beginPath();
+          c.arc(0, 0, r, 0, Math.PI);
+          c.closePath();
+          c.fill();
+
+          // Outer outline
+          c.strokeStyle = '#0f172a';
+          c.lineWidth = 0.85;
+          c.beginPath();
+          c.arc(0, 0, r, 0, Math.PI * 2);
+          c.stroke();
+
+          // Central band (1px)
+          c.fillStyle = bandColor;
+          c.fillRect(-r, -0.5, r * 2, 1.1);
+
+          // Center button (1.5px radius white)
+          c.fillStyle = bandColor;
+          c.beginPath();
+          c.arc(0, 0, 2.0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#ffffff';
+          c.beginPath();
+          c.arc(0, 0, 1.4, 0, Math.PI * 2);
+          c.fill();
+
+          c.restore();
+        }
+
+        renderSlotBall(c, pos, fx) {
+          const ball = fx.ball;
+          if (!ball || ball.t < 0) return;
+          const bx = pos.cx + fx.slideX;
+          if (!ball.opened) {
+            let by = pos.cy - 6;
+            let rot = 0;
+            if (ball.t < 340) {
+              const u = Math.max(0, ball.t / 340);
+              by = (pos.cy - 60) + 54 * (u * u);
+              rot = u * Math.PI * 3;
+            } else {
+              const u = Math.min(1, (ball.t - 340) / 120);
+              by = (pos.cy - 6) - Math.sin(u * Math.PI) * 6;
+              rot = Math.PI * 3 + u * Math.PI * 0.8;
+            }
+            this.drawPokeball(c, bx, by, ball.kind, rot, 1, 1);
+          } else {
+            const openElapsed = ball.t - 460;
+            if (openElapsed >= 0 && openElapsed < 100) {
+              const p = openElapsed / 100;
+              this.drawPokeball(c, bx, pos.cy - 6, ball.kind, Math.PI * 3.8, 1 + 0.4 * p, 1 - p);
+            }
+          }
+        }
+
+        drawBallOpenFlash(c, x, y, progress) {
+          const p = Math.max(0, Math.min(1, progress));
+          const alpha = 1 - p;
+          const r = 6 + p * 18;
+          c.save();
+          const grad = c.createRadialGradient(x, y, 0, x, y, r);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+          grad.addColorStop(0.55, `rgba(255, 255, 255, ${alpha * 0.65})`);
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          c.fillStyle = grad;
+          c.beginPath();
+          c.arc(x, y, r, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        }
+
         renderBattle(battle, time) {
           const c = this.ctx;
           c.save();
@@ -7498,7 +7687,7 @@
           for (let s = 2; s >= 0; s--) {
             const mon = battle.getSlotMon(true, s);
             if (!mon) continue;
-            const fx = battle.enemySlotFx[s] || { shake: 0, flash: 0, lunge: 0, slideX: 0, popScale: 1, faintDrop: 0 };
+            const fx = battle.enemySlotFx[s] || { shake: 0, flash: 0, lunge: 0, slideX: 0, popScale: 1, faintDrop: 0, hidden: false, ball: null, reveal: null };
             if (fx.faintDrop >= 32) continue;
             const sprite = SpriteGenerator.get(mon.frontSprite);
             const pos = this.getBattleSlotPos(true, s);
@@ -7514,22 +7703,42 @@
               c.restore();
             }
 
-            if (sprite) {
+            if (fx.ball && fx.ball.t >= 0) {
+              this.renderSlotBall(c, pos, fx);
+            }
+
+            if (!fx.hidden && sprite) {
               c.imageSmoothingEnabled = false;
-              const pop = fx.popScale ?? 1;
-              const drawSize = Math.max(8, Math.round(pos.baseSize * pop));
+              let scale = fx.popScale ?? 1;
+              let drawSize = Math.max(8, Math.round(pos.baseSize * scale));
+              let revealK = 1;
+              if (fx.reveal) {
+                const p = Math.max(0, Math.min(1, fx.reveal.t / 400));
+                const c1 = 1.70158, c3 = c1 + 1;
+                const eob = 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+                scale = Math.max(0.05, 0.2 + 0.8 * eob);
+                drawSize = Math.max(2, Math.round(pos.baseSize * scale));
+                revealK = p;
+              }
               const bob = mon.hp > 0 ? Math.sin(time * 0.0055 + s * 1.1) * 1.2 : 0;
               const shakeX = fx.shake > 0 ? Math.round(Math.sin(time * 0.09) * 3) : 0;
               const lungeX = fx.lunge > 0 ? -6 : 0;
               const wx = Math.round(pos.cx - drawSize / 2 + fx.slideX + shakeX + lungeX);
-              const foot = SpriteGenerator.getFootRatio(sprite);
-			  const wy = Math.round(pos.cy - drawSize * SpriteGenerator.getFootRatio(sprite) + 2 + bob + fx.faintDrop - (mon.types.includes('FLYING') ? 6 : 0));
-			  c.fillStyle = 'rgba(0,0,0,0.34)';
-              c.beginPath(); c.ellipse(pos.cx + fx.slideX, pos.cy, Math.max(5, Math.round(13 * pop)), 3.5, 0, 0, Math.PI * 2); c.fill();
+              const wy = Math.round(pos.cy - drawSize * SpriteGenerator.getFootRatio(sprite) + 2 + bob + fx.faintDrop - (mon.types.includes('FLYING') ? 6 : 0));
+              c.fillStyle = 'rgba(0,0,0,0.34)';
+              c.beginPath(); c.ellipse(pos.cx + fx.slideX, pos.cy, Math.max(fx.reveal ? 2 : 5, Math.round(13 * Math.min(1, scale))), 3.5, 0, 0, Math.PI * 2); c.fill();
 
               if (visible) {
                 c.save(); c.beginPath(); c.rect(0, 0, CONFIG.WIDTH, pos.cy + 4); c.clip();
-                c.drawImage(sprite, wx, wy, drawSize, drawSize);
+                if (fx.reveal && revealK < 1) {
+                  c.drawImage(SpriteGenerator.getSilhouette(sprite), wx, wy, drawSize, drawSize);
+                  c.save();
+                  c.globalAlpha = revealK;
+                  c.drawImage(sprite, wx, wy, drawSize, drawSize);
+                  c.restore();
+                } else {
+                  c.drawImage(sprite, wx, wy, drawSize, drawSize);
+                }
                 c.restore();
               }
 
@@ -7542,6 +7751,13 @@
                 c.lineTo(pos.cx + 4, ty);
                 c.closePath();
                 c.fill();
+              }
+            }
+
+            if (fx.ball && fx.ball.opened) {
+              const openElapsed = fx.ball.t - 460;
+              if (openElapsed >= 0 && openElapsed < 120) {
+                this.drawBallOpenFlash(c, pos.cx + fx.slideX, pos.cy - 6, openElapsed / 120);
               }
             }
           }
@@ -7561,7 +7777,7 @@
           for (let s = 2; s >= 0; s--) {
             const mon = battle.getSlotMon(false, s);
             if (!mon) continue;
-            const fx = battle.playerSlotFx[s] || { shake: 0, flash: 0, lunge: 0, slideX: 0, popScale: 1, faintDrop: 0 };
+            const fx = battle.playerSlotFx[s] || { shake: 0, flash: 0, lunge: 0, slideX: 0, popScale: 1, faintDrop: 0, hidden: false, ball: null, reveal: null };
             if (fx.faintDrop >= 34) continue;
             const sprite = SpriteGenerator.get(mon.backSprite);
             const pos = this.getBattleSlotPos(false, s);
@@ -7576,26 +7792,54 @@
               c.restore();
             }
 
-            if (sprite) {
+            if (fx.ball && fx.ball.t >= 0) {
+              this.renderSlotBall(c, pos, fx);
+            }
+
+            if (!fx.hidden && sprite) {
               c.imageSmoothingEnabled = false;
-              const pop = fx.popScale ?? 1;
-              const drawSize = Math.max(8, Math.round(pos.baseSize * pop));
+              let scale = fx.popScale ?? 1;
+              let drawSize = Math.max(8, Math.round(pos.baseSize * scale));
+              let revealK = 1;
+              if (fx.reveal) {
+                const p = Math.max(0, Math.min(1, fx.reveal.t / 400));
+                const c1 = 1.70158, c3 = c1 + 1;
+                const eob = 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+                scale = Math.max(0.05, 0.2 + 0.8 * eob);
+                drawSize = Math.max(2, Math.round(pos.baseSize * scale));
+                revealK = p;
+              }
               const bob = mon.hp > 0 ? Math.sin(time * 0.0048 + 1.2 + s * 0.9) * 1.3 : 0;
               const shakeX = fx.shake > 0 ? Math.round(Math.sin(time * 0.09) * 3) : 0;
               const lungeX = fx.lunge > 0 ? 7 : 0;
               const px = Math.round(pos.cx - drawSize / 2 + fx.slideX + shakeX + lungeX);
-              const foot = SpriteGenerator.getFootRatio(sprite);
-			  const sink = Math.round(pos.platH * 0.6);
-		      const py = Math.round(pos.cy + sink - drawSize * SpriteGenerator.getFootRatio(sprite) + bob + fx.faintDrop - (mon.types.includes('FLYING') ? 6 : 0));
+              const sink = Math.round(pos.platH * 0.6);
+              const py = Math.round(pos.cy + sink - drawSize * SpriteGenerator.getFootRatio(sprite) + bob + fx.faintDrop - (mon.types.includes('FLYING') ? 6 : 0));
 
               c.fillStyle = 'rgba(0,0,0,0.36)';
-              c.beginPath(); c.ellipse(pos.cx + fx.slideX, pos.cy, Math.max(5, Math.round(15 * pop)), 4, 0, 0, Math.PI * 2); c.fill();
+              c.beginPath(); c.ellipse(pos.cx + fx.slideX, pos.cy, Math.max(fx.reveal ? 2 : 5, Math.round(15 * Math.min(1, scale))), 4, 0, 0, Math.PI * 2); c.fill();
 
               if (visible) {
+                const grounded = SpriteGenerator.getGrounded(sprite);
                 c.save(); c.beginPath(); c.rect(0, 0, CONFIG.WIDTH, pos.cy + sink); c.clip();
-				c.drawImage(SpriteGenerator.getGrounded(sprite), px, py, drawSize, drawSize);
-				c.restore();
-				drawPlatformFront(pos.cx, pos.cy, pos.platW, pos.platH);
+                if (fx.reveal && revealK < 1) {
+                  c.drawImage(SpriteGenerator.getSilhouette(grounded), px, py, drawSize, drawSize);
+                  c.save();
+                  c.globalAlpha = revealK;
+                  c.drawImage(grounded, px, py, drawSize, drawSize);
+                  c.restore();
+                } else {
+                  c.drawImage(grounded, px, py, drawSize, drawSize);
+                }
+                c.restore();
+                drawPlatformFront(pos.cx, pos.cy, pos.platW, pos.platH);
+              }
+            }
+
+            if (fx.ball && fx.ball.opened) {
+              const openElapsed = fx.ball.t - 460;
+              if (openElapsed >= 0 && openElapsed < 120) {
+                this.drawBallOpenFlash(c, pos.cx + fx.slideX, pos.cy - 6, openElapsed / 120);
               }
             }
           }
@@ -7650,6 +7894,8 @@
       /* =========================================================================
        * === BATTLE === (Smart AI, Switching, TUNING KO Scaling & Queue)
        * ========================================================================= */
+      const manual = (steps) => steps.map((s) => (s.type === 'message' ? { ...s, manual: true } : s));
+
       class BattleEngine {
         constructor(opts) {
           this.enemyTeam = opts.enemyTeam;
@@ -7662,8 +7908,9 @@
           this.canRun = !!opts.canRun;
           this.npcRef = opts.npcRef || null;
 
-          const makeFx = (slideX = 0, popScale = 1) => ({
-            shake: 0, flash: 0, lunge: 0, slideX, popScale, faintDrop: 0
+          const makeFx = (slideX = 0, popScale = 1, hidden = false) => ({
+            shake: 0, flash: 0, lunge: 0, slideX, popScale, faintDrop: 0,
+            hidden, ball: null, reveal: null
           });
 
           game.party.forEach((m) => {
@@ -7705,7 +7952,7 @@
           this.deckActiveSig = '';
           this.deckNeedsReset = true;
           this.mulliganUsed = false;
-          this.handCursor = 0;
+          this.handCursor = -1;
           this.actionsRequired = 1;
           this.roundTargetSlot = null;
           this.swapSourceSlot = 0;
@@ -7717,14 +7964,14 @@
           this.battleEnded = false;
 
           this.playerSlotFx = [
-            makeFx(-85, 0.01),
-            makeFx(-95, 0.01),
-            makeFx(-105, 0.01)
+            makeFx(0, 1, true),
+            makeFx(0, 1, true),
+            makeFx(0, 1, true)
           ];
           this.enemySlotFx = [
-            makeFx(this.trainerName ? 0 : 85, this.trainerName ? 0.01 : 0.15),
-            makeFx(this.trainerName ? 0 : 95, this.trainerName ? 0.01 : 0.15),
-            makeFx(this.trainerName ? 0 : 105, this.trainerName ? 0.01 : 0.15)
+            makeFx(this.trainerName ? 0 : 85, this.trainerName ? 1 : 0.15, !!this.trainerName),
+            makeFx(this.trainerName ? 0 : 95, this.trainerName ? 1 : 0.15, !!this.trainerName),
+            makeFx(this.trainerName ? 0 : 105, this.trainerName ? 1 : 0.15, !!this.trainerName)
           ];
 
           this.trainerSlideX = this.trainerName ? 34 : 0;
@@ -7741,6 +7988,9 @@
           this.dialogueText = '';
           this.dialogueShown = 0;
           this.dialogueDone = false;
+          this.dialogueLog = [];
+          this.autoAdvance = false;
+          this.autoTimer = 0;
 
           this.cameraShake = 0;
           this.hitStopTimer = 0;
@@ -7762,33 +8012,46 @@
           const introText = this.trainerName
             ? `${this.trainerName} sent out ${foeNames}!`
             : `A wild ${foeNames} appeared!`;
-          this.stepQueue.push({ type: 'message', text: introText });
-          this.stepQueue.push({
-            type: 'action',
-            fn: () => {
-              this.trainerSendingOut = true;
-              activeFoes.forEach((s) => {
-                this.enemySlotFx[s.slot].popScale = 0.15;
-                this.spawnSendOutBurst(true, s.slot);
-              });
-            }
-          });
+          this.stepQueue.push(...manual([{ type: 'message', text: introText }]));
+          if (this.trainerName) {
+            this.stepQueue.push({
+              type: 'action',
+              fn: () => {
+                this.trainerSendingOut = true;
+                activeFoes.forEach((s, idx) => {
+                  this.launchBall(true, s.slot, idx * 150);
+                });
+              }
+            });
+            this.stepQueue.push({ type: 'wait', duration: this.getSendOutWaitMs(activeFoes.length), elapsed: 0 });
+          } else {
+            this.stepQueue.push({
+              type: 'action',
+              fn: () => {
+                this.trainerSendingOut = true;
+                activeFoes.forEach((s) => {
+                  this.enemySlotFx[s.slot].popScale = 0.15;
+                  this.spawnSendOutBurst(true, s.slot);
+                });
+              }
+            });
+          }
           if (this.isGym && hasRelic('gym_pass') && this.enemyTeam[0]) {
-            this.stepQueue.push({ type: 'message', text: `Gym Pass weakened Foe ${this.enemyTeam[0].name} before the match!` });
+            this.stepQueue.push(...manual([{ type: 'message', text: `Gym Pass weakened Foe ${this.enemyTeam[0].name} before the match!` }]));
           }
           for (const s of activeFoes) {
             this.stepQueue.push(...this.triggerSwitchInSteps(s.mon, false, s.slot));
           }
+          this.stepQueue.push(...manual([{ type: 'message', text: `Go! ${playerNames}!` }]));
           this.stepQueue.push({
             type: 'action',
             fn: () => {
-              activePlayers.forEach((s) => {
-                this.playerSlotFx[s.slot].popScale = 0.15;
-                this.spawnSendOutBurst(false, s.slot);
+              activePlayers.forEach((s, idx) => {
+                this.launchBall(false, s.slot, idx * 150);
               });
             }
           });
-          this.stepQueue.push({ type: 'message', text: `Go! ${playerNames}!` });
+          this.stepQueue.push({ type: 'wait', duration: this.getSendOutWaitMs(activePlayers.length), elapsed: 0 });
           for (const s of activePlayers) {
             this.stepQueue.push(...this.triggerSwitchInSteps(s.mon, true, s.slot));
           }
@@ -7857,8 +8120,8 @@
         }
 
         getCurrentPlanSlot() {
-          if (this.subState === 'CARD_MENU' && this.hand && this.hand.length > 0) {
-            const card = this.hand[Math.min(this.handCursor || 0, this.hand.length - 1)];
+          if (this.subState === 'CARD_MENU' && this.hand && this.hand.length > 0 && this.handCursor >= 0) {
+            const card = this.hand[Math.min(this.handCursor, this.hand.length - 1)];
             if (card && this.getSlotMon(false, card.slot)?.hp > 0) return card.slot;
           }
           return this.getAliveSlots(false)[0]?.slot ?? 0;
@@ -7975,34 +8238,46 @@
               if (step.mon.moves.some((m) => m.id === step.move.id)) continue;
               if (step.mon.moves.length < 4) {
                 step.mon.moves.push({ ...step.move });
-                this.prependSteps([
+                this.prependSteps(manual([
                   { type: 'action', fn: () => SoundFX.confirm() },
                   { type: 'message', text: `${step.mon.name} learned ${step.move.name}!` }
-                ]);
+                ]));
                 continue;
               }
               this.currentStep = step;
               this.subState = 'EXEC_QUEUE';
               UI.openMoveLearnModal(step.mon, step.move, (replacedName) => {
                 if (replacedName) {
-                  this.prependSteps([
+                  this.prependSteps(manual([
                     { type: 'action', fn: () => SoundFX.confirm() },
                     { type: 'message', text: `1, 2, and... Poof! ${step.mon.name} forgot ${replacedName} and learned ${step.move.name}!` }
-                  ]);
+                  ]));
                 } else {
-                  this.prependSteps([
+                  this.prependSteps(manual([
                     { type: 'message', text: `${step.mon.name} did not learn ${step.move.name}.` }
-                  ]);
+                  ]));
                 }
                 this.nextStep();
               });
               return;
             }
             if (step.type === 'message') {
+              const isManual = !!(step.manual || step.onDone);
               this.currentStep = step;
               this.dialogueText = step.text;
-              this.dialogueShown = 0;
-              this.dialogueDone = false;
+              this.autoTimer = 0;
+              if (isManual) {
+                this.autoAdvance = false;
+                this.dialogueShown = 0;
+                this.dialogueDone = false;
+                this.dialogueLog = [step.text];
+              } else {
+                this.autoAdvance = true;
+                this.dialogueShown = step.text.length;
+                this.dialogueDone = true;
+                this.dialogueLog.push(step.text);
+                if (this.dialogueLog.length > 4) this.dialogueLog.shift();
+              }
               this.subState = 'DIALOGUE_WAIT';
               return;
             }
@@ -8037,18 +8312,67 @@
           slot.shape = shape;
         }
 
-        spawnSendOutBurst(isEnemyTarget, slotIdx = 0) {
+        getBallKind(isEnemy) {
+          if (!isEnemy) return 'poke';
+          if (this.isChampion) return 'master';
+          if (this.isElite || (game.stage >= 25 && game.stage <= 28)) return 'ultra';
+          if (this.isGym) return 'great';
+          if (this.isRival) return 'premier';
+          return 'poke';
+        }
+
+        getBallAccentColor(kind) {
+          if (kind === 'great') return '#3b82f6';
+          if (kind === 'ultra') return '#facc15';
+          if (kind === 'master') return '#a855f7';
+          return '#ef4444';
+        }
+
+        getSendOutWaitMs(count = 1) {
+          const reducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reducedMotion) return 180;
+          return 860 + 150 * Math.max(0, count - 1) + 120;
+        }
+
+        launchBall(isEnemy, slotIdx, delayMs = 0) {
+          const fx = (isEnemy ? this.enemySlotFx : this.playerSlotFx)[slotIdx];
+          if (!fx) return;
+          const kind = this.getBallKind(isEnemy);
+          fx.popScale = 1;
+          fx.faintDrop = 0;
+          fx.shake = 0;
+          fx.flash = 0;
+          fx.lunge = 0;
+          fx.slideX = 0;
+          fx.reveal = null;
+          const reducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reducedMotion) {
+            fx.hidden = false;
+            fx.ball = null;
+            this.spawnSendOutBurst(isEnemy, slotIdx, this.getBallAccentColor(kind));
+            return;
+          }
+          fx.hidden = true;
+          fx.ball = { t: -delayMs, opened: false, thrown: false, kind };
+          if (delayMs <= 0) {
+            fx.ball.thrown = true;
+            SoundFX.ballThrow();
+          }
+        }
+
+        spawnSendOutBurst(isEnemyTarget, slotIdx = 0, accentColor = '#fde047') {
           const pos = this.getSlotCoords(isEnemyTarget, slotIdx);
           const cx = pos.cx;
-          const cy = pos.cy - pos.baseSize * 0.35;
-          for (let i = 0; i < 10; i++) {
-            const ang = (i / 10) * Math.PI * 2;
-            const spd = 0.04 + (i % 3) * 0.025;
+          const cy = pos.cy - 6;
+          const count = 14;
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2 + ((i % 2) * 0.14);
+            const spd = 0.042 + (i % 3) * 0.024;
             this.spawnVfxParticle(
               cx, cy,
-              Math.cos(ang) * spd, Math.sin(ang) * spd * 0.7,
-              i % 2 === 0 ? '#ffffff' : '#fde047',
-              2, 260, 'sq'
+              Math.cos(ang) * spd, Math.sin(ang) * spd * 0.78 - 0.012,
+              i % 2 === 0 ? '#ffffff' : accentColor,
+              i % 3 === 0 ? 3 : 2, 320, 'sq'
             );
           }
         }
@@ -8537,7 +8861,7 @@
           const aliveP = this.getAliveSlots(false);
           this.mulliganUsed = true;
           this.plannedPlayerActions = [];
-          this.handCursor = 0;
+          this.handCursor = -1;
           if (this.drawPhase === 1) {
             const { draw1, draw2 } = this.buildSplitDraw(cards, aliveP);
             this.hand = draw1;
@@ -8590,8 +8914,8 @@
         }
 
         getFocusedCard() {
-          if (!this.hand || this.hand.length === 0) return null;
-          return this.hand[Math.max(0, Math.min(this.hand.length - 1, this.handCursor || 0))];
+          if (!this.hand || this.hand.length === 0 || this.handCursor < 0 || this.handCursor >= this.hand.length) return null;
+          return this.hand[this.handCursor];
         }
 
         getNextRightAliveEnemySlot(fromSlot = -1) {
@@ -8668,7 +8992,10 @@
           this.actionsRequired = Math.min(3, aliveP.length);
           this.plannedPlayerActions = [];
           this.chainBuffs = { chains: [], dmgPct: 0, critPts: 0, perMon: {}, teamDef: 0 };
-          this.handCursor = 0;
+          this.handCursor = -1;
+          this.dialogueLog = [];
+          this.autoAdvance = false;
+          this.autoTimer = 0;
           const prevTarget = this.roundTargetSlot;
           if (prevTarget !== null && prevTarget !== undefined && aliveE.some((s) => s.slot === prevTarget)) {
             this.roundTargetSlot = prevTarget;
@@ -8748,6 +9075,10 @@
         confirmPlannedTurn() {
           if (this.subState !== 'CARD_MENU') return;
           if (this.plannedPlayerActions.length < this.actionsRequired) {
+            if (this.handCursor < 0) {
+              SoundFX.bump();
+              return;
+            }
             this.pickHandCard(this.handCursor);
             return;
           }
@@ -8812,19 +9143,22 @@
           this.deckNeedsReset = true;
           const fx = this.playerSlotFx[slot];
           fx.faintDrop = 0;
-          fx.slideX = -48;
-          fx.popScale = 0.15;
+          fx.slideX = 0;
+          fx.popScale = 1;
           fx.shake = 0; fx.flash = 0; fx.lunge = 0;
+          fx.hidden = true;
+          fx.ball = null;
+          fx.reveal = null;
           const active = game.party[newIdx];
           if (this.chainBuffs?.perMon && active?.uid) delete this.chainBuffs.perMon[active.uid];
           active.atkStage = 0; active.defStage = 0; active.spdStage = 0;
           active._flinched = false;
           active._faintHandled = false;
-          this.spawnSendOutBurst(false, slot);
-          SoundFX.confirm();
 
           this.stepQueue = [
-            { type: 'message', text: `Go! ${active.name}!` },
+            ...manual([{ type: 'message', text: `Go! ${active.name}!` }]),
+            { type: 'action', fn: () => { this.launchBall(false, slot, 0); } },
+            { type: 'wait', duration: this.getSendOutWaitMs(1), elapsed: 0 },
             ...this.triggerSwitchInSteps(active, true, slot),
             {
               type: 'action',
@@ -8849,9 +9183,15 @@
             if (p && p.hp <= 0) {
               if (this.chainBuffs?.perMon && p.uid) delete this.chainBuffs.perMon[p.uid];
               this.playerSlots[s] = null;
+              const pfx = this.playerSlotFx[s];
+              if (pfx) { pfx.hidden = false; pfx.ball = null; pfx.reveal = null; }
             }
             const e = this.getSlotMon(true, s);
-            if (e && e.hp <= 0) this.enemySlots[s] = null;
+            if (e && e.hp <= 0) {
+              this.enemySlots[s] = null;
+              const efx = this.enemySlotFx[s];
+              if (efx) { efx.hidden = false; efx.ball = null; efx.reveal = null; }
+            }
           }
         }
 
@@ -8926,21 +9266,29 @@
                     else this.playerSlots[sw.slot] = sw.benchIdx;
                     const fx = (isEnemy ? this.enemySlotFx : this.playerSlotFx)[sw.slot];
                     fx.faintDrop = 0;
-                    fx.slideX = isEnemy ? 48 : -48;
-                    fx.popScale = 0.15;
+                    fx.slideX = 0;
+                    fx.popScale = 1;
                     fx.shake = 0; fx.flash = 0; fx.lunge = 0;
+                    fx.hidden = true;
+                    fx.ball = null;
+                    fx.reveal = null;
                     nextMon.atkStage = 0; nextMon.defStage = 0; nextMon.spdStage = 0;
                     nextMon._flinched = false;
                     nextMon._faintHandled = false;
                     if (isEnemy) MetaStore.markSeen(nextMon.speciesId);
-                    this.spawnSendOutBurst(isEnemy, sw.slot);
-                    SoundFX.confirm();
                   }
                 });
-                subSteps.push({
+                subSteps.push(...manual([{
                   type: 'message',
                   text: isEnemy ? `${this.trainerName || 'Opponent'} sent out ${nextMon.name}!` : `Go! ${nextMon.name}!`
+                }]));
+                subSteps.push({
+                  type: 'action',
+                  fn: () => {
+                    this.launchBall(isEnemy, sw.slot, 0);
+                  }
                 });
+                subSteps.push({ type: 'wait', duration: this.getSendOutWaitMs(1), elapsed: 0 });
                 subSteps.push(...this.triggerSwitchInSteps(nextMon, !isEnemy, sw.slot));
                 this.prependSteps(subSteps);
               }
@@ -9379,7 +9727,9 @@
                     type: 'action',
                     fn: () => {
                       SoundFX.faint();
-                      this.enemySlotFx[s].faintDrop = 1;
+                      const efx = this.enemySlotFx[s];
+                      efx.hidden = false; efx.ball = null; efx.reveal = null;
+                      efx.faintDrop = 1;
                       game.kosScored += 1;
                       const credit = (killerMon && killerMon.hp > 0 && game.party.includes(killerMon))
                         ? killerMon
@@ -9398,7 +9748,7 @@
                   if (hasRelic('phoenix_feather') && !this.phoenixUsed) {
                     this.phoenixUsed = true;
                     const revHp = Math.max(1, Math.round(p.maxHp * TUNING.PHOENIX_REVIVE_PCT));
-                    faintSteps.push({ type: 'action', fn: () => { SoundFX.faint(); this.playerSlotFx[s].faintDrop = 1; } });
+                    faintSteps.push({ type: 'action', fn: () => { SoundFX.faint(); const pfx = this.playerSlotFx[s]; pfx.hidden = false; pfx.ball = null; pfx.reveal = null; pfx.faintDrop = 1; } });
                     faintSteps.push({ type: 'wait', duration: 240, elapsed: 0 });
                     faintSteps.push({ type: 'message', text: `${p.name} collapsed...` });
                     faintSteps.push({
@@ -9417,7 +9767,7 @@
                     p._faintHandled = true;
                     this.deckNeedsReset = true;
                     if (this.chainBuffs?.perMon && p.uid) delete this.chainBuffs.perMon[p.uid];
-                    faintSteps.push({ type: 'action', fn: () => { SoundFX.faint(); this.playerSlotFx[s].faintDrop = 1; } });
+                    faintSteps.push({ type: 'action', fn: () => { SoundFX.faint(); const pfx = this.playerSlotFx[s]; pfx.hidden = false; pfx.ball = null; pfx.reveal = null; pfx.faintDrop = 1; } });
                     faintSteps.push({ type: 'wait', duration: 280, elapsed: 0 });
                     faintSteps.push({ type: 'message', text: `${p.name} fainted!` });
                   }
@@ -9543,11 +9893,11 @@
               game.endBattle('victory', this);
             }
           });
-          return steps;
+          return manual(steps);
         }
 
         buildDefeatSteps() {
-          return [{
+          return manual([{
             type: 'message',
             text: `All party Pokémon fainted! Your run has ended...`,
             onDone: () => {
@@ -9567,7 +9917,7 @@
               }
               game.endBattle('defeat', this);
             }
-          }];
+          }]);
         }
 
         buildEndOfTurnSteps() {
@@ -9653,7 +10003,11 @@
           for (let s = 0; s < 3; s++) {
             const cur = this.getSlotMon(true, s);
             if (cur && cur.hp > 0) continue;
-            if (cur && cur.hp <= 0) this.enemySlots[s] = null;
+            if (cur && cur.hp <= 0) {
+              this.enemySlots[s] = null;
+              const efx = this.enemySlotFx[s];
+              if (efx) { efx.hidden = false; efx.ball = null; efx.reveal = null; }
+            }
           }
 
           const newEnemyEntries = [];
@@ -9666,24 +10020,29 @@
             nextFoe.atkStage = 0; nextFoe.defStage = 0; nextFoe.spdStage = 0;
             nextFoe._flinched = false;
             nextFoe._faintHandled = false;
+            const efx = this.enemySlotFx[s];
+            if (efx) {
+              efx.faintDrop = 0;
+              efx.slideX = 0;
+              efx.popScale = 1;
+              efx.shake = 0; efx.flash = 0; efx.lunge = 0;
+              efx.hidden = true;
+              efx.ball = null;
+              efx.reveal = null;
+            }
             newEnemyEntries.push({ slot: s, mon: nextFoe });
           }
 
           for (const ent of newEnemyEntries) {
+            steps.push(...manual([{ type: 'message', text: `${this.trainerName || 'Opponent'} sent out ${ent.mon.name}!` }]));
             steps.push({
               type: 'action',
               fn: () => {
-                const fx = this.enemySlotFx[ent.slot];
-                fx.faintDrop = 0;
-                fx.slideX = 48;
-                fx.popScale = 0.15;
-                fx.shake = 0; fx.flash = 0; fx.lunge = 0;
                 MetaStore.markSeen(ent.mon.speciesId);
-                this.spawnSendOutBurst(true, ent.slot);
-                SoundFX.confirm();
+                this.launchBall(true, ent.slot, 0);
               }
             });
-            steps.push({ type: 'message', text: `${this.trainerName || 'Opponent'} sent out ${ent.mon.name}!` });
+            steps.push({ type: 'wait', duration: this.getSendOutWaitMs(1), elapsed: 0 });
             steps.push(...this.triggerSwitchInSteps(ent.mon, false, ent.slot));
           }
 
@@ -9697,6 +10056,8 @@
                 if (p && p.hp <= 0) {
                   if (this.chainBuffs?.perMon && p.uid) delete this.chainBuffs.perMon[p.uid];
                   this.playerSlots[s] = null;
+                  const pfx = this.playerSlotFx[s];
+                  if (pfx) { pfx.hidden = false; pfx.ball = null; pfx.reveal = null; }
                 }
               }
               const aliveBench = this.getAliveBenchIndices(false);
@@ -9760,6 +10121,10 @@
           if (this.subState === 'INTRO' || this.subState === 'EXEC_QUEUE') return;
           if (this.subState === 'DIALOGUE_WAIT') {
             if (action === 'Confirm' || action === 'Cancel') {
+              if (this.autoAdvance) {
+                this.nextStep();
+                return;
+              }
               if (!this.dialogueDone) {
                 this.dialogueShown = this.dialogueText.length;
                 this.dialogueDone = true;
@@ -9788,21 +10153,26 @@
             }
             if (action === 'ArrowLeft') {
               if (count > 0) {
-                this.handCursor = (this.handCursor - 1 + count) % count;
+                this.handCursor = this.handCursor < 0 ? count - 1 : (this.handCursor - 1 + count) % count;
                 SoundFX.cursor();
               }
             } else if (action === 'ArrowRight') {
               if (count > 0) {
-                this.handCursor = (this.handCursor + 1) % count;
+                this.handCursor = this.handCursor < 0 ? 0 : (this.handCursor + 1) % count;
                 SoundFX.cursor();
               }
             } else if (action === 'ArrowUp' || action === 'ArrowDown') {
-              if (count > 3) {
-                const cols = 3;
-                const next = this.handCursor ^ cols;
-                if (next < count) {
-                  this.handCursor = next;
+              if (count > 0) {
+                if (this.handCursor < 0) {
+                  this.handCursor = action === 'ArrowDown' ? 0 : count - 1;
                   SoundFX.cursor();
+                } else if (count > 3) {
+                  const cols = 3;
+                  const next = this.handCursor ^ cols;
+                  if (next < count) {
+                    this.handCursor = next;
+                    SoundFX.cursor();
+                  }
                 }
               }
             } else if (action === 'Confirm') {
@@ -9824,18 +10194,40 @@
             const eFx = this.enemySlotFx[s];
             pFx.slideX += (0 - pFx.slideX) * Math.min(1, vDt * 0.014);
             eFx.slideX += (0 - eFx.slideX) * Math.min(1, vDt * 0.014);
-            if (eFx.popScale < 1 && (!this.trainerName || this.trainerSendingOut)) {
+            if (!eFx.ball && !eFx.reveal && eFx.popScale < 1 && (!this.trainerName || this.trainerSendingOut)) {
               eFx.popScale = Math.min(1, eFx.popScale + vDt * 0.0048);
             }
-            if (pFx.popScale < 1) {
+            if (!pFx.ball && !pFx.reveal && pFx.popScale < 1) {
               pFx.popScale = Math.min(1, pFx.popScale + vDt * 0.0048);
             }
             if (pFx.faintDrop > 0 && pFx.faintDrop < 34) pFx.faintDrop = Math.min(34, pFx.faintDrop + vDt * 0.12);
             if (eFx.faintDrop > 0 && eFx.faintDrop < 32) eFx.faintDrop = Math.min(32, eFx.faintDrop + vDt * 0.12);
-            for (const fx of [pFx, eFx]) {
+            for (const [isEnemySide, fx] of [[false, pFx], [true, eFx]]) {
               if (fx.shake > 0) fx.shake = Math.max(0, fx.shake - vDt);
               if (fx.flash > 0) fx.flash = Math.max(0, fx.flash - vDt);
               if (fx.lunge > 0) fx.lunge = Math.max(0, fx.lunge - vDt);
+              if (fx.ball) {
+                fx.ball.t += vDt;
+                if (!fx.ball.thrown && fx.ball.t >= 0) {
+                  fx.ball.thrown = true;
+                  SoundFX.ballThrow();
+                }
+                if (!fx.ball.opened && fx.ball.t >= 460) {
+                  fx.ball.opened = true;
+                  SoundFX.ballOpen();
+                  this.spawnSendOutBurst(isEnemySide, s, this.getBallAccentColor(fx.ball.kind));
+                  fx.hidden = false;
+                  fx.reveal = { t: Math.max(0, fx.ball.t - 460) };
+                } else if (fx.reveal) {
+                  fx.reveal.t += vDt;
+                }
+              } else if (fx.reveal) {
+                fx.reveal.t += vDt;
+              }
+              if (fx.reveal && fx.reveal.t >= 400) {
+                fx.reveal = null;
+                fx.ball = null;
+              }
             }
           }
 
@@ -9882,6 +10274,12 @@
                 this.dialogueDone = true;
               }
             }
+          } else if (this.subState === 'DIALOGUE_WAIT' && this.autoAdvance && this.dialogueDone) {
+            const tSpd = MetaStore.data.settings?.textSpeed || 1;
+            this.autoTimer += vDt;
+            if (this.autoTimer >= TUNING.BATTLE_AUTO_MS / tSpd) {
+              this.nextStep();
+            }
           } else if (this.subState === 'EXEC_QUEUE' && this.currentStep?.type === 'wait') {
             this.currentStep.elapsed += vDt;
             if (this.currentStep.elapsed >= this.currentStep.duration) this.nextStep();
@@ -9925,6 +10323,7 @@
         lastDraftSig: '',
         lastEnemyPortraitKey: '',
         lastRelicSig: '',
+        lastBattleDialogueSig: '',
 
         CHAIN_PRIORITY: ['distinct_types', 'same_type', 'same_pokemon', 'no_damage', 'distinct_pokemon'],
 
@@ -10290,29 +10689,28 @@
         triggerHandDiscardGhosts(mode = 'discard') {
           const layer = this.el('battleHandDiscardLayer');
           const grid = this.el('battleHandGrid');
-          if (!layer || !grid || grid.children.length === 0) return;
+          if (this.discardGhostTimer) {
+            clearTimeout(this.discardGhostTimer);
+            this.discardGhostTimer = null;
+          }
+          if (!layer) return;
+          layer.innerHTML = '';
+          if (mode === 'confirm') return;
+          if (!grid || grid.children.length === 0) return;
           if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            layer.innerHTML = '';
             return;
           }
-          if (this.discardGhostTimer) clearTimeout(this.discardGhostTimer);
-          layer.innerHTML = '';
-          const queuedSet = new Set(this.lastHandQueuedIds || []);
           Array.from(grid.children).forEach((node) => {
             const clone = node.cloneNode(true);
             clone.removeAttribute('id');
             clone.disabled = true;
             clone.tabIndex = -1;
-            const cId = clone.dataset?.cardId || '';
-            if (mode === 'confirm' && queuedSet.has(cId)) {
-              clone.classList.add('is-played-exit');
-            }
             layer.appendChild(clone);
           });
           this.discardGhostTimer = setTimeout(() => {
             layer.innerHTML = '';
             this.discardGhostTimer = null;
-          }, 240);
+          }, 160);
         },
 
         applyHandCardView(btn, ctx) {
@@ -12144,6 +12542,7 @@
             this.lastHandQueuedIds = [];
             this.lastHandCursor = -1;
             this.lastChainPreviewSig = '';
+            this.lastBattleDialogueSig = '';
             this.el('battleOverlay').classList.remove('has-hand-panel');
             this.triggerChainBanner([]);
             this.updateChainBeams([], []);
@@ -12450,8 +12849,31 @@
             this.lastBattleSubState = b.subState;
 
             if (showDialogue) {
-              this.el('battleDialogueText').textContent = b.dialogueText.slice(0, Math.floor(b.dialogueShown));
-              this.el('battleDialogueNext').style.visibility = (b.subState === 'DIALOGUE_WAIT' && b.dialogueDone) ? 'visible' : 'hidden';
+              const textEl = this.el('battleDialogueText');
+              if (b.autoAdvance && b.dialogueLog.length > 0) {
+                const logSig = `log|${b.dialogueLog.join('\u001f')}`;
+                if (this.lastBattleDialogueSig !== logSig) {
+                  this.lastBattleDialogueSig = logSig;
+                  const frag = document.createDocumentFragment();
+                  for (let i = 0; i < b.dialogueLog.length; i++) {
+                    const lineEl = document.createElement('div');
+                    lineEl.className = i === b.dialogueLog.length - 1 ? 'dialogue-line is-latest' : 'dialogue-line';
+                    lineEl.textContent = b.dialogueLog[i];
+                    frag.appendChild(lineEl);
+                  }
+                  textEl.replaceChildren(frag);
+                }
+              } else {
+                const shownText = b.dialogueText.slice(0, Math.floor(b.dialogueShown));
+                const manSig = `man|${shownText}`;
+                if (this.lastBattleDialogueSig !== manSig) {
+                  this.lastBattleDialogueSig = manSig;
+                  textEl.textContent = shownText;
+                }
+              }
+              this.el('battleDialogueNext').style.visibility = (b.subState === 'DIALOGUE_WAIT' && !b.autoAdvance && b.dialogueDone) ? 'visible' : 'hidden';
+            } else {
+              this.lastBattleDialogueSig = '';
             }
 
             if (isCardMenu) {
